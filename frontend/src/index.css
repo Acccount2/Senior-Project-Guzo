@@ -1,0 +1,9 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { --bg: #f7fff9; --ink: #0f2a1d; }
+body { background: var(--bg); color: var(--ink); }
+.btn { @apply px-3 py-2 rounded-lg bg-brand-500 text-white hover:bg-brand-600 transition; }
+.card { @apply rounded-2xl shadow p-4 bg-white; }
+.input { @apply border rounded-lg px-3 py-2 w-full focus:outline-none focus:ring-2 focus:ring-brand-400; }

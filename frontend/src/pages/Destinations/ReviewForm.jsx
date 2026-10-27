@@ -1,0 +1,163 @@
+import React, { useState } from 'react';
+import { Star, Send, Sparkles } from 'lucide-react';
+import toast from 'react-hot-toast';
+import { reviewsApi } from '../../api/api';
+
+const ReviewForm = ({ tourId, onReviewSubmit }) => {
+  const [rating, setRating] = useState(0);
+  const [hoverRating, setHoverRating] = useState(0);
+  const [comment, setComment] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [focused, setFocused] = useState(false);
+
+  const ratingLabels = {
+    1: 'Poor',
+    2: 'Fair',
+    3: 'Good',
+    4: 'Very Good',
+    5: 'Excellent'
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (rating === 0) {
+      toast.error('Please select a rating');
+      return;
+    }
+    if (comment.trim().length < 5) {
+      toast.error('Please write a more detailed review (at least 10 characters)');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const reviewData = { tourId, rating, comment };
+      const response = await reviewsApi.create(reviewData);
+
+      if (response.success) {
+        toast.success('Review submitted successfully! 🎉');
+        setRating(0);
+        setComment('');
+        if (onReviewSubmit) {
+          onReviewSubmit();
+        }
+      } else {
+        toast.error(response.message || 'Failed to submit review');
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'You may not be eligible to review this tour yet');
+      console.error('Error submitting review:', error);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm hover:shadow-lg transition-all duration-300">
+      {/* Header */}
+      <div className="flex items-center gap-3 mb-6">
+        <div className="w-10 h-10 bg-gradient-to-br from-green-500 to-green-600 rounded-full flex items-center justify-center">
+          <Sparkles className="w-5 h-5 text-white" />
+        </div>
+        <div>
+          <h3 className="text-xl font-bold text-gray-900">Share Your Experience</h3>
+          <p className="text-gray-500 text-sm">Help other travelers make better choices</p>
+        </div>
+      </div>
+
+      <form onSubmit={handleSubmit}>
+        {/* Rating Section */}
+        <div className="mb-6">
+          <label className="block text-sm font-semibold text-gray-900 mb-4">
+            Overall Rating
+          </label>
+          <div className="flex flex-col gap-3">
+            <div className="flex items-center gap-2">
+              {[1, 2, 3, 4, 5].map((star) => (
+                <button
+                  key={star}
+                  type="button"
+                  onClick={() => setRating(star)}
+                  onMouseEnter={() => setHoverRating(star)}
+                  onMouseLeave={() => setHoverRating(0)}
+                  className="relative group"
+                >
+                  <Star
+                    className={`w-10 h-10 transition-all duration-200 ${
+                      (hoverRating || rating) >= star 
+                        ? 'text-yellow-400 fill-current scale-110' 
+                        : 'text-gray-300 hover:text-yellow-300'
+                    }`}
+                  />
+                  <div className="absolute -bottom-8 left-1/2 transform -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                    <span className="text-xs font-medium text-gray-700 whitespace-nowrap">
+                      {ratingLabels[star]}
+                    </span>
+                  </div>
+                </button>
+              ))}
+            </div>
+            {rating > 0 && (
+              <p className="text-sm text-green-600 font-medium animate-pulse">
+                {ratingLabels[rating]} - {rating}.0 stars
+              </p>
+            )}
+          </div>
+        </div>
+
+        {/* Comment Section */}
+        <div className="mb-6">
+          <label htmlFor="comment" className="block text-sm font-semibold text-gray-900 mb-3">
+            Your Review
+          </label>
+          <div className={`relative rounded-xl border-2 transition-all duration-200 ${
+            focused ? 'border-green-500 bg-green-50/50' : 'border-gray-200 hover:border-gray-300'
+          }`}>
+            <textarea
+              id="comment"
+              rows="4"
+              value={comment}
+              onChange={(e) => setComment(e.target.value)}
+              onFocus={() => setFocused(true)}
+              onBlur={() => setFocused(false)}
+              className="w-full p-4 bg-transparent rounded-xl resize-none focus:outline-none text-gray-700 placeholder-gray-400"
+              placeholder="Tell us about your experience... What did you love? What could be improved?"
+            />
+            <div className="absolute bottom-3 right-3 text-xs text-gray-400">
+              {comment.length}/500
+            </div>
+          </div>
+          <p className="text-xs text-gray-500 mt-2">
+            Minimum 5 characters. Be honest and helpful to other travelers.
+          </p>
+        </div>
+
+        {/* Submit Button */}
+        <button
+          type="submit"
+          disabled={submitting || rating === 0 || comment.trim().length < 5}
+          className="w-full py-4 px-6 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white font-semibold rounded-xl transition-all duration-200 disabled:from-gray-400 disabled:to-gray-500 disabled:cursor-not-allowed shadow-lg hover:shadow-xl disabled:shadow-none flex items-center justify-center gap-2"
+        >
+          {submitting ? (
+            <>
+              <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+              Submitting...
+            </>
+          ) : (
+            <>
+              <Send className="w-5 h-5" />
+              Submit Review
+            </>
+          )}
+        </button>
+
+        {/* Privacy Note */}
+        <p className="text-xs text-gray-400 text-center mt-4">
+          Your review will be publicly visible and help other travelers
+        </p>
+      </form>
+    </div>
+  );
+};
+
+export default ReviewForm;

@@ -1,0 +1,717 @@
+import React, { useState, useEffect } from 'react';
+import { toast } from 'react-hot-toast';
+import { adminUsersApi } from '../../../api/api';
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableCell,
+  TableActionCell,
+  TableEmpty,
+  TableLoading,
+  TablePagination,
+} from '../../components/ui/Table';
+import Button from '../../components/ui/Button';
+import Input from '../../components/ui/Input';
+import Modal, { ConfirmationModal } from '../../components/ui/Modal';
+import {
+  PlusIcon,
+  EditIcon,
+  DeleteIcon,
+  ViewIcon,
+  FilterIcon,
+  SearchIcon,
+  DownloadIcon,
+  UserIcon,
+  MailIcon,
+  PhoneIcon,
+  CalendarIcon,
+  ShieldIcon,
+} from '../../icons';
+
+
+const UserManagement = () => {
+  // State
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [statsLoading, setStatsLoading] = useState(true);
+  const [stats, setStats] = useState({
+    total: 0,
+    active: 0,
+    guides: 0,
+    verified: 0,
+    byRole: {}
+  });
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedRole, setSelectedRole] = useState('');
+  const [selectedUsers, setSelectedUsers] = useState([]);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [userToDelete, setUserToDelete] = useState(null);
+  const [showRoleModal, setShowRoleModal] = useState(false);
+  const [userToUpdate, setUserToUpdate] = useState(null);
+  const [newRole, setNewRole] = useState('');
+  const [showUserDetails, setShowUserDetails] = useState(false);
+  const [selectedUser, setSelectedUser] = useState(null);
+  const [bulkUpdating, setBulkUpdating] = useState(false);
+  
+  // Pagination
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [totalItems, setTotalItems] = useState(0);
+
+  // Filters
+  const [filters, setFilters] = useState({
+    isActive: '',
+    emailVerified: '',
+    role: '',
+  });
+
+  // Fetch data
+  useEffect(() => {
+    fetchUsers();
+    fetchStats();
+  }, [currentPage, itemsPerPage, searchTerm, selectedRole]);
+
+  const fetchStats = async () => {
+    try {
+      setStatsLoading(true);
+      const response = await adminUsersApi.getStats();
+      if (response.success) {
+        setStats(response.data);
+      }
+    } catch (error) {
+      console.error('Error fetching user stats:', error);
+    } finally {
+      setStatsLoading(false);
+    }
+  };
+
+  const fetchUsers = async () => {
+    try {
+      setLoading(true);
+      const effectiveRole = selectedRole === 'admin' ? 'admin' : 'user';
+      const params = {
+        page: currentPage,
+        limit: itemsPerPage,
+        search: searchTerm,
+        ...filters,
+        role: effectiveRole,
+      };
+
+      const response = await adminUsersApi.getAll(params);
+      
+      if (response.success) {
+        const rawUsers = response.data.users || response.data || [];
+        const filteredUsers = selectedRole === 'admin' 
+          ? rawUsers 
+          : rawUsers.filter((u) => u.role !== 'admin');
+        setUsers(filteredUsers);
+        setTotalItems(filteredUsers.length);
+        // Use stats from the same response if available to keep UI in sync
+        const s = response?.data?.stats;
+        if (s) {
+          setStats({
+            total: s.totalUsers || 0,
+            active: s.activeUsers || 0,
+            guides: s.guideUsers || 0,
+            verified: s.verifiedUsers || 0,
+            byRole: {
+              admin: s.adminUsers || 0,
+              guide: s.guideUsers || 0,
+              user: s.regularUsers || 0,
+            },
+          });
+        }
+      }
+    } catch (error) {
+      toast.error('Error fetching users');
+      console.error('Error fetching users:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Handlers
+  const handleDeleteUser = async (id) => {
+    try {
+      const response = await adminUsersApi.delete(id);
+      if (response.success) {
+        toast.success(response.message || 'User deleted successfully');
+        fetchUsers();
+        fetchStats(); // Refresh stats
+      }
+      setShowDeleteConfirm(false);
+      setUserToDelete(null);
+    } catch (error) {
+      const errorMessage = error.response?.data?.message || 'Error deleting user';
+      toast.error(errorMessage);
+      console.error('Error deleting user:', error);
+    }
+  };
+
+  const handleUpdateRole = async () => {
+    try {
+      const response = await adminUsersApi.updateRole(userToUpdate._id, newRole);
+      if (response.success) {
+        toast.success(response.message || 'User role updated successfully');
+        fetchUsers();
+        fetchStats(); // Refresh stats
+      }
+      setShowRoleModal(false);
+      setUserToUpdate(null);
+      setNewRole('');
+    } catch (error) {
+      const errorMessage = error.response?.data?.message || 'Error updating user role';
+      toast.error(errorMessage);
+      console.error('Error updating user role:', error);
+    }
+  };
+
+  const handleToggleStatus = async (user) => {
+    try {
+      const response = await adminUsersApi.updateStatus(user._id, !user.isActive);
+      if (response.success) {
+        toast.success(response.message || `User ${!user.isActive ? 'activated' : 'deactivated'} successfully`);
+        fetchUsers();
+        fetchStats(); // Refresh stats
+      }
+    } catch (error) {
+      const errorMessage = error.response?.data?.message || 'Error updating user status';
+      toast.error(errorMessage);
+      console.error('Error updating user status:', error);
+    }
+  };
+
+  // Bulk operations
+  const handleBulkUpdate = async (updates) => {
+    try {
+      setBulkUpdating(true);
+      const response = await adminUsersApi.bulkUpdate(selectedUsers, updates);
+      if (response.success) {
+        toast.success(response.message || 'Users updated successfully');
+        fetchUsers();
+        fetchStats();
+        setSelectedUsers([]);
+      }
+    } catch (error) {
+      const errorMessage = error.response?.data?.message || 'Error updating users';
+      toast.error(errorMessage);
+      console.error('Error bulk updating users:', error);
+    } finally {
+      setBulkUpdating(false);
+    }
+  };
+
+  const handleBulkDeactivate = () => {
+    handleBulkUpdate({ isActive: false });
+  };
+
+  const handleBulkActivate = () => {
+    handleBulkUpdate({ isActive: true });
+  };
+
+  const handleExportData = () => {
+    const csvData = users.map(user => ({
+      Name: `${user.firstName} ${user.lastName}`,
+      Email: user.email,
+      Phone: user.phone || '',
+      Role: user.role,
+      Status: user.isActive ? 'Active' : 'Inactive',
+      'Email Verified': user.emailVerified ? 'Yes' : 'No',
+      'Travel Style': user.preferences?.travelStyle || '',
+      'Budget Preference': user.preferences?.budget || '',
+      'Joined Date': new Date(user.createdAt).toLocaleDateString(),
+      'Last Login': user.lastLogin ? new Date(user.lastLogin).toLocaleDateString() : 'Never',
+    }));
+
+    const csv = [
+      Object.keys(csvData[0]).join(','),
+      ...csvData.map(row => Object.values(row).join(','))
+    ].join('\n');
+
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'users.csv';
+    a.click();
+    window.URL.revokeObjectURL(url);
+  };
+
+  // Selection handlers
+  const handleSelectAll = () => {
+    if (selectedUsers.length === users.length) {
+      setSelectedUsers([]);
+    } else {
+      setSelectedUsers(users.map(user => user._id));
+    }
+  };
+
+  const handleSelectUser = (id) => {
+    setSelectedUsers(prev => 
+      prev.includes(id) 
+        ? prev.filter(userId => userId !== id)
+        : [...prev, id]
+    );
+  };
+
+  const getRoleColor = (role) => {
+    switch (role) {
+      case 'admin': return 'bg-purple-100 text-purple-800';
+      case 'guide': return 'bg-blue-100 text-blue-800';
+      case 'user': return 'bg-gray-100 text-gray-800';
+      default: return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  const displayedUsers = selectedRole === 'admin' 
+    ? users.filter(u => u.role === 'admin') 
+    : users.filter(u => u.role !== 'admin');
+  const totalPages = Math.ceil((displayedUsers.length || totalItems) / itemsPerPage);
+
+  return (
+    <div className="p-6 space-y-6 overflow-x-hidden max-w-full">
+      {/* Header */}
+      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900">User Management</h1>
+          <p className="text-gray-600 mt-2">Manage and monitor all users in one place</p>
+        </div>
+        <div className="flex flex-wrap gap-3">
+          <Button
+            variant="outline"
+            startIcon={<DownloadIcon />}
+            onClick={handleExportData}
+            className="whitespace-nowrap"
+          >
+            Export Users
+          </Button>
+          <Button startIcon={<PlusIcon />} className="whitespace-nowrap">
+            Add User
+          </Button>
+        </div>
+      </div>
+
+      {/* User Statistics */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm font-medium text-gray-600">Total Users</p>
+              {statsLoading ? (
+                <div className="bg-gray-200 rounded h-8 w-16 animate-pulse mt-2"></div>
+              ) : (
+                <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
+              )}
+            </div>
+            <div className="p-3 bg-blue-50 rounded-lg">
+              <UserIcon />
+            </div>
+          </div>
+        </div>
+        
+        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm font-medium text-gray-600">Active Users</p>
+              {statsLoading ? (
+                <div className="bg-gray-200 rounded h-8 w-16 animate-pulse mt-2"></div>
+              ) : (
+                <p className="text-2xl font-bold text-gray-900">{stats.active}</p>
+              )}
+            </div>
+            <div className="p-3 bg-green-50 rounded-lg text-green-600">
+              <ShieldIcon />
+            </div>
+          </div>
+        </div>
+        
+      </div>
+
+      {/* Filters and Search */}
+      <div className="bg-white rounded-2xl p-6 shadow-lg border border-gray-100">
+        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-4">
+          <div>
+            <h3 className="text-xl font-semibold text-gray-900">Filters</h3>
+            <p className="text-sm text-gray-500 mt-1">Refine your search and quickly find users</p>
+          </div>
+          <div className="flex items-center gap-3">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setSearchTerm('');
+                setSelectedRole('');
+                setFilters({ isActive: '', emailVerified: '', role: '' });
+                setCurrentPage(1);
+              }}
+              className="transition-all duration-200"
+            >
+              Reset All
+            </Button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <Input
+              placeholder="Search users..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              startIcon={<SearchIcon />}
+            />
+          </div>
+          <div>
+            <select
+              className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-transparent bg-white appearance-none"
+              value={selectedRole}
+              onChange={(e) => setSelectedRole(e.target.value)}
+            >
+              <option value="">All Roles</option>
+              <option value="user">Users</option>
+              {/* <option value="guide">Tour Guides</option> */}
+              <option value="admin">Administrators</option>
+            </select>
+          </div>
+          <div>
+            <select
+              className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-transparent bg-white appearance-none"
+              value={filters.isActive}
+              onChange={(e) => setFilters({ ...filters, isActive: e.target.value })}
+            >
+              <option value="">All Status</option>
+              <option value="true">Active</option>
+              <option value="false">Inactive</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      {/* Bulk Actions */}
+      {selectedUsers.length > 0 && (
+        <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-4">
+          <div className="flex items-center justify-between">
+            <span className="text-sm font-medium text-emerald-800">
+              {selectedUsers.length} user{selectedUsers.length > 1 ? 's' : ''} selected
+            </span>
+            <div className="flex items-center space-x-2">
+              <Button 
+                size="sm" 
+                variant="outline"
+                onClick={handleBulkActivate}
+                disabled={bulkUpdating}
+              >
+                {bulkUpdating ? 'Updating...' : 'Activate'}
+              </Button>
+              <Button 
+                size="sm" 
+                variant="outline"
+                onClick={handleBulkDeactivate}
+                disabled={bulkUpdating}
+              >
+                {bulkUpdating ? 'Updating...' : 'Deactivate'}
+              </Button>
+              <Button 
+                size="sm" 
+                variant="outline"
+                onClick={() => {
+                  const selectedUsersData = users.filter(user => selectedUsers.includes(user._id));
+                  const csvData = selectedUsersData.map(user => ({
+                    Name: `${user.firstName} ${user.lastName}`,
+                    Email: user.email,
+                    Phone: user.phone || '',
+                    Role: user.role,
+                    Status: user.isActive ? 'Active' : 'Inactive',
+                    'Email Verified': user.emailVerified ? 'Yes' : 'No',
+                    'Joined Date': new Date(user.createdAt).toLocaleDateString(),
+                  }));
+                  const csv = [
+                    Object.keys(csvData[0]).join(','),
+                    ...csvData.map(row => Object.values(row).join(','))
+                  ].join('\n');
+                  const blob = new Blob([csv], { type: 'text/csv' });
+                  const url = window.URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = 'selected-users.csv';
+                  a.click();
+                  window.URL.revokeObjectURL(url);
+                }}
+              >
+                Export Selected
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Table */}
+      <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden w-full max-w-full">
+        <div className="overflow-x-auto w-full max-w-full">
+      <Table className="w-full">
+        <TableHeader>
+          <TableRow>
+            <TableCell isHeader className="w-6 px-1">
+              <input
+                type="checkbox"
+                checked={selectedUsers.length === users.length && users.length > 0}
+                onChange={handleSelectAll}
+                className="rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
+              />
+            </TableCell>
+            <TableCell isHeader className="pl-0">User</TableCell>
+            <TableCell isHeader className="hidden lg:table-cell">Contact</TableCell>
+            <TableCell isHeader>Role</TableCell>
+            <TableCell isHeader>Status</TableCell>
+            <TableCell isHeader className="hidden md:table-cell">Verification</TableCell>
+            <TableCell isHeader className="hidden md:table-cell">Joined</TableCell>
+            <TableCell isHeader className="hidden lg:table-cell">Last Login</TableCell>
+            <TableCell isHeader>Actions</TableCell>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {loading ? (
+            <TableLoading rows={itemsPerPage} columns={9} />
+          ) : users.length === 0 ? (
+            <TableEmpty message="No users found" />
+          ) : (
+            displayedUsers.map((user) => (
+              <TableRow key={user._id}>
+                <TableCell className="w-6 px-1">
+                  <input
+                    type="checkbox"
+                    checked={selectedUsers.includes(user._id)}
+                    onChange={() => handleSelectUser(user._id)}
+                    className="rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
+                  />
+                </TableCell>
+                <TableCell className="pl-0 pr-3">
+                  <div className="flex items-center space-x-1">
+                    <div className="flex-shrink-0 h-9 w-9">
+                      <div className="h-9 w-9 rounded-full bg-gray-200 flex items-center justify-center">
+                        <span className="text-sm font-medium text-gray-600">
+                          {user.firstName[0]}{user.lastName[0]}
+                        </span>
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-sm font-small text-gray-900 break-words max-w-[200px]">
+                        {user.firstName} {user.lastName}
+                      </div>
+                      {/* <div className="text-sm text-gray-500 break-all max-w-[220px]">
+                        {user.email}
+                      </div> */}
+                    </div>
+                  </div>
+                </TableCell>
+                <TableCell className="hidden lg:table-cell">
+                  <div className="text-sm text-gray-900">
+                    <div className="flex flex-col space-y-1.5">
+                      <div className="flex items-center text-gray-700">
+                        <MailIcon className="w-4 h-4 mr-2 text-gray-400" />
+                        <a
+                          href={`mailto:${user.email}`}
+                          className="truncate max-w-[320px] inline-block hover:underline"
+                          title={user.email}
+                        >
+                          {user.email}
+                        </a>
+                      </div>
+                      {user.phone && (
+                        <div className="flex items-center text-gray-700">
+                          <PhoneIcon className="w-4 h-4 mr-2 text-gray-400" />
+                          <span className="truncate max-w-[320px] inline-block" title={user.phone}>
+                            {user.phone}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getRoleColor(user.role)}`}>
+                    {user.role.charAt(0).toUpperCase() + user.role.slice(1)}
+                  </span>
+                </TableCell>
+                <TableCell>
+                  <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                    user.isActive
+                      ? 'bg-green-100 text-green-800'
+                      : 'bg-red-100 text-red-800'
+                  }`}>
+                    {user.isActive ? 'Active' : 'Inactive'}
+                  </span>
+                </TableCell>
+                <TableCell className="hidden md:table-cell">
+                  <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                    user.emailVerified
+                      ? 'bg-green-100 text-green-800'
+                      : 'bg-yellow-100 text-yellow-800'
+                  }`}>
+                    {user.emailVerified ? 'Verified' : 'Pending'}
+                  </span>
+                </TableCell>
+                <TableCell className="hidden md:table-cell">
+                  <div className="flex items-center text-sm text-gray-500">
+                    <CalendarIcon className="w-4 h-4 mr-1" />
+                    {new Date(user.createdAt).toLocaleDateString()}
+                  </div>
+                </TableCell>
+                <TableCell className="hidden lg:table-cell">
+                  <span className="text-sm text-gray-500">
+                    {user.lastLogin 
+                      ? new Date(user.lastLogin).toLocaleDateString()
+                      : 'Never'
+                    }
+                  </span>
+                </TableCell>
+                <TableActionCell>
+                  <button
+                    onClick={() => {
+                      setSelectedUser(user);
+                      setShowUserDetails(true);
+                    }}
+                    className="text-emerald-600 hover:text-emerald-900"
+                  >
+                    <ViewIcon />
+                  </button>
+                  
+                  <button
+                    onClick={() => handleToggleStatus(user)}
+                    className="text-yellow-600 hover:text-yellow-900"
+                  >
+                    {user.isActive ? 'Deactivate' : 'Activate'}
+                  </button>
+                  <button
+                    onClick={() => {
+                      setUserToDelete(user);
+                      setShowDeleteConfirm(true);
+                    }}
+                    className="text-red-600 hover:text-red-900"
+                  >
+                    <DeleteIcon />
+                  </button>
+                </TableActionCell>
+              </TableRow>
+            ))
+          )}
+        </TableBody>
+      </Table>
+      </div>
+      </div>
+
+      {/* Pagination */}
+      {!loading && users.length > 0 && (
+        <TablePagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalItems={totalItems}
+          itemsPerPage={itemsPerPage}
+          onPageChange={setCurrentPage}
+          onItemsPerPageChange={(newItemsPerPage) => {
+            setItemsPerPage(newItemsPerPage);
+            setCurrentPage(1);
+          }}
+        />
+      )}
+
+      {/* User Details Modal */}
+      {selectedUser && (
+        <Modal
+          isOpen={showUserDetails}
+          onClose={() => setShowUserDetails(false)}
+          title={`${selectedUser.firstName} ${selectedUser.lastName}`}
+          size="lg"
+        >
+          <div className="space-y-6">
+            <div className="grid grid-cols-2 gap-6">
+              <div>
+                <h4 className="font-medium text-gray-900 mb-2">Basic Information</h4>
+                <div className="space-y-2">
+                  <div>
+                    <span className="text-sm text-gray-500">Email:</span>
+                    <span className="text-sm text-gray-900 ml-2">{selectedUser.email}</span>
+                  </div>
+                  <div>
+                    <span className="text-sm text-gray-500">Phone:</span>
+                    <span className="text-sm text-gray-900 ml-2">{selectedUser.phone || 'Not provided'}</span>
+                  </div>
+                  <div>
+                    <span className="text-sm text-gray-500">Role:</span>
+                    <span className="text-sm text-gray-900 ml-2">{selectedUser.role}</span>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <h4 className="font-medium text-gray-900 mb-2">Travel Preferences</h4>
+                <div className="space-y-2">
+                  {/* <div>
+                    <span className="text-sm text-gray-500">Travel Style:</span>
+                    <span className="text-sm text-gray-900 ml-2">{selectedUser.preferences?.travelStyle || 'Not set'}</span>
+                  </div> */}
+                  {/* <div>
+                    <span className="text-sm text-gray-500">Budget:</span>
+                    <span className="text-sm text-gray-900 ml-2">{selectedUser.preferences?.budget || 'Not set'}</span>
+                  </div> */}
+                  <div>
+                    <span className="text-sm text-gray-500">Favorite Destinations:</span>
+                    <span className="text-sm text-gray-900 ml-2">{selectedUser.preferences?.favoriteDestinations?.length || 0}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </Modal>
+      )}
+
+      {/* Role Update Modal */}
+      <Modal
+        isOpen={showRoleModal}
+        onClose={() => setShowRoleModal(false)}
+        title="Update User Role"
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-gray-600">
+            Change the role for {userToUpdate?.firstName} {userToUpdate?.lastName}
+          </p>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Select Role
+            </label>
+            <select
+              value={newRole}
+              onChange={(e) => setNewRole(e.target.value)}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500"
+            >
+              <option value="user">User</option>
+              <option value="guide">Tour Guide</option>
+              <option value="admin">Administrator</option>
+            </select>
+          </div>
+          <div className="flex justify-end space-x-3">
+            <Button variant="outline" onClick={() => setShowRoleModal(false)}>
+              Cancel
+            </Button>
+            <Button onClick={handleUpdateRole}>
+              Update Role
+            </Button>
+          </div>
+        </div>
+      </Modal>
+
+      {/* Delete Confirmation Modal */}
+      <ConfirmationModal
+        isOpen={showDeleteConfirm}
+        onClose={() => setShowDeleteConfirm(false)}
+        onConfirm={() => handleDeleteUser(userToDelete._id)}
+        title="Delete User"
+        message={`Are you sure you want to delete ${userToDelete?.firstName} ${userToDelete?.lastName}? This action cannot be undone.`}
+        confirmText="Delete"
+        variant="danger"
+      />
+    </div>
+  );
+};
+
+export default UserManagement;

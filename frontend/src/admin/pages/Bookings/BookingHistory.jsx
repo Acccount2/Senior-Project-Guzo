@@ -1,0 +1,215 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import api from '../../../api/api.js';
+import { Card, CardContent, CardHeader, CardTitle } from '../../../components/paymentUi/ui/card.jsx';
+import { Separator } from '../../../components/paymentUi/ui/separator.jsx';
+import { Badge } from '../../../components/paymentUi/ui/badge.jsx';
+import { Calendar, User, DollarSign, Hash, CheckCircle, Clock, Users, Filter, RefreshCw } from 'lucide-react';
+
+const statusColor = (s) => {
+  const v = (s || '').toLowerCase();
+  if (v === 'paid') return 'text-green-600';
+  if (v === 'refunded') return 'text-red-600';
+  if (v === 'pending' || v === 'refund_requested' || v === 'processing') return 'text-yellow-600';
+  return 'text-gray-600';
+};
+
+const parseLocalDate = (str) => {
+  const [y, m, d] = (str || '').split('-').map(Number);
+  if (!y || !m || !d) return null;
+  return new Date(y, m - 1, d, 0, 0, 0, 0);
+};
+
+const BookingRow = ({ b }) => {
+  const dep = b?.departure;
+  const pkg = dep?.package;
+  const tour = pkg?.tour;
+  return (
+    <Card className="shadow-sm border border-gray-100">
+      <CardContent className="p-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+          <div className="space-y-1 border-r pr-4">
+            <p className="font-semibold text-gray-800 flex items-center"><User size={14} className="mr-2" />{b.name || '-'}</p>
+            <p className="text-gray-500 truncate">{b.email || '-'}</p>
+            <p className="text-gray-500">{b.phone || '-'}</p>
+          </div>
+          <div className="space-y-2 border-r px-4">
+            <div className="flex items-center gap-2 text-gray-600">
+              <Users size={14} />
+              <span>{b.travelers} Traveler{b.travelers > 1 ? 's' : ''}</span>
+            </div>
+            <div className="flex items-center gap-2 text-gray-600">
+              <Calendar size={14} />
+              <span>Travel Date: {dep?.date ? new Date(dep.date).toLocaleDateString() : 'N/A'}</span>
+            </div>
+            <div className="flex items-center gap-2 text-gray-600">
+              <Clock size={14} />
+              <span>Booked: {b.createdAt ? new Date(b.createdAt).toLocaleDateString() : 'N/A'}</span>
+            </div>
+          </div>
+          <div className="space-y-2 pl-4">
+            <div className="flex items-center gap-2">
+              <CheckCircle size={14} className={b.status === 'paid' ? 'text-green-500' : b.status === 'refunded' ? 'text-red-500' : 'text-yellow-500'} />
+              <span className={`font-medium capitalize ${statusColor(b.status)}`}>{b.status}</span>
+            </div>
+            <div className="flex items-center gap-2 text-gray-600">
+              <DollarSign size={14} />
+              <span>Total: {Number(b.totalAmount || 0).toLocaleString()} ETB</span>
+            </div>
+            <div className="flex items-center gap-2 text-gray-500">
+              <Hash size={14} />
+              <span className="truncate" title={b.tx_ref}>Ref: {b.tx_ref}</span>
+            </div>
+          </div>
+        </div>
+        {pkg && (
+          <div className="mt-4 pt-4 border-t text-xs text-gray-600 grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div>Destination: {tour?.destination?.name || '-'}</div>
+            <div>Tour: {tour?.title || '-'}</div>
+            <div>Package: {pkg?.name || '-'}</div>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+};
+
+const BookingHistory = () => {
+  const [bookings, setBookings] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [status, setStatus] = useState('all');
+  const [dateField, setDateField] = useState('createdAt');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
+
+  useEffect(() => {
+    const load = async () => {
+      setLoading(true);
+      try {
+        const { data } = await api.get('/bookings');
+        if (data?.success) setBookings(data.data || []);
+      } finally {
+        setLoading(false);
+      }
+    };
+    load();
+  }, []);
+
+  const inRange = (d) => {
+    if (!d) return false;
+    const date = d instanceof Date ? d : new Date(d);
+    if (dateFrom) {
+      const from = parseLocalDate(dateFrom);
+      if (from && date < from) return false;
+    }
+    if (dateTo) {
+      const to = parseLocalDate(dateTo);
+      if (to) {
+        to.setHours(23, 59, 59, 999);
+        if (date > to) return false;
+      }
+    }
+    return true;
+  };
+
+  const filtered = useMemo(() => {
+    return bookings.filter((b) => {
+      const s = (b.status || '').toLowerCase();
+      const okS = status === 'all' || s === status;
+      let target = null;
+      if (dateField === 'createdAt') target = b.createdAt ? new Date(b.createdAt) : null;
+      else if (dateField === 'paidAt') target = b.paidAt ? new Date(b.paidAt) : null;
+      else if (dateField === 'departure') target = b?.departure?.date ? new Date(b.departure.date) : null;
+      const okD = (!dateFrom && !dateTo) || (target && inRange(target));
+      return okS && okD;
+    });
+  }, [bookings, status, dateField, dateFrom, dateTo]);
+
+  const reset = () => {
+    setStatus('all');
+    setDateField('createdAt');
+    setDateFrom('');
+    setDateTo('');
+  };
+
+  return (
+    <div className="max-w-screen-2xl mx-auto p-6 bg-gray-50 min-h-screen">
+      <div className="mb-6 flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <h2 className="text-2xl font-semibold text-gray-900">Booking History</h2>
+          <Badge variant="secondary">All time</Badge>
+        </div>
+        <div className="flex items-end gap-3">
+          <div>
+            <label className="block text-xs text-gray-600 mb-1">Status</label>
+            <select value={status} onChange={(e)=>setStatus(e.target.value)} className="pl-3 pr-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="all">All</option>
+              <option value="paid">Paid</option>
+              <option value="pending">Pending</option>
+              <option value="refunded">Refunded</option>
+            </select>
+          </div>
+          <div>
+            <label className="block text-xs text-gray-600 mb-1">Date Field</label>
+            <select value={dateField} onChange={(e)=>setDateField(e.target.value)} className="pl-3 pr-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="createdAt">Booking date</option>
+              <option value="paidAt">Payment date</option>
+              <option value="departure">Departure date</option>
+            </select>
+          </div>
+          <div>
+            <label className="block text-xs text-gray-600 mb-1">From</label>
+            <input type="date" value={dateFrom} onChange={(e)=>setDateFrom(e.target.value)} className="pl-3 pr-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label className="block text-xs text-gray-600 mb-1">To</label>
+            <input type="date" value={dateTo} onChange={(e)=>setDateTo(e.target.value)} className="pl-3 pr-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <button onClick={reset} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm border border-gray-200 hover:bg-gray-50"><RefreshCw className="w-4 h-4" />Clear</button>
+        </div>
+      </div>
+
+      <Card className="mb-4 shadow-sm">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-base">Summary</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="p-3 rounded-lg bg-white border">
+              <div className="text-xs text-gray-500">Total</div>
+              <div className="text-xl font-semibold">{filtered.length}</div>
+            </div>
+            <div className="p-3 rounded-lg bg-white border">
+              <div className="text-xs text-gray-500">Paid</div>
+              <div className="text-xl font-semibold">{filtered.filter(b=> (b.status||'').toLowerCase()==='paid').length}</div>
+            </div>
+            <div className="p-3 rounded-lg bg-white border">
+              <div className="text-xs text-gray-500">Pending</div>
+              <div className="text-xl font-semibold">{filtered.filter(b=> (b.status||'').toLowerCase()==='pending').length}</div>
+            </div>
+            <div className="p-3 rounded-lg bg-white border">
+              <div className="text-xs text-gray-500">Refunded</div>
+              <div className="text-xl font-semibold">{filtered.filter(b=> (b.status||'').toLowerCase()==='refunded').length}</div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {loading ? (
+        <div className="py-20 text-center text-gray-500">Loading...</div>
+      ) : (
+        <div className="space-y-3">
+          {filtered.map((b) => (
+            <BookingRow key={b._id} b={b} />
+          ))}
+          {filtered.length === 0 && (
+            <Card className="shadow-sm">
+              <CardContent className="py-16 text-center text-gray-600 text-sm">No bookings found</CardContent>
+            </Card>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default BookingHistory;
