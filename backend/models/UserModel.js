@@ -2,17 +2,11 @@ import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 
 const userSchema = new mongoose.Schema({
+  avatar: { type: String, default: null },
   firstName: { type: String, required: true, trim: true, maxlength: 50 },
   lastName: { type: String, required: true, trim: true, maxlength: 50 },
-  email: {
-    type: String,
-    required: true,
-    unique: true,
-    lowercase: true,
-    match: [/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/, "Please enter a valid email"],
-  },
+  email: { type: String, required: true, unique: true, lowercase: true, match: [/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/, "Please enter a valid email"] },
   password: { type: String, required: true, minlength: 6, select: false },
-  avatar: { type: String, default: null },
   phone: { type: String, trim: true },
   dateOfBirth: { type: Date },
   nationality: { type: String, trim: true },
@@ -32,13 +26,13 @@ const userSchema = new mongoose.Schema({
   resetPasswordToken: String,
   resetPasswordExpires: Date,
   roleDetails: {
+    type: mongoose.Schema.Types.Mixed,
+    default: {},
     guide: {
       certifications: [String],
       agencyName: String,
       availability: [Date],
     },
-    type: mongoose.Schema.Types.Mixed,
-    default: {},
   },
 }, { timestamps: true });
 
