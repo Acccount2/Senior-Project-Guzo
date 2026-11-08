@@ -128,25 +128,6 @@ export const getBookingById = async (id) => {
   return booking;
 };
 
-// Get a single TourDeparture by ID, populated with package and tour details
-export const getDepartureById = async (id) => {
-  const departure = await TourDeparture.findById(id)
-    .populate({
-      path: 'package',
-      populate: {
-        path: 'tour',
-        select: 'title images destination description category rating reviewCount provider' // Use title and description
-      }
-    })
-    .populate('tour', 'title images destination description category rating reviewCount provider'); // Populate top-level tour as well
-
-  if (!departure) {
-    throw new AppError("Tour departure not found.", 404);
-  }
-
-  return departure;
-};
-
 // Create a new booking
 export const createBooking = async (bookingData, userId) => {
   const session = await mongoose.startSession();

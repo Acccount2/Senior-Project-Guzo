@@ -104,19 +104,6 @@ export const getBookingById = async (req, res) => {
   }
 };
 
-// Get a single TourDeparture by ID, populated with package and tour details
-export const getDepartureById = async (req, res) => {
-  try {
-    const data = await bookingService.getDepartureById(req.params.id);
-    res.json({ success: true, data });
-  } catch (error) {
-    if (error instanceof AppError) {
-      return res.status(error.statusCode).json({ success: false, message: error.message });
-    }
-    res.status(500).json({ success: false, message: "Error fetching tour departure." });
-  }
-};
-
 // Create a new booking
 export const createBooking = async (req, res) => {
   try {

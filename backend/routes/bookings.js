@@ -9,9 +9,9 @@ import {
   getAllBookings, 
   updateBookingStatus, 
   deleteBooking, 
-  getBookingById,
-  getDepartureById // New import
+  getBookingById
 } from "../controllers/bookingController.js";
+import { getDepartureById } from "../controllers/destinations/tourDepartureController.js";
 
 const router = express.Router();
 

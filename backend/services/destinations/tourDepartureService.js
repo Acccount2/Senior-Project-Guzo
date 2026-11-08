@@ -90,6 +90,25 @@ export const getDeparturesByTour = async (tourId, query = {}) => {
   return departures;
 };
 
+// Get a single TourDeparture by ID, populated with package and tour details
+export const getDepartureById = async (id) => {
+  const departure = await TourDeparture.findById(id)
+    .populate({
+      path: 'package',
+      populate: {
+        path: 'tour',
+        select: 'title images destination description category rating reviewCount provider' // Use title and description
+      }
+    })
+    .populate('tour', 'title images destination description category rating reviewCount provider'); // Populate top-level tour as well
+
+  if (!departure) {
+    throw new AppError("Tour departure not found.", 404);
+  }
+
+  return departure;
+};
+
 // @desc    Create a new departure
 export const createDeparture = async (payload) => {
   const { package: packageId, date, slots_available } = payload;
