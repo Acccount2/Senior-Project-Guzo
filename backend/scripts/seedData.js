@@ -1,12 +1,12 @@
 import mongoose from 'mongoose';
 import dotenv from 'dotenv';
-import Category from '../models/Destinations/Category.js';
-import Location from '../models/Destinations/Location.js';
-import Destination from '../models/Destinations/Destination.js';
-import Tour from '../models/Destinations/Tour.js';
-import TourProvider from '../models/Destinations/TourProvider.js';
-import Package from '../models/Destinations/Package.js'; // New import
-import TourDeparture from '../models/Destinations/TourDeparture.js'; // New import
+import Category from '../models/destinations/Category.js';
+import Location from '../models/destinations/Location.js';
+import Destination from '../models/destinations/Destination.js';
+import Tour from '../models/destinations/Tour.js';
+import TourProvider from '../models/destinations/TourProvider.js';
+import Package from '../models/destinations/Package.js'; // New import
+import TourDeparture from '../models/destinations/TourDeparture.js'; // New import
 
 dotenv.config();
 

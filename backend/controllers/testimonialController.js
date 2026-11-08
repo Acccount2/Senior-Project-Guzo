@@ -1,5 +1,5 @@
-import Testimonial from '../models/Testimonial.js';
-import User from '../models/UserModel.js';
+import * as testimonialService from '../services/testimonialService.js';
+import AppError from '../utils/AppError.js';
 import { uploadToCloudinary } from '../config/cloudinary.js';
 
 // @desc    Create a new testimonial
@@ -7,13 +7,6 @@ import { uploadToCloudinary } from '../config/cloudinary.js';
 // @access  Private (User)
 export const createTestimonial = async (req, res) => {
   try {
-    const user = await User.findById(req.user.id);
-    if (!user) {
-      return res.status(404).json({ success: false, message: 'User not found' });
-    }
-
-    const { fullExperience, ...restOfBody } = req.body;
-
     const photoUploads = [];
     if (req.files && req.files.length > 0) {
       for (const file of req.files) {
@@ -22,25 +15,17 @@ export const createTestimonial = async (req, res) => {
       }
     }
 
-    const testimonialData = {
-      ...restOfBody,
-      user: req.user.id,
-      fullExperience: {
-        ...fullExperience,
-        highlights: fullExperience.highlights ? fullExperience.highlights.split(',').map(h => h.trim()) : [],
-        photos: photoUploads,
-      },
-      name: `${user.firstName} ${user.lastName}`,
-      avatar: user.photo,
-      status: 'pending',
-      isFeatured: false,
-    };
+    const data = await testimonialService.createTestimonial({
+      body: req.body,
+      userId: req.user.id,
+      photos: photoUploads,
+    });
 
-    const testimonial = new Testimonial(testimonialData);
-    await testimonial.save();
-
-    res.status(201).json({ success: true, data: testimonial });
+    res.status(201).json({ success: true, data });
   } catch (error) {
+    if (error instanceof AppError) {
+      return res.status(error.statusCode).json({ success: false, message: error.message });
+    }
     res.status(400).json({ success: false, message: 'Failed to create testimonial', error: error.message });
   }
 };
@@ -50,9 +35,12 @@ export const createTestimonial = async (req, res) => {
 // @access  Private (Admin)
 export const getTestimonials = async (req, res) => {
   try {
-    const testimonials = await Testimonial.find().populate('user', 'name email').sort({ createdAt: -1 });
-    res.json({ success: true, data: testimonials });
+    const data = await testimonialService.getTestimonials();
+    res.json({ success: true, data });
   } catch (error) {
+    if (error instanceof AppError) {
+      return res.status(error.statusCode).json({ success: false, message: error.message });
+    }
     res.status(500).json({ success: false, message: 'Failed to fetch testimonials', error: error.message });
   }
 };
@@ -62,9 +50,12 @@ export const getTestimonials = async (req, res) => {
 // @access  Public
 export const getFeaturedTestimonials = async (req, res) => {
   try {
-    const testimonials = await Testimonial.find({ status: 'approved', isFeatured: true }).sort({ createdAt: -1 }).limit(5);
-    res.json({ success: true, data: testimonials });
+    const data = await testimonialService.getFeaturedTestimonials();
+    res.json({ success: true, data });
   } catch (error) {
+    if (error instanceof AppError) {
+      return res.status(error.statusCode).json({ success: false, message: error.message });
+    }
     res.status(500).json({ success: false, message: 'Failed to fetch featured testimonials', error: error.message });
   }
 };
@@ -75,27 +66,12 @@ export const getFeaturedTestimonials = async (req, res) => {
 export const updateTestimonialStatus = async (req, res) => {
   try {
     const { status, adminNotes } = req.body;
-    if (!['approved', 'rejected', 'pending'].includes(status)) {
-      return res.status(400).json({ success: false, message: 'Invalid status' });
-    }
-
-    const testimonial = await Testimonial.findById(req.params.id);
-    if (!testimonial) {
-      return res.status(404).json({ success: false, message: 'Testimonial not found' });
-    }
-
-    testimonial.status = status;
-    if (adminNotes) {
-      testimonial.adminNotes = adminNotes;
-    }
-    // If rejecting, ensure it's not featured
-    if (status === 'rejected' || status === 'pending') {
-      testimonial.isFeatured = false;
-    }
-
-    await testimonial.save();
-    res.json({ success: true, data: testimonial });
+    const data = await testimonialService.updateTestimonialStatus(req.params.id, { status, adminNotes });
+    res.json({ success: true, data });
   } catch (error) {
+    if (error instanceof AppError) {
+      return res.status(error.statusCode).json({ success: false, message: error.message });
+    }
     res.status(500).json({ success: false, message: 'Failed to update testimonial status', error: error.message });
   }
 };
@@ -105,20 +81,12 @@ export const updateTestimonialStatus = async (req, res) => {
 // @access  Private (Admin)
 export const toggleFeatureTestimonial = async (req, res) => {
   try {
-    const testimonial = await Testimonial.findById(req.params.id);
-    if (!testimonial) {
-      return res.status(404).json({ success: false, message: 'Testimonial not found' });
-    }
-
-    // Can only feature approved testimonials
-    if (testimonial.status !== 'approved') {
-      return res.status(400).json({ success: false, message: 'Only approved testimonials can be featured.' });
-    }
-
-    testimonial.isFeatured = !testimonial.isFeatured;
-    await testimonial.save();
-    res.json({ success: true, data: testimonial });
+    const data = await testimonialService.toggleFeatureTestimonial(req.params.id);
+    res.json({ success: true, data });
   } catch (error) {
+    if (error instanceof AppError) {
+      return res.status(error.statusCode).json({ success: false, message: error.message });
+    }
     res.status(500).json({ success: false, message: 'Failed to toggle feature status', error: error.message });
   }
 };
@@ -128,12 +96,12 @@ export const toggleFeatureTestimonial = async (req, res) => {
 // @access  Private (Admin)
 export const deleteTestimonial = async (req, res) => {
   try {
-    const testimonial = await Testimonial.findByIdAndDelete(req.params.id);
-    if (!testimonial) {
-      return res.status(404).json({ success: false, message: 'Testimonial not found' });
-    }
+    await testimonialService.deleteTestimonial(req.params.id);
     res.json({ success: true, message: 'Testimonial deleted successfully' });
   } catch (error) {
+    if (error instanceof AppError) {
+      return res.status(error.statusCode).json({ success: false, message: error.message });
+    }
     res.status(500).json({ success: false, message: 'Failed to delete testimonial', error: error.message });
   }
 };
@@ -143,9 +111,12 @@ export const deleteTestimonial = async (req, res) => {
 // @access  Private (Admin)
 export const getPendingTestimonialsCount = async (req, res) => {
   try {
-    const count = await Testimonial.countDocuments({ status: 'pending' });
+    const count = await testimonialService.getPendingTestimonialsCount();
     res.json({ success: true, data: { count } });
   } catch (error) {
+    if (error instanceof AppError) {
+      return res.status(error.statusCode).json({ success: false, message: error.message });
+    }
     res.status(500).json({ success: false, message: 'Failed to get pending count', error: error.message });
   }
 };

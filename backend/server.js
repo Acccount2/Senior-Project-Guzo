@@ -17,25 +17,25 @@ dotenv.config();
 // Import routes
 import stripeRoutes from "./routes/payments/stripeRoutes.js";
 import chapaRoutes from "./routes/payments/chapaRoutes.js";
-import destinationRoutes from './routes/Destinations/destinations.js';
-import categoryRoutes from './routes/Destinations/categories.js';
-import locationRoutes from './routes/Destinations/locations.js';
-import tourRoutes from './routes/Destinations/tours.js';
+import destinationRoutes from './routes/destinations/destinations.js';
+import categoryRoutes from './routes/destinations/categories.js';
+import locationRoutes from './routes/destinations/locations.js';
+import tourRoutes from './routes/destinations/tours.js';
 //admin routes
-import adminDestinationsRoutes from './routes/Destinations/adminDestinations.js';
+import adminDestinationsRoutes from './routes/destinations/adminDestinations.js';
 import adminUsersRoutes from './routes/adminUsers.js';
 import dashboardRoutes from './routes/admin/dashboardRoutes.js';
 import authRoutes from './routes/auth.js';
-import tourProvidersRoutes from './routes/Destinations/tourProviders.js';
-import adminToursRoutes from './routes/Destinations/adminTours.js';
+import tourProvidersRoutes from './routes/destinations/tourProviders.js';
+import adminToursRoutes from './routes/destinations/adminTours.js';
 import analyticsRoutes from './routes/admin/analytics.js';
 import bookingsRoutes from './routes/bookings.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import aiChatRoutes from './routes/aiChat.js';
 import culturalHeritagePublicRoutes from './routes/culturalHeritagePublicRoutes.js';
 import culturalHeritageAdminRoutes from './routes/culturalHeritageAdminRoutes.js';
-import packageRoutes from './routes/Destinations/packages.js';
-import tourDepartureRoutes from './routes/Destinations/tourDepartures.js';
+import packageRoutes from './routes/destinations/packages.js';
+import tourDepartureRoutes from './routes/destinations/tourDepartures.js';
 import providerRoutes from './routes/provider.js'; // Import new provider routes
 import itineraryRoutes from './routes/itineraries.js';
 import activityRoutes from './routes/activities.js';

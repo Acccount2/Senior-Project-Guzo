@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
-import Tour from "./Destinations/Tour.js";
-import TourProvider from "./Destinations/TourProvider.js";
+import Tour from "./destinations/Tour.js";
+import TourProvider from "./destinations/TourProvider.js";
 
 const reviewSchema = new mongoose.Schema(
   {

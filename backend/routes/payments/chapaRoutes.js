@@ -7,7 +7,7 @@ import dotenv from "dotenv";
 import Booking from "../../models/Booking.js";
 import sendEmail from "../../utils/emailService.js";
 import { generateBookingReceiptPDF } from "../../utils/pdfReceipt.js";
-import TourDeparture from "../../models/Destinations/TourDeparture.js"; // New import
+import TourDeparture from "../../models/destinations/TourDeparture.js"; // New import
 import crypto from "crypto";
 import { optionalAuthenticate } from "../../middleware/auth.js";
 dotenv.config();

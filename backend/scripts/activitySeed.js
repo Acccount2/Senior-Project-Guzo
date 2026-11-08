@@ -3,8 +3,8 @@ import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import Activity from '../models/Activity.js';
-import Destination from '../models/Destinations/Destination.js';
-import Category from '../models/Destinations/Category.js';
+import Destination from '../models/destinations/Destination.js';
+import Category from '../models/destinations/Category.js';
 
 // Get the directory name
 const __filename = fileURLToPath(import.meta.url);

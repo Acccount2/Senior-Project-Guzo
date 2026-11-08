@@ -1,6 +1,5 @@
-import Review from "../models/Review.js";
-import Tour from "../models/Destinations/Tour.js";
-import mongoose from "mongoose";
+import * as reviewService from '../services/reviewService.js';
+import AppError from '../utils/AppError.js';
 
 /**
  * @route   POST /api/reviews
@@ -11,22 +10,13 @@ export const createReview = async (req, res) => {
   const userId = req.user.id;
 
   try {
-    // 1. Find the tour
-    const tour = await Tour.findById(tourId);
-    if (!tour) {
-      return res.status(404).json({ success: false, message: "Tour not found" });
-    }
+    const data = await reviewService.createReview({ tourId, rating, comment, userId });
 
-    // Create and save the new review
-    const review = await Review.create({
-      tour: tourId,
-      user: userId,
-      rating,
-      comment,
-    });
-
-    res.status(201).json({ success: true, data: review, message: "Review submitted successfully." });
+    res.status(201).json({ success: true, data, message: "Review submitted successfully." });
   } catch (error) {
+    if (error instanceof AppError) {
+      return res.status(error.statusCode).json({ success: false, message: error.message });
+    }
     res.status(400).json({ success: false, message: "Failed to submit review.", error: error.message });
   }
 };
@@ -38,9 +28,12 @@ export const createReview = async (req, res) => {
  */
 export const getTourReviews = async (req, res) => {
   try {
-    const reviews = await Review.find({ tour: req.params.tourId }).populate("user", "firstName lastName avatar");
-    res.status(200).json({ success: true, count: reviews.length, data: reviews });
+    const data = await reviewService.getTourReviews(req.params.tourId);
+    res.status(200).json({ success: true, count: data.length, data });
   } catch (error) {
+    if (error instanceof AppError) {
+      return res.status(error.statusCode).json({ success: false, message: error.message });
+    }
     res.status(500).json({ success: false, message: "Failed to fetch reviews.", error: error.message });
   }
 };
