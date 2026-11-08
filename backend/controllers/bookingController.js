@@ -32,35 +32,6 @@ export const getUserBookings = async (req, res) => {
   }
 };
 
-// Get a single TourDeparture by ID, populated with package and tour details
-export const getDepartureById = async (req, res) => {
-  try {
-    const data = await bookingService.getDepartureById(req.params.id);
-    res.json({ success: true, data });
-  } catch (error) {
-    if (error instanceof AppError) {
-      return res.status(error.statusCode).json({ success: false, message: error.message });
-    }
-    res.status(500).json({ success: false, message: "Error fetching tour departure." });
-  }
-};
-
-// Get a single booking by tx_ref for current user (or any if not authenticated)
-export const getBookingByTxRef = async (req, res) => {
-  try {
-    const { tx_ref } = req.query;
-
-    const booking = await bookingService.getBookingByTxRef(tx_ref, req.user && req.user.id);
-
-    return res.json({ success: true, data: booking });
-  } catch (error) {
-    if (error instanceof AppError) {
-      return res.status(error.statusCode).json({ success: false, message: error.message });
-    }
-    return res.status(500).json({ success: false, message: "Failed to fetch booking" });
-  }
-};
-
 // Get receipt URL for a booking (paid only)
 export const getBookingReceipt = async (req, res) => {
   try {
@@ -104,6 +75,22 @@ export const getBookingReceipt = async (req, res) => {
   }
 };
 
+// Get a single booking by tx_ref for current user (or any if not authenticated)
+export const getBookingByTxRef = async (req, res) => {
+  try {
+    const { tx_ref } = req.query;
+
+    const booking = await bookingService.getBookingByTxRef(tx_ref, req.user && req.user.id);
+
+    return res.json({ success: true, data: booking });
+  } catch (error) {
+    if (error instanceof AppError) {
+      return res.status(error.statusCode).json({ success: false, message: error.message });
+    }
+    return res.status(500).json({ success: false, message: "Failed to fetch booking" });
+  }
+};
+
 // Admin: Get booking by ID
 export const getBookingById = async (req, res) => {
   try {
@@ -114,6 +101,19 @@ export const getBookingById = async (req, res) => {
       return res.status(error.statusCode).json({ success: false, message: error.message });
     }
     return res.status(500).json({ success: false, message: "Failed to fetch booking" });
+  }
+};
+
+// Get a single TourDeparture by ID, populated with package and tour details
+export const getDepartureById = async (req, res) => {
+  try {
+    const data = await bookingService.getDepartureById(req.params.id);
+    res.json({ success: true, data });
+  } catch (error) {
+    if (error instanceof AppError) {
+      return res.status(error.statusCode).json({ success: false, message: error.message });
+    }
+    res.status(500).json({ success: false, message: "Error fetching tour departure." });
   }
 };
 

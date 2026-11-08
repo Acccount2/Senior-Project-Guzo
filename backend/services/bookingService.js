@@ -3,6 +3,30 @@ import Booking from '../models/Booking.js';
 import TourDeparture from '../models/destinations/TourDeparture.js';
 import AppError from '../utils/AppError.js';
 
+// Admin: Get all bookings
+export const getAllBookings = async () => {
+  const bookings = await Booking.find({})
+    .populate({
+      path: 'departure',
+      populate: {
+        path: 'package',
+        populate: [
+          {
+            path: 'tour',
+            select: 'title images destination provider', // Use title
+            populate: {
+              path: 'destination',
+              select: 'name' // Populate the destination name
+            }
+          },
+        ]
+      }
+    })
+    .sort({ createdAt: -1 });
+
+  return bookings;
+};
+
 // Get current user's bookings
 export const getUserBookings = async (userId, userEmail) => {
   const query = {
@@ -34,47 +58,27 @@ export const getUserBookings = async (userId, userEmail) => {
   return bookings;
 };
 
-// Admin: Get all bookings
-export const getAllBookings = async () => {
-  const bookings = await Booking.find({})
+// Get receipt URL for a booking (paid only)
+export const getBookingReceipt = async (id, userId) => {
+  const booking = await Booking.findOne({ _id: id, user: userId })
     .populate({
       path: 'departure',
       populate: {
         path: 'package',
         populate: [
-          {
-            path: 'tour',
-            select: 'title images destination provider', // Use title
-            populate: {
-              path: 'destination',
-              select: 'name' // Populate the destination name
-            }
-          },
+          { path: 'tour', select: 'title images destination provider' }, // Use title
         ]
       }
-    })
-    .sort({ createdAt: -1 });
+    });
 
-  return bookings;
-};
-
-// Get a single TourDeparture by ID, populated with package and tour details
-export const getDepartureById = async (id) => {
-  const departure = await TourDeparture.findById(id)
-    .populate({
-      path: 'package',
-      populate: {
-        path: 'tour',
-        select: 'title images destination description category rating reviewCount provider' // Use title and description
-      }
-    })
-    .populate('tour', 'title images destination description category rating reviewCount provider'); // Populate top-level tour as well
-
-  if (!departure) {
-    throw new AppError("Tour departure not found.", 404);
+  if (!booking) {
+    throw new AppError("Booking not found", 404);
+  }
+  if (booking.status !== 'paid') {
+    throw new AppError('Receipt available only for paid bookings', 400);
   }
 
-  return departure;
+  return booking;
 };
 
 // Get a single booking by tx_ref for current user (or any if not authenticated)
@@ -106,29 +110,6 @@ export const getBookingByTxRef = async (tx_ref, userId) => {
   return booking;
 };
 
-// Get receipt URL for a booking (paid only)
-export const getBookingReceipt = async (id, userId) => {
-  const booking = await Booking.findOne({ _id: id, user: userId })
-    .populate({
-      path: 'departure',
-      populate: {
-        path: 'package',
-        populate: [
-          { path: 'tour', select: 'title images destination provider' }, // Use title
-        ]
-      }
-    });
-
-  if (!booking) {
-    throw new AppError("Booking not found", 404);
-  }
-  if (booking.status !== 'paid') {
-    throw new AppError('Receipt available only for paid bookings', 400);
-  }
-
-  return booking;
-};
-
 // Admin: Get booking by ID
 export const getBookingById = async (id) => {
   const booking = await Booking.findById(id)
@@ -145,6 +126,25 @@ export const getBookingById = async (id) => {
     throw new AppError("Booking not found", 404);
   }
   return booking;
+};
+
+// Get a single TourDeparture by ID, populated with package and tour details
+export const getDepartureById = async (id) => {
+  const departure = await TourDeparture.findById(id)
+    .populate({
+      path: 'package',
+      populate: {
+        path: 'tour',
+        select: 'title images destination description category rating reviewCount provider' // Use title and description
+      }
+    })
+    .populate('tour', 'title images destination description category rating reviewCount provider'); // Populate top-level tour as well
+
+  if (!departure) {
+    throw new AppError("Tour departure not found.", 404);
+  }
+
+  return departure;
 };
 
 // Create a new booking
