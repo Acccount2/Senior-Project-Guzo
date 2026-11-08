@@ -2,6 +2,12 @@ import Review from "../models/Review.js";
 import Tour from "../models/destinations/Tour.js";
 import AppError from "../utils/AppError.js";
 
+// Get all reviews for a specific tour
+export const getTourReviews = async (tourId) => {
+  const reviews = await Review.find({ tour: tourId }).populate("user", "firstName lastName avatar");
+  return reviews;
+};
+
 // Create a new review for a tour
 export const createReview = async ({ tourId, rating, comment, userId }) => {
   // 1. Find the tour
@@ -19,10 +25,4 @@ export const createReview = async ({ tourId, rating, comment, userId }) => {
   });
 
   return review;
-};
-
-// Get all reviews for a specific tour
-export const getTourReviews = async (tourId) => {
-  const reviews = await Review.find({ tour: tourId }).populate("user", "firstName lastName avatar");
-  return reviews;
 };

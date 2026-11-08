@@ -3,78 +3,6 @@ import Booking from '../models/Booking.js';
 import TourDeparture from '../models/destinations/TourDeparture.js';
 import AppError from '../utils/AppError.js';
 
-// Create a new booking
-export const createBooking = async (bookingData, userId) => {
-  const session = await mongoose.startSession();
-  session.startTransaction();
-  try {
-    const { departureId, travelers, ticketType, totalAmount, tx_ref, name, phone, email } = bookingData;
-
-    if (!departureId || !travelers || !ticketType || !totalAmount || !tx_ref) {
-      throw new AppError("Missing required booking fields.", 400);
-    }
-
-    const departure = await TourDeparture.findById(departureId).session(session);
-
-    if (!departure) {
-      throw new AppError("Tour departure not found.", 400);
-    }
-
-    if (departure.status !== 'available' || departure.slots_available < travelers) {
-      throw new AppError("Not enough slots available for this departure.", 400);
-    }
-
-    // Decrement available slots
-    departure.slots_available -= travelers;
-    if (departure.slots_available === 0) {
-      departure.status = 'fully_booked';
-    }
-    await departure.save({ session });
-
-    const newBooking = new Booking({
-      user: userId,
-      departure: departureId,
-      travelers,
-      ticketType,
-      totalAmount,
-      tx_ref,
-      name,
-      phone,
-      email,
-      status: "pending", // Initial status
-    });
-
-    await newBooking.save({ session });
-
-    await session.commitTransaction();
-    return newBooking;
-  } catch (error) {
-    await session.abortTransaction();
-    throw error;
-  } finally {
-    session.endSession();
-  }
-};
-
-// Get a single TourDeparture by ID, populated with package and tour details
-export const getDepartureById = async (id) => {
-  const departure = await TourDeparture.findById(id)
-    .populate({
-      path: 'package',
-      populate: {
-        path: 'tour',
-        select: 'title images destination description category rating reviewCount provider' // Use title and description
-      }
-    })
-    .populate('tour', 'title images destination description category rating reviewCount provider'); // Populate top-level tour as well
-
-  if (!departure) {
-    throw new AppError("Tour departure not found.", 404);
-  }
-
-  return departure;
-};
-
 // Get current user's bookings
 export const getUserBookings = async (userId, userEmail) => {
   const query = {
@@ -104,6 +32,49 @@ export const getUserBookings = async (userId, userEmail) => {
     .sort({ createdAt: -1 });
 
   return bookings;
+};
+
+// Admin: Get all bookings
+export const getAllBookings = async () => {
+  const bookings = await Booking.find({})
+    .populate({
+      path: 'departure',
+      populate: {
+        path: 'package',
+        populate: [
+          {
+            path: 'tour',
+            select: 'title images destination provider', // Use title
+            populate: {
+              path: 'destination',
+              select: 'name' // Populate the destination name
+            }
+          },
+        ]
+      }
+    })
+    .sort({ createdAt: -1 });
+
+  return bookings;
+};
+
+// Get a single TourDeparture by ID, populated with package and tour details
+export const getDepartureById = async (id) => {
+  const departure = await TourDeparture.findById(id)
+    .populate({
+      path: 'package',
+      populate: {
+        path: 'tour',
+        select: 'title images destination description category rating reviewCount provider' // Use title and description
+      }
+    })
+    .populate('tour', 'title images destination description category rating reviewCount provider'); // Populate top-level tour as well
+
+  if (!departure) {
+    throw new AppError("Tour departure not found.", 404);
+  }
+
+  return departure;
 };
 
 // Get a single booking by tx_ref for current user (or any if not authenticated)
@@ -158,6 +129,77 @@ export const getBookingReceipt = async (id, userId) => {
   return booking;
 };
 
+// Admin: Get booking by ID
+export const getBookingById = async (id) => {
+  const booking = await Booking.findById(id)
+    .populate({
+      path: 'departure',
+      populate: {
+        path: 'package',
+        populate: [
+          { path: 'tour', select: 'title images destination provider' },
+        ]
+      }
+    });
+  if (!booking) {
+    throw new AppError("Booking not found", 404);
+  }
+  return booking;
+};
+
+// Create a new booking
+export const createBooking = async (bookingData, userId) => {
+  const session = await mongoose.startSession();
+  session.startTransaction();
+  try {
+    const { departureId, travelers, ticketType, totalAmount, tx_ref, name, phone, email } = bookingData;
+
+    if (!departureId || !travelers || !ticketType || !totalAmount || !tx_ref) {
+      throw new AppError("Missing required booking fields.", 400);
+    }
+
+    const departure = await TourDeparture.findById(departureId).session(session);
+
+    if (!departure) {
+      throw new AppError("Tour departure not found.", 400);
+    }
+
+    if (departure.status !== 'available' || departure.slots_available < travelers) {
+      throw new AppError("Not enough slots available for this departure.", 400);
+    }
+
+    // Decrement available slots
+    departure.slots_available -= travelers;
+    if (departure.slots_available === 0) {
+      departure.status = 'fully_booked';
+    }
+    await departure.save({ session });
+
+    const newBooking = new Booking({
+      user: userId,
+      departure: departureId,
+      travelers,
+      ticketType,
+      totalAmount,
+      tx_ref,
+      name,
+      phone,
+      email,
+      status: "pending", // Initial status
+    });
+
+    await newBooking.save({ session });
+
+    await session.commitTransaction();
+    return newBooking;
+  } catch (error) {
+    await session.abortTransaction();
+    throw error;
+  } finally {
+    session.endSession();
+  }
+};
+
 // Request refund (within 3 days)
 export const requestBookingRefund = async (id, userId) => {
   const booking = await Booking.findOne({ _id: id, user: userId });
@@ -179,30 +221,6 @@ export const requestBookingRefund = async (id, userId) => {
   booking.status = 'refunded';
   booking.refundRequestedAt = new Date();
   await booking.save();
-};
-
-// Admin: Get all bookings
-export const getAllBookings = async () => {
-  const bookings = await Booking.find({})
-    .populate({
-      path: 'departure',
-      populate: {
-        path: 'package',
-        populate: [
-          {
-            path: 'tour',
-            select: 'title images destination provider', // Use title
-            populate: {
-              path: 'destination',
-              select: 'name' // Populate the destination name
-            }
-          },
-        ]
-      }
-    })
-    .sort({ createdAt: -1 });
-
-  return bookings;
 };
 
 // Admin: Update booking status
@@ -257,22 +275,4 @@ export const deleteBooking = async (id) => {
   } finally {
     session.endSession();
   }
-};
-
-// Admin: Get booking by ID
-export const getBookingById = async (id) => {
-  const booking = await Booking.findById(id)
-    .populate({
-      path: 'departure',
-      populate: {
-        path: 'package',
-        populate: [
-          { path: 'tour', select: 'title images destination provider' },
-        ]
-      }
-    });
-  if (!booking) {
-    throw new AppError("Booking not found", 404);
-  }
-  return booking;
 };

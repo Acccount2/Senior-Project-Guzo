@@ -17,6 +17,46 @@ export const getAllPackages = async (req, res) => {
   }
 };
 
+// @desc    Get all packages for a specific provider
+// @route   GET /api/admin/packages/by-provider/:providerId
+// @access  Private/Admin
+export const getPackagesByProvider = async (req, res) => {
+  try {
+    const data = await packageService.getPackagesByProvider(req.params.providerId, req.query);
+
+    return res.json({
+      success: true,
+      data
+    });
+  } catch (err) {
+    if (err instanceof AppError) {
+      return res.status(err.statusCode).json({ success: false, message: err.message });
+    }
+    console.error("getPackagesByProvider err:", err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+// @desc    Get all packages for a specific tour
+// @route   GET /api/packages/by-tour/:tourId
+// @access  Public
+export const getPackagesByTour = async (req, res) => {
+  try {
+    const data = await packageService.getPackagesByTour(req.params.tourId, req.query);
+
+    return res.json({
+      success: true,
+      data
+    });
+  } catch (err) {
+    if (err instanceof AppError) {
+      return res.status(err.statusCode).json({ success: false, message: err.message });
+    }
+    console.error("getPackagesByTour err:", err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+};
+
 // @desc    Get a single package by ID
 // @route   GET /api/admin/packages/:id
 // @access  Private/Admin
@@ -75,45 +115,5 @@ export const deletePackage = async (req, res) => {
       return res.status(error.statusCode).json({ success: false, message: error.message });
     }
     res.status(500).json({ success: false, message: error.message });
-  }
-};
-
-// @desc    Get all packages for a specific provider
-// @route   GET /api/admin/packages/by-provider/:providerId
-// @access  Private/Admin
-export const getPackagesByProvider = async (req, res) => {
-  try {
-    const data = await packageService.getPackagesByProvider(req.params.providerId, req.query);
-
-    return res.json({
-      success: true,
-      data
-    });
-  } catch (err) {
-    if (err instanceof AppError) {
-      return res.status(err.statusCode).json({ success: false, message: err.message });
-    }
-    console.error("getPackagesByProvider err:", err);
-    return res.status(500).json({ success: false, message: err.message });
-  }
-};
-
-// @desc    Get all packages for a specific tour
-// @route   GET /api/packages/by-tour/:tourId
-// @access  Public
-export const getPackagesByTour = async (req, res) => {
-  try {
-    const data = await packageService.getPackagesByTour(req.params.tourId, req.query);
-
-    return res.json({
-      success: true,
-      data
-    });
-  } catch (err) {
-    if (err instanceof AppError) {
-      return res.status(err.statusCode).json({ success: false, message: err.message });
-    }
-    console.error("getPackagesByTour err:", err);
-    return res.status(500).json({ success: false, message: err.message });
   }
 };

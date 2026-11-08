@@ -19,6 +19,23 @@ export const getAdminDestinations = async (req, res) => {
   }
 };
 
+// Get featured destinations
+export const getFeaturedDestinations = async (req, res) => {
+  try {
+    const data = await adminDestinationsService.getFeaturedDestinations(req.query);
+
+    res.json({
+      success: true,
+      data
+    });
+  } catch (error) {
+    if (error instanceof AppError) {
+      return res.status(error.statusCode).json({ success: false, message: error.message });
+    }
+    res.status(500).json({ success: false, message: 'Error fetching featured destinations', error: error.message });
+  }
+};
+
 // Get single destination by ID (admin)
 export const getAdminDestinationById = async (req, res) => {
   try {
@@ -69,37 +86,6 @@ export const updateAdminDestination = async (req, res) => {
   }
 };
 
-// Delete a destination (admin/provider)
-export const deleteAdminDestination = async (req, res) => {
-  try {
-    await adminDestinationsService.deleteAdminDestination(req.params.id);
-
-    res.json({ success: true, message: 'Destination deleted successfully' });
-  } catch (error) {
-    if (error instanceof AppError) {
-      return res.status(error.statusCode).json({ success: false, message: error.message });
-    }
-    res.status(500).json({ success: false, message: 'Error deleting destination', error: error.message });
-  }
-};
-
-// Get featured destinations
-export const getFeaturedDestinations = async (req, res) => {
-  try {
-    const data = await adminDestinationsService.getFeaturedDestinations(req.query);
-
-    res.json({
-      success: true,
-      data
-    });
-  } catch (error) {
-    if (error instanceof AppError) {
-      return res.status(error.statusCode).json({ success: false, message: error.message });
-    }
-    res.status(500).json({ success: false, message: 'Error fetching featured destinations', error: error.message });
-  }
-};
-
 // Toggle featured status
 export const toggleFeaturedDestination = async (req, res) => {
   try {
@@ -134,6 +120,20 @@ export const updateFeaturedOrder = async (req, res) => {
       return res.status(error.statusCode).json({ success: false, message: error.message });
     }
     res.status(500).json({ success: false, message: 'Error updating featured order', error: error.message });
+  }
+};
+
+// Delete a destination (admin/provider)
+export const deleteAdminDestination = async (req, res) => {
+  try {
+    await adminDestinationsService.deleteAdminDestination(req.params.id);
+
+    res.json({ success: true, message: 'Destination deleted successfully' });
+  } catch (error) {
+    if (error instanceof AppError) {
+      return res.status(error.statusCode).json({ success: false, message: error.message });
+    }
+    res.status(500).json({ success: false, message: 'Error deleting destination', error: error.message });
   }
 };
 

@@ -56,6 +56,20 @@ export const getDestinations = async (query = {}) => {
   };
 };
 
+// Featured destinations (public)
+export const getFeaturedDestinations = async (query = {}) => {
+  const { limit = 8 } = query;
+
+  return Destination.find({
+    isFeatured: true,
+    isActive: true
+  })
+    .populate('categories', 'name description icon')
+    .populate('location', 'address city region latitude longitude')
+    .sort({ featuredOrder: -1, createdAt: -1 })
+    .limit(parseInt(limit));
+};
+
 // Fetch one destination plus similar destinations from the same categories
 export const getDestinationById = async (id) => {
   const destination = await Destination.findById(id)
@@ -127,18 +141,4 @@ export const deleteDestination = async (id) => {
   }
 
   return destination;
-};
-
-// Featured destinations (public)
-export const getFeaturedDestinations = async (query = {}) => {
-  const { limit = 8 } = query;
-
-  return Destination.find({
-    isFeatured: true,
-    isActive: true
-  })
-    .populate('categories', 'name description icon')
-    .populate('location', 'address city region latitude longitude')
-    .sort({ featuredOrder: -1, createdAt: -1 })
-    .limit(parseInt(limit));
 };

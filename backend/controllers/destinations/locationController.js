@@ -39,42 +39,6 @@ export const getLocationById = async (req, res) => {
   }
 };
 
-// // Get single location by ID
-// export const getLocationById = async (req, res) => {
-//   try {
-//     const location = await Location.findById(req.params.id);
-
-//     if (!location) {
-//       return res.status(404).json({
-//         success: false,
-//         message: 'Location not found'
-//       });
-//     }
-
-//     // Get destinations in this location
-//     const destinations = await Destination.find({ 
-//       location: req.params.id, 
-//       isActive: true 
-//     })
-//       .populate('category', 'name icon')
-//       .sort({ ratingAvg: -1 });
-
-//     res.json({
-//       success: true,
-//       data: {
-//         ...location.toObject(),
-//         destinations
-//       }
-//     });
-//   } catch (error) {
-//     res.status(500).json({
-//       success: false,
-//       message: 'Error fetching location',
-//       error: error.message
-//     });
-//   }
-// };
-
 // Create new location
 export const createLocation = async (req, res) => {
   try {

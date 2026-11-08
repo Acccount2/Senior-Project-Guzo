@@ -20,6 +20,37 @@ export const getAdminTours = async (req, res) => {
   }
 };
 
+// Get featured tours
+export const getFeaturedTours = async (req, res) => {
+  try {
+    const data = await adminTourService.getFeaturedTours(req.query);
+
+    res.json({
+      success: true,
+      data
+    });
+  } catch (error) {
+    if (error instanceof AppError) {
+      return res.status(error.statusCode).json({ success: false, message: error.message });
+    }
+    res.status(500).json({ success: false, message: 'Error fetching featured tours', error: error.message });
+  }
+};
+
+// GET /api/admin/tours/:id
+export const getAdminTourById = async (req, res) => {
+  try {
+    const data = await adminTourService.getAdminTourById(req.params.id);
+    return res.json({ success: true, data });
+  } catch (err) {
+    if (err instanceof AppError) {
+      return res.status(err.statusCode).json({ success: false, message: err.message });
+    }
+    console.error("getAdminTourById err:", err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+};
+
 // Create tour
 export const createTour = async (req, res) => {
   try {
@@ -38,20 +69,6 @@ export const createTour = async (req, res) => {
   }
 };
 
-// GET /api/admin/tours/:id
-export const getAdminTourById = async (req, res) => {
-  try {
-    const data = await adminTourService.getAdminTourById(req.params.id);
-    return res.json({ success: true, data });
-  } catch (err) {
-    if (err instanceof AppError) {
-      return res.status(err.statusCode).json({ success: false, message: err.message });
-    }
-    console.error("getAdminTourById err:", err);
-    return res.status(500).json({ success: false, message: err.message });
-  }
-};
-
 // PATCH /api/admin/tours/:id (partial update)
 export const updateAdminTour = async (req, res) => {
   try {
@@ -66,56 +83,6 @@ export const updateAdminTour = async (req, res) => {
     }
     console.error("updateAdminTour err:", err);
     return res.status(400).json({ success: false, message: err.message });
-  }
-};
-
-// DELETE /api/admin/tours/:id
-export const deleteAdminTour = async (req, res) => {
-  try {
-    await adminTourService.deleteAdminTour(req.params.id);
-    return res.json({ success: true, message: "Tour deleted successfully" });
-  } catch (err) {
-    if (err instanceof AppError) {
-      return res.status(err.statusCode).json({ success: false, message: err.message });
-    }
-    console.error("deleteAdminTour err:", err);
-    return res.status(500).json({ success: false, message: err.message });
-  }
-};
-
-// GET /api/admin/tours/export?format=csv (exports all tours based on filters)
-export const exportAdminTours = async (req, res) => {
-  try {
-    const { format, tours, csv } = await adminTourService.exportAdminTours(req.query);
-
-    if (format === "json") {
-      return res.json({ success: true, data: tours });
-    }
-
-    // CSV export
-    res.header("Content-Type", "text/csv");
-    res.attachment("tours.csv");
-    return res.send(csv);
-  } catch (err) {
-    console.error("exportAdminTours err:", err);
-    return res.status(500).json({ success: false, message: err.message });
-  }
-};
-
-// Get featured tours
-export const getFeaturedTours = async (req, res) => {
-  try {
-    const data = await adminTourService.getFeaturedTours(req.query);
-
-    res.json({
-      success: true,
-      data
-    });
-  } catch (error) {
-    if (error instanceof AppError) {
-      return res.status(error.statusCode).json({ success: false, message: error.message });
-    }
-    res.status(500).json({ success: false, message: 'Error fetching featured tours', error: error.message });
   }
 };
 
@@ -153,5 +120,38 @@ export const updateFeaturedOrder = async (req, res) => {
       return res.status(error.statusCode).json({ success: false, message: error.message });
     }
     res.status(500).json({ success: false, message: 'Error updating featured order', error: error.message });
+  }
+};
+
+// DELETE /api/admin/tours/:id
+export const deleteAdminTour = async (req, res) => {
+  try {
+    await adminTourService.deleteAdminTour(req.params.id);
+    return res.json({ success: true, message: "Tour deleted successfully" });
+  } catch (err) {
+    if (err instanceof AppError) {
+      return res.status(err.statusCode).json({ success: false, message: err.message });
+    }
+    console.error("deleteAdminTour err:", err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+// GET /api/admin/tours/export?format=csv (exports all tours based on filters)
+export const exportAdminTours = async (req, res) => {
+  try {
+    const { format, tours, csv } = await adminTourService.exportAdminTours(req.query);
+
+    if (format === "json") {
+      return res.json({ success: true, data: tours });
+    }
+
+    // CSV export
+    res.header("Content-Type", "text/csv");
+    res.attachment("tours.csv");
+    return res.send(csv);
+  } catch (err) {
+    console.error("exportAdminTours err:", err);
+    return res.status(500).json({ success: false, message: err.message });
   }
 };

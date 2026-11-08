@@ -2,31 +2,16 @@ import * as bookingService from '../services/bookingService.js';
 import AppError from '../utils/AppError.js';
 import PDFDocument from "pdfkit";
 
-// Create a new booking
-export const createBooking = async (req, res) => {
+// Admin: Get all bookings
+export const getAllBookings = async (req, res) => {
   try {
-    const userId = req.user.id; // Assuming user is authenticated
-    const newBooking = await bookingService.createBooking(req.body, userId);
-
-    res.status(201).json({ success: true, data: newBooking });
+    const bookings = await bookingService.getAllBookings();
+    return res.json({ success: true, data: bookings });
   } catch (error) {
     if (error instanceof AppError) {
       return res.status(error.statusCode).json({ success: false, message: error.message });
     }
-    res.status(400).json({ success: false, message: error.message });
-  }
-};
-
-// Get a single TourDeparture by ID, populated with package and tour details
-export const getDepartureById = async (req, res) => {
-  try {
-    const data = await bookingService.getDepartureById(req.params.id);
-    res.json({ success: true, data });
-  } catch (error) {
-    if (error instanceof AppError) {
-      return res.status(error.statusCode).json({ success: false, message: error.message });
-    }
-    res.status(500).json({ success: false, message: "Error fetching tour departure." });
+    return res.status(500).json({ success: false, message: "Failed to fetch all bookings" });
   }
 };
 
@@ -44,6 +29,19 @@ export const getUserBookings = async (req, res) => {
       return res.status(error.statusCode).json({ success: false, message: error.message });
     }
     return res.status(500).json({ success: false, message: "Failed to fetch bookings" });
+  }
+};
+
+// Get a single TourDeparture by ID, populated with package and tour details
+export const getDepartureById = async (req, res) => {
+  try {
+    const data = await bookingService.getDepartureById(req.params.id);
+    res.json({ success: true, data });
+  } catch (error) {
+    if (error instanceof AppError) {
+      return res.status(error.statusCode).json({ success: false, message: error.message });
+    }
+    res.status(500).json({ success: false, message: "Error fetching tour departure." });
   }
 };
 
@@ -106,6 +104,34 @@ export const getBookingReceipt = async (req, res) => {
   }
 };
 
+// Admin: Get booking by ID
+export const getBookingById = async (req, res) => {
+  try {
+    const booking = await bookingService.getBookingById(req.params.id);
+    return res.json({ success: true, data: booking });
+  } catch (error) {
+    if (error instanceof AppError) {
+      return res.status(error.statusCode).json({ success: false, message: error.message });
+    }
+    return res.status(500).json({ success: false, message: "Failed to fetch booking" });
+  }
+};
+
+// Create a new booking
+export const createBooking = async (req, res) => {
+  try {
+    const userId = req.user.id; // Assuming user is authenticated
+    const newBooking = await bookingService.createBooking(req.body, userId);
+
+    res.status(201).json({ success: true, data: newBooking });
+  } catch (error) {
+    if (error instanceof AppError) {
+      return res.status(error.statusCode).json({ success: false, message: error.message });
+    }
+    res.status(400).json({ success: false, message: error.message });
+  }
+};
+
 // Request refund (within 3 days)
 export const requestBookingRefund = async (req, res) => {
   try {
@@ -117,19 +143,6 @@ export const requestBookingRefund = async (req, res) => {
       return res.status(error.statusCode).json({ success: false, message: error.message });
     }
     return res.status(500).json({ success: false, message: 'Failed to request refund' });
-  }
-};
-
-// Admin: Get all bookings
-export const getAllBookings = async (req, res) => {
-  try {
-    const bookings = await bookingService.getAllBookings();
-    return res.json({ success: true, data: bookings });
-  } catch (error) {
-    if (error instanceof AppError) {
-      return res.status(error.statusCode).json({ success: false, message: error.message });
-    }
-    return res.status(500).json({ success: false, message: "Failed to fetch all bookings" });
   }
 };
 
@@ -160,18 +173,5 @@ export const deleteBooking = async (req, res) => {
       return res.status(error.statusCode).json({ success: false, message: error.message });
     }
     return res.status(500).json({ success: false, message: "Failed to delete booking" });
-  }
-};
-
-// Admin: Get booking by ID
-export const getBookingById = async (req, res) => {
-  try {
-    const booking = await bookingService.getBookingById(req.params.id);
-    return res.json({ success: true, data: booking });
-  } catch (error) {
-    if (error instanceof AppError) {
-      return res.status(error.statusCode).json({ success: false, message: error.message });
-    }
-    return res.status(500).json({ success: false, message: "Failed to fetch booking" });
   }
 };

@@ -86,155 +86,6 @@ export const getAllUsers = async (query = {}) => {
   };
 };
 
-// Get user by ID
-export const getUserById = async (id) => {
-  if (!mongoose.Types.ObjectId.isValid(id)) {
-    throw new AppError('Invalid user ID', 400);
-  }
-
-  const user = await User.findById(id)
-    .select('-password')
-    .populate('preferences.favoriteDestinations', 'name images location')
-    .populate('preferences.favoriteTours', 'name images destination price');
-
-  if (!user) {
-    throw new AppError('User not found', 404);
-  }
-
-  return user;
-};
-
-// Update user role
-export const updateUserRole = async (id, role) => {
-  if (!mongoose.Types.ObjectId.isValid(id)) {
-    throw new AppError('Invalid user ID', 400);
-  }
-
-  if (!['user', 'guide', 'admin'].includes(role)) {
-    throw new AppError('Invalid role. Must be user, guide, or admin', 400);
-  }
-
-  const user = await User.findByIdAndUpdate(
-    id,
-    { role },
-    { new: true, runValidators: true }
-  ).select('-password');
-
-  if (!user) {
-    throw new AppError('User not found', 404);
-  }
-
-  return user;
-};
-
-// Update user status (active/inactive)
-export const updateUserStatus = async (id, isActive) => {
-  if (!mongoose.Types.ObjectId.isValid(id)) {
-    throw new AppError('Invalid user ID', 400);
-  }
-
-  const user = await User.findByIdAndUpdate(
-    id,
-    { isActive: Boolean(isActive) },
-    { new: true, runValidators: true }
-  ).select('-password');
-
-  if (!user) {
-    throw new AppError('User not found', 404);
-  }
-
-  return user;
-};
-
-// Delete user
-export const deleteUser = async (id) => {
-  if (!mongoose.Types.ObjectId.isValid(id)) {
-    throw new AppError('Invalid user ID', 400);
-  }
-
-  // Don't allow deletion of admin users
-  const user = await User.findById(id);
-  if (user && user.role === 'admin') {
-    throw new AppError('Cannot delete admin users', 403);
-  }
-
-  const deletedUser = await User.findByIdAndDelete(id);
-
-  if (!deletedUser) {
-    throw new AppError('User not found', 404);
-  }
-
-  return deletedUser;
-};
-
-// Bulk update users
-export const bulkUpdateUsers = async (userIds, action, value) => {
-  if (!Array.isArray(userIds) || userIds.length === 0) {
-    throw new AppError('User IDs array is required', 400);
-  }
-
-  // Validate all user IDs
-  const invalidIds = userIds.filter(id => !mongoose.Types.ObjectId.isValid(id));
-  if (invalidIds.length > 0) {
-    const error = new AppError('Invalid user IDs found', 400);
-    error.invalidIds = invalidIds;
-    throw error;
-  }
-
-  let updateData = {};
-  let message = '';
-
-  switch (action) {
-    case 'activate':
-      updateData = { isActive: true };
-      message = 'Users activated successfully';
-      break;
-    case 'deactivate':
-      updateData = { isActive: false };
-      message = 'Users deactivated successfully';
-      break;
-    case 'updateRole':
-      if (!['user', 'guide', 'admin'].includes(value)) {
-        throw new AppError('Invalid role', 400);
-      }
-      updateData = { role: value };
-      message = 'User roles updated successfully';
-      break;
-    case 'delete': {
-      // Don't allow deletion of admin users
-      const adminUsers = await User.find({
-        _id: { $in: userIds },
-        role: 'admin'
-      }).select('_id');
-
-      if (adminUsers.length > 0) {
-        throw new AppError('Cannot delete admin users', 403);
-      }
-
-      const deleteResult = await User.deleteMany({ _id: { $in: userIds } });
-      return {
-        message: 'Users deleted successfully',
-        data: { deletedCount: deleteResult.deletedCount }
-      };
-    }
-    default:
-      throw new AppError('Invalid action', 400);
-  }
-
-  const result = await User.updateMany(
-    { _id: { $in: userIds } },
-    updateData
-  );
-
-  return {
-    message,
-    data: {
-      matchedCount: result.matchedCount,
-      modifiedCount: result.modifiedCount
-    }
-  };
-};
-
 // Get user activity/statistics
 export const getUserActivity = async (query = {}) => {
   const { period = '7d' } = query;
@@ -308,4 +159,153 @@ export const getUserActivity = async (query = {}) => {
     activeUsers,
     period
   };
+};
+
+// Get user by ID
+export const getUserById = async (id) => {
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    throw new AppError('Invalid user ID', 400);
+  }
+
+  const user = await User.findById(id)
+    .select('-password')
+    .populate('preferences.favoriteDestinations', 'name images location')
+    .populate('preferences.favoriteTours', 'name images destination price');
+
+  if (!user) {
+    throw new AppError('User not found', 404);
+  }
+
+  return user;
+};
+
+// Update user role
+export const updateUserRole = async (id, role) => {
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    throw new AppError('Invalid user ID', 400);
+  }
+
+  if (!['user', 'guide', 'admin'].includes(role)) {
+    throw new AppError('Invalid role. Must be user, guide, or admin', 400);
+  }
+
+  const user = await User.findByIdAndUpdate(
+    id,
+    { role },
+    { new: true, runValidators: true }
+  ).select('-password');
+
+  if (!user) {
+    throw new AppError('User not found', 404);
+  }
+
+  return user;
+};
+
+// Update user status (active/inactive)
+export const updateUserStatus = async (id, isActive) => {
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    throw new AppError('Invalid user ID', 400);
+  }
+
+  const user = await User.findByIdAndUpdate(
+    id,
+    { isActive: Boolean(isActive) },
+    { new: true, runValidators: true }
+  ).select('-password');
+
+  if (!user) {
+    throw new AppError('User not found', 404);
+  }
+
+  return user;
+};
+
+// Bulk update users
+export const bulkUpdateUsers = async (userIds, action, value) => {
+  if (!Array.isArray(userIds) || userIds.length === 0) {
+    throw new AppError('User IDs array is required', 400);
+  }
+
+  // Validate all user IDs
+  const invalidIds = userIds.filter(id => !mongoose.Types.ObjectId.isValid(id));
+  if (invalidIds.length > 0) {
+    const error = new AppError('Invalid user IDs found', 400);
+    error.invalidIds = invalidIds;
+    throw error;
+  }
+
+  let updateData = {};
+  let message = '';
+
+  switch (action) {
+    case 'activate':
+      updateData = { isActive: true };
+      message = 'Users activated successfully';
+      break;
+    case 'deactivate':
+      updateData = { isActive: false };
+      message = 'Users deactivated successfully';
+      break;
+    case 'updateRole':
+      if (!['user', 'guide', 'admin'].includes(value)) {
+        throw new AppError('Invalid role', 400);
+      }
+      updateData = { role: value };
+      message = 'User roles updated successfully';
+      break;
+    case 'delete': {
+      // Don't allow deletion of admin users
+      const adminUsers = await User.find({
+        _id: { $in: userIds },
+        role: 'admin'
+      }).select('_id');
+
+      if (adminUsers.length > 0) {
+        throw new AppError('Cannot delete admin users', 403);
+      }
+
+      const deleteResult = await User.deleteMany({ _id: { $in: userIds } });
+      return {
+        message: 'Users deleted successfully',
+        data: { deletedCount: deleteResult.deletedCount }
+      };
+    }
+    default:
+      throw new AppError('Invalid action', 400);
+  }
+
+  const result = await User.updateMany(
+    { _id: { $in: userIds } },
+    updateData
+  );
+
+  return {
+    message,
+    data: {
+      matchedCount: result.matchedCount,
+      modifiedCount: result.modifiedCount
+    }
+  };
+};
+
+// Delete user
+export const deleteUser = async (id) => {
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    throw new AppError('Invalid user ID', 400);
+  }
+
+  // Don't allow deletion of admin users
+  const user = await User.findById(id);
+  if (user && user.role === 'admin') {
+    throw new AppError('Cannot delete admin users', 403);
+  }
+
+  const deletedUser = await User.findByIdAndDelete(id);
+
+  if (!deletedUser) {
+    throw new AppError('User not found', 404);
+  }
+
+  return deletedUser;
 };

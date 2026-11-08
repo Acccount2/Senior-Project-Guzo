@@ -7,6 +7,188 @@ import Booking from '../models/Booking.js';
 import sendEmail, { sendVerificationEmail } from '../utils/emailService.js';
 import AppError from '../utils/AppError.js';
 
+// Get current user profile
+export const getProfile = async (userId) => {
+  const user = await User.findById(userId)
+    .populate({
+      path: 'preferences.favoriteDestinations',
+      select: 'name images location category ratingAvg ratingCount',
+      populate: {
+        path: 'location',
+        select: 'city region address'
+      }
+    })
+    .populate({
+      path: 'preferences.favoriteTours',
+      model: 'Tour',
+      select: 'name title images destination',
+      populate: { path: 'destination', select: 'name' }
+    });
+
+  // Calculate visited places count
+  const now = new Date();
+  const visitedBookings = await Booking.find({
+    user: userId,
+    status: 'paid',
+    'departure.date': { $lt: now }
+  }).populate({
+    path: 'departure',
+    populate: {
+      path: 'package',
+      populate: {
+        path: 'tour',
+        select: 'name'
+      }
+    }
+  });
+
+  const visitedTours = new Set();
+  visitedBookings.forEach(booking => {
+    if (booking.departure?.package?.tour?.name) {
+      visitedTours.add(booking.departure.package.tour.name);
+    }
+  });
+  const visitedPlacesCount = visitedTours.size;
+
+  // Add visitedPlacesCount to the user object before sending
+  const userObject = user.toObject();
+  userObject.visitedPlacesCount = visitedPlacesCount;
+
+  // Sanitize favorites: remove dangling/null entries and compute counts
+  if (!userObject.preferences) userObject.preferences = {};
+  const prefs = userObject.preferences;
+  const cleanedFavoriteDestinations = (prefs.favoriteDestinations || []).filter(d => d && d._id && d.name);
+  const cleanedFavoriteTours = (prefs.favoriteTours || []).filter(t => t && t._id);
+  userObject.preferences.favoriteDestinations = cleanedFavoriteDestinations;
+  userObject.preferences.favoriteTours = cleanedFavoriteTours;
+  userObject.preferences.favoriteCounts = {
+    destinations: cleanedFavoriteDestinations.length,
+    tours: cleanedFavoriteTours.length,
+    total: cleanedFavoriteDestinations.length + cleanedFavoriteTours.length
+  };
+
+  // Add a check to ensure the user is active, consistent with the login logic
+  if (!user || !user.isActive) {
+    throw new AppError('User is not active or not found.', 401);
+  }
+
+  return userObject;
+};
+
+// Add destination to favorites
+export const addToFavorites = async (userId, destinationId) => {
+  const user = await User.findById(userId);
+
+  // Initialize preferences and favoriteDestinations if they don't exist
+  if (!user.preferences) {
+    user.preferences = {};
+  }
+  if (!user.preferences.favoriteDestinations) {
+    user.preferences.favoriteDestinations = [];
+  }
+
+  if (!user.preferences.favoriteDestinations.includes(destinationId)) {
+    user.preferences.favoriteDestinations.push(destinationId);
+    await user.save();
+  }
+};
+
+// Add tour to favorites
+export const addTourToFavorites = async (userId, tourId) => {
+  const user = await User.findById(userId);
+
+  // Initialize preferences and favoriteTours if they don't exist
+  if (!user.preferences) {
+    user.preferences = {};
+  }
+  if (!user.preferences.favoriteTours) {
+    user.preferences.favoriteTours = [];
+  }
+
+  const hasTour = user.preferences.favoriteTours.some(id => id.toString() === tourId.toString());
+  if (!hasTour) {
+    user.preferences.favoriteTours.push(tourId);
+    await user.save();
+  }
+};
+
+// Update user profile
+export const updateProfile = async (userId, body = {}) => {
+  const allowedUpdates = [
+    'firstName', 'lastName', 'phone', 'dateOfBirth',
+    'nationality', 'bio', 'preferences'
+  ];
+
+  const updates = {};
+  Object.keys(body).forEach(key => {
+    if (allowedUpdates.includes(key)) {
+      updates[key] = body[key];
+    }
+  });
+
+  const user = await User.findByIdAndUpdate(
+    userId,
+    updates,
+    { new: true, runValidators: true }
+  ).populate({
+      path: 'preferences.favoriteDestinations',
+      select: 'name images location category ratingAvg ratingCount',
+      populate: {
+        path: 'location',
+        select: 'city region address'
+      }
+    })
+   .populate({
+      path: 'preferences.favoriteTours',
+      model: 'Tour',
+      populate: { path: 'destination', select: 'name' }
+    });
+
+  return user;
+};
+
+// Change password
+export const changePassword = async (userId, payload = {}) => {
+  const { currentPassword, newPassword } = payload;
+
+  if (!currentPassword || !newPassword) {
+    throw new AppError('Please provide current and new password', 400);
+  }
+
+  const user = await User.findById(userId).select('+password');
+  if (!user) {
+    throw new AppError('User not found', 404);
+  }
+
+  // Verify current password
+  const isCurrentPasswordValid = await user.comparePassword(currentPassword);
+  if (!isCurrentPasswordValid) {
+    throw new AppError('Current password is incorrect', 400);
+  }
+
+  // Update password
+  user.password = newPassword;
+  await user.save();
+};
+
+// Remove destination from favorites
+export const removeFromFavorites = async (userId, destinationId) => {
+  const user = await User.findById(userId);
+  user.preferences.favoriteDestinations = user.preferences.favoriteDestinations.filter(
+    id => id.toString() !== destinationId
+  );
+  await user.save();
+};
+
+// Remove tour from favorites
+export const removeTourFromFavorites = async (userId, tourId) => {
+  const user = await User.findById(userId);
+  user.preferences.favoriteTours = (user.preferences.favoriteTours || []).filter(
+    id => id.toString() !== tourId.toString()
+  );
+  await user.save();
+};
+
 // Generate JWT token
 export const generateToken = (id) => {
   return jwt.sign({ id }, process.env.JWT_SECRET, {
@@ -165,186 +347,4 @@ export const uploadPhoto = async (userId, filePath) => {
   await user.save();
 
   return user;
-};
-
-// Get current user profile
-export const getProfile = async (userId) => {
-  const user = await User.findById(userId)
-    .populate({
-      path: 'preferences.favoriteDestinations',
-      select: 'name images location category ratingAvg ratingCount',
-      populate: {
-        path: 'location',
-        select: 'city region address'
-      }
-    })
-    .populate({
-      path: 'preferences.favoriteTours',
-      model: 'Tour',
-      select: 'name title images destination',
-      populate: { path: 'destination', select: 'name' }
-    });
-
-  // Calculate visited places count
-  const now = new Date();
-  const visitedBookings = await Booking.find({
-    user: userId,
-    status: 'paid',
-    'departure.date': { $lt: now }
-  }).populate({
-    path: 'departure',
-    populate: {
-      path: 'package',
-      populate: {
-        path: 'tour',
-        select: 'name'
-      }
-    }
-  });
-
-  const visitedTours = new Set();
-  visitedBookings.forEach(booking => {
-    if (booking.departure?.package?.tour?.name) {
-      visitedTours.add(booking.departure.package.tour.name);
-    }
-  });
-  const visitedPlacesCount = visitedTours.size;
-
-  // Add visitedPlacesCount to the user object before sending
-  const userObject = user.toObject();
-  userObject.visitedPlacesCount = visitedPlacesCount;
-
-  // Sanitize favorites: remove dangling/null entries and compute counts
-  if (!userObject.preferences) userObject.preferences = {};
-  const prefs = userObject.preferences;
-  const cleanedFavoriteDestinations = (prefs.favoriteDestinations || []).filter(d => d && d._id && d.name);
-  const cleanedFavoriteTours = (prefs.favoriteTours || []).filter(t => t && t._id);
-  userObject.preferences.favoriteDestinations = cleanedFavoriteDestinations;
-  userObject.preferences.favoriteTours = cleanedFavoriteTours;
-  userObject.preferences.favoriteCounts = {
-    destinations: cleanedFavoriteDestinations.length,
-    tours: cleanedFavoriteTours.length,
-    total: cleanedFavoriteDestinations.length + cleanedFavoriteTours.length
-  };
-
-  // Add a check to ensure the user is active, consistent with the login logic
-  if (!user || !user.isActive) {
-    throw new AppError('User is not active or not found.', 401);
-  }
-
-  return userObject;
-};
-
-// Update user profile
-export const updateProfile = async (userId, body = {}) => {
-  const allowedUpdates = [
-    'firstName', 'lastName', 'phone', 'dateOfBirth',
-    'nationality', 'bio', 'preferences'
-  ];
-
-  const updates = {};
-  Object.keys(body).forEach(key => {
-    if (allowedUpdates.includes(key)) {
-      updates[key] = body[key];
-    }
-  });
-
-  const user = await User.findByIdAndUpdate(
-    userId,
-    updates,
-    { new: true, runValidators: true }
-  ).populate({
-      path: 'preferences.favoriteDestinations',
-      select: 'name images location category ratingAvg ratingCount',
-      populate: {
-        path: 'location',
-        select: 'city region address'
-      }
-    })
-   .populate({
-      path: 'preferences.favoriteTours',
-      model: 'Tour',
-      populate: { path: 'destination', select: 'name' }
-    });
-
-  return user;
-};
-
-// Change password
-export const changePassword = async (userId, payload = {}) => {
-  const { currentPassword, newPassword } = payload;
-
-  if (!currentPassword || !newPassword) {
-    throw new AppError('Please provide current and new password', 400);
-  }
-
-  const user = await User.findById(userId).select('+password');
-  if (!user) {
-    throw new AppError('User not found', 404);
-  }
-
-  // Verify current password
-  const isCurrentPasswordValid = await user.comparePassword(currentPassword);
-  if (!isCurrentPasswordValid) {
-    throw new AppError('Current password is incorrect', 400);
-  }
-
-  // Update password
-  user.password = newPassword;
-  await user.save();
-};
-
-// Add destination to favorites
-export const addToFavorites = async (userId, destinationId) => {
-  const user = await User.findById(userId);
-
-  // Initialize preferences and favoriteDestinations if they don't exist
-  if (!user.preferences) {
-    user.preferences = {};
-  }
-  if (!user.preferences.favoriteDestinations) {
-    user.preferences.favoriteDestinations = [];
-  }
-
-  if (!user.preferences.favoriteDestinations.includes(destinationId)) {
-    user.preferences.favoriteDestinations.push(destinationId);
-    await user.save();
-  }
-};
-
-// Remove destination from favorites
-export const removeFromFavorites = async (userId, destinationId) => {
-  const user = await User.findById(userId);
-  user.preferences.favoriteDestinations = user.preferences.favoriteDestinations.filter(
-    id => id.toString() !== destinationId
-  );
-  await user.save();
-};
-
-// Add tour to favorites
-export const addTourToFavorites = async (userId, tourId) => {
-  const user = await User.findById(userId);
-
-  // Initialize preferences and favoriteTours if they don't exist
-  if (!user.preferences) {
-    user.preferences = {};
-  }
-  if (!user.preferences.favoriteTours) {
-    user.preferences.favoriteTours = [];
-  }
-
-  const hasTour = user.preferences.favoriteTours.some(id => id.toString() === tourId.toString());
-  if (!hasTour) {
-    user.preferences.favoriteTours.push(tourId);
-    await user.save();
-  }
-};
-
-// Remove tour from favorites
-export const removeTourFromFavorites = async (userId, tourId) => {
-  const user = await User.findById(userId);
-  user.preferences.favoriteTours = (user.preferences.favoriteTours || []).filter(
-    id => id.toString() !== tourId.toString()
-  );
-  await user.save();
 };

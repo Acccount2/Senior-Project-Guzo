@@ -39,6 +39,61 @@ export const getAllPackages = async (query = {}) => {
   };
 };
 
+// @desc    Get all packages for a specific provider
+export const getPackagesByProvider = async (providerId, query = {}) => {
+  const { page = 1, limit = 10, sortBy = 'createdAt', sortOrder = 'desc' } = query;
+
+  if (!providerId) {
+    throw new AppError('Provider ID is required', 400);
+  }
+
+  const filter = { provider: providerId };
+
+  const skip = (Math.max(1, Number(page)) - 1) * Number(limit);
+  const sort = { [sortBy]: sortOrder === 'asc' ? 1 : -1 };
+
+  const [packages, total] = await Promise.all([
+    Package.find(filter)
+      .populate('tour', 'title destination')
+      .populate('provider', 'companyName logo')
+      .sort(sort)
+      .skip(skip)
+      .limit(Number(limit)),
+    Package.countDocuments(filter)
+  ]);
+
+  return {
+    packages,
+    total,
+    page: Number(page),
+    totalPages: Math.ceil(total / limit),
+  };
+};
+
+// @desc    Get all packages for a specific tour
+export const getPackagesByTour = async (tourId, query = {}) => {
+  const { minPrice, maxPrice, difficulty, duration } = query;
+
+  if (!tourId) {
+    throw new AppError('Tour ID is required', 400);
+  }
+
+  const filter = { tour: tourId };
+
+  // Apply filters
+  if (minPrice) filter.price = { ...(filter.price || {}), $gte: Number(minPrice) };
+  if (maxPrice) filter.price = { ...(filter.price || {}), $lte: Number(maxPrice) };
+  if (difficulty) filter.difficulty = difficulty;
+  if (duration) filter.duration = duration;
+
+  const packages = await Package.find(filter)
+    .populate('tour', 'title destination')
+    .populate('provider', 'companyName logo rating')
+    .sort({ price: 1 });
+
+  return packages;
+};
+
 // @desc    Get a single package by ID
 export const getPackageById = async (id) => {
   const pkg = await Package.findById(id)
@@ -134,59 +189,4 @@ export const deletePackage = async (id) => {
   }
 
   return deletedPackage;
-};
-
-// @desc    Get all packages for a specific provider
-export const getPackagesByProvider = async (providerId, query = {}) => {
-  const { page = 1, limit = 10, sortBy = 'createdAt', sortOrder = 'desc' } = query;
-
-  if (!providerId) {
-    throw new AppError('Provider ID is required', 400);
-  }
-
-  const filter = { provider: providerId };
-
-  const skip = (Math.max(1, Number(page)) - 1) * Number(limit);
-  const sort = { [sortBy]: sortOrder === 'asc' ? 1 : -1 };
-
-  const [packages, total] = await Promise.all([
-    Package.find(filter)
-      .populate('tour', 'title destination')
-      .populate('provider', 'companyName logo')
-      .sort(sort)
-      .skip(skip)
-      .limit(Number(limit)),
-    Package.countDocuments(filter)
-  ]);
-
-  return {
-    packages,
-    total,
-    page: Number(page),
-    totalPages: Math.ceil(total / limit),
-  };
-};
-
-// @desc    Get all packages for a specific tour
-export const getPackagesByTour = async (tourId, query = {}) => {
-  const { minPrice, maxPrice, difficulty, duration } = query;
-
-  if (!tourId) {
-    throw new AppError('Tour ID is required', 400);
-  }
-
-  const filter = { tour: tourId };
-
-  // Apply filters
-  if (minPrice) filter.price = { ...(filter.price || {}), $gte: Number(minPrice) };
-  if (maxPrice) filter.price = { ...(filter.price || {}), $lte: Number(maxPrice) };
-  if (difficulty) filter.difficulty = difficulty;
-  if (duration) filter.duration = duration;
-
-  const packages = await Package.find(filter)
-    .populate('tour', 'title destination')
-    .populate('provider', 'companyName logo rating')
-    .sort({ price: 1 });
-
-  return packages;
 };

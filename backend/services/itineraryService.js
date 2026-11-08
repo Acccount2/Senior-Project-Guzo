@@ -7,38 +7,6 @@ import mongoose from 'mongoose';
 import { v4 as uuidv4 } from 'uuid';
 import AppError from '../utils/AppError.js';
 
-// Cost calculation (real-time estimation based on destination priceRange)
-const calculateCost = async (itinerary) => {
-  try {
-    let totalCost = 0;
-    const countedPackageIds = new Set(); // Keep track of packages already costed
-    const populatedItinerary = await Itinerary.findById(itinerary._id).populate({
-      path: 'days',
-      populate: [
-        { path: 'packages', model: 'Package' },
-        { path: 'activities._id', model: 'Activity' }
-      ]
-    });
-
-    populatedItinerary.days.forEach(day => {
-      const packagesCost = day.packages.reduce((sum, pkg) => {
-        if (!countedPackageIds.has(pkg._id.toString())) {
-          countedPackageIds.add(pkg._id.toString());
-          return sum + (pkg.price || 0);
-        }
-        return sum;
-      }, 0);
-      const activitiesCost = day.activities.reduce((sum, act) => sum + (act.cost || 0), 0);
-      totalCost += packagesCost + activitiesCost;
-    });
-    itinerary.totalCost = Math.round(totalCost * 100) / 100; // Round to 2 decimals
-    await itinerary.save();
-    return itinerary.totalCost;
-  } catch (error) {
-    throw new Error(`Error calculating cost: ${error.message}`);
-  }
-};
-
 // Get all user itineraries
 export const getUserItineraries = async (userId, query = {}) => {
   if (!mongoose.Types.ObjectId.isValid(userId)) {
@@ -101,6 +69,30 @@ export const getTours = async (query = {}) => {
   return { tours: toursWithPrice, total };
 };
 
+// Get suggested activities for a destination
+export const getSuggestedActivities = async (destinationId, query = {}) => {
+  const { interests, budget } = query;
+
+  if (!mongoose.Types.ObjectId.isValid(destinationId)) {
+    throw new AppError('Invalid destination ID', 400);
+  }
+
+  let queryFilter = { destination: destinationId };
+  if (interests) {
+    queryFilter.category = { $in: interests.split(',') };
+  }
+  if (budget) {
+    queryFilter.cost = { $lte: parseInt(budget) };
+  }
+
+  const activities = await Activity.find(queryFilter)
+    .populate('destination', 'name')
+    .limit(20)
+    .sort({ rating: -1 });
+
+  return activities;
+};
+
 // Get single itinerary
 export const getItineraryById = async (userId, id) => {
   if (!mongoose.Types.ObjectId.isValid(userId)) {
@@ -118,6 +110,22 @@ export const getItineraryById = async (userId, id) => {
       ]
     });
   if (!itinerary) throw new AppError('Itinerary not found', 404);
+  return itinerary;
+};
+
+// Get public itinerary by shareId
+export const getPublicItineraryByShareId = async (shareId) => {
+  const itinerary = await Itinerary.findOne({ shareId: shareId, isPublic: true })
+    .populate('destinations', 'name images shortDescription')
+    .populate({
+      path: 'days',
+      populate: [
+        { path: 'destination', select: 'name' },
+        { path: 'packages', model: 'Package', populate: { path: 'provider', select: 'companyName' } }
+      ]
+    });
+
+  if (!itinerary) throw new AppError('Public itinerary not found', 404);
   return itinerary;
 };
 
@@ -147,21 +155,6 @@ export const createItinerary = async (userId, body = {}) => {
   return newItinerary;
 };
 
-// Update itinerary name
-export const updateItinerary = async (userId, id, updates) => {
-  if (!mongoose.Types.ObjectId.isValid(userId)) {
-    throw new AppError('Invalid user ID', 400);
-  }
-  // The form now sends all fields for an update, not just the name.
-  const itinerary = await Itinerary.findOneAndUpdate(
-    { _id: id, user: userId },
-    updates,
-    { new: true }
-  );
-  if (!itinerary) throw new AppError('Itinerary not found', 404);
-  return itinerary;
-};
-
 // Add destination
 export const addDestination = async (userId, id, destinationId) => {
   if (!mongoose.Types.ObjectId.isValid(userId)) {
@@ -179,6 +172,258 @@ export const addDestination = async (userId, id, destinationId) => {
   }
   const populated = await itinerary.populate('destinations', 'name priceRange images shortDescription');
   return populated;
+};
+
+// Add activity to specific day
+export const addActivityToDay = async (userId, itineraryId, dayNumber, body = {}) => {
+  const { activityId, time, customActivity } = body;
+
+  const itinerary = await Itinerary.findOne({ _id: itineraryId, user: userId });
+  if (!itinerary) {
+    throw new AppError('Itinerary not found', 404);
+  }
+
+  const day = itinerary.days.find(d => d.day === parseInt(dayNumber));
+  if (!day) {
+    throw new AppError('Day not found', 404);
+  }
+
+  let activity;
+  if (activityId) {
+    const activityDoc = await Activity.findById(activityId);
+    if (!activityDoc) {
+      throw new AppError('Activity not found', 404);
+    }
+    activity = {
+      name: activityDoc.name,
+      time: time || '10:00 AM',
+      cost: activityDoc.cost || 0,
+      type: activityDoc.type,
+      category: activityDoc.category,
+      duration: activityDoc.duration || '2 hours',
+      rating: activityDoc.rating || 4.0,
+      description: activityDoc.description || ''
+    };
+  } else if (customActivity) {
+    // Directly use the data from the frontend form to create the sub-document
+    activity = {
+      name: customActivity.name,
+      cost: customActivity.cost || 0,
+      time: customActivity.time || '10:00 AM',
+      type: customActivity.type || 'activity',
+      duration: customActivity.duration || '1 hour',
+      description: customActivity.description || '' // Handle the new notes/description field
+    };
+  }
+
+  day.activities.push(activity);
+  await itinerary.save();
+
+  // Recalculate total cost
+  await calculateCost(itinerary);
+
+  // Repopulate the itinerary to ensure the frontend gets the latest data
+  const populatedItinerary = await Itinerary.findById(itinerary._id).populate({
+    path: 'days',
+    populate: [
+      { path: 'destination', select: 'name _id' },
+      { path: 'packages', model: 'Package', populate: { path: 'provider', select: 'companyName' } },
+    ]
+  });
+
+  const newActivity = day.activities[day.activities.length - 1];
+
+  return {
+    populatedItinerary,
+    newActivity
+  };
+};
+
+// Add package to a specific day
+export const addPackageToDay = async (userId, itineraryId, dayNumber, packageId) => {
+  if (!mongoose.Types.ObjectId.isValid(packageId)) {
+    throw new AppError('Invalid package ID', 400);
+  }
+
+  const itinerary = await Itinerary.findOne({ _id: itineraryId, user: userId });
+  if (!itinerary) {
+    throw new AppError('Itinerary not found', 404);
+  }
+
+  const day = itinerary.days.find(d => d.day === parseInt(dayNumber));
+  if (!day) {
+    throw new AppError('Day not found', 404);
+  }
+
+  const pkg = await Package.findById(packageId);
+  if (!pkg) {
+    throw new AppError('Package not found', 404);
+  }
+
+  // Handle multi-day packages
+  const durationInDays = parseInt(pkg.duration) || 1;
+  const startDayIndex = itinerary.days.findIndex(d => d.day === parseInt(dayNumber));
+
+  if (startDayIndex === -1) {
+    throw new AppError('Start day not found', 404);
+  }
+
+  for (let i = 0; i < durationInDays; i++) {
+    const currentDayIndex = startDayIndex + i;
+    if (currentDayIndex < itinerary.days.length) {
+      const currentDay = itinerary.days[currentDayIndex];
+      if (!currentDay.packages.includes(packageId)) {
+        currentDay.packages.push(packageId);
+      }
+    }
+  }
+
+  await itinerary.save();
+
+  // Populate for cost calculation and response
+  const populatedItinerary = await Itinerary.findById(itinerary._id).populate({
+    path: 'days',
+    populate: [
+      { path: 'destination', select: 'name _id' },
+      {
+        path: 'packages',
+        model: 'Package',
+        populate: { path: 'tour', select: '_id' } // <-- CRITICAL FIX: Populate the tour field
+      }
+    ]
+  });
+
+  await calculateCost(populatedItinerary);
+
+  return populatedItinerary;
+};
+
+// Create a new activity
+export const createActivity = async (body = {}) => {
+  const { name, cost, duration, destination, type, category, time } = body;
+
+  if (!name || !destination) {
+    throw new AppError('Name and destination are required', 400);
+  }
+
+  const newActivity = new Activity({
+    name,
+    cost,
+    duration,
+    destination,
+    type,
+    category,
+    time,
+  });
+
+  await newActivity.save();
+  return newActivity;
+};
+
+// Update itinerary name
+export const updateItinerary = async (userId, id, updates) => {
+  if (!mongoose.Types.ObjectId.isValid(userId)) {
+    throw new AppError('Invalid user ID', 400);
+  }
+  // The form now sends all fields for an update, not just the name.
+  const itinerary = await Itinerary.findOneAndUpdate(
+    { _id: id, user: userId },
+    updates,
+    { new: true }
+  );
+  if (!itinerary) throw new AppError('Itinerary not found', 404);
+  return itinerary;
+};
+
+// New function to update a single activity
+export const updateActivityInDay = async (userId, itineraryId, dayNumber, activityId, updates) => {
+  const itinerary = await Itinerary.findOne({ _id: itineraryId, user: userId });
+  if (!itinerary) {
+    throw new AppError('Itinerary not found', 404);
+  }
+
+  const day = itinerary.days.find(d => d.day === parseInt(dayNumber));
+  if (!day) {
+    throw new AppError('Day not found', 404);
+  }
+
+  const activity = day.activities.id(activityId);
+  if (!activity) {
+    throw new AppError('Activity not found in this day', 404);
+  }
+
+  // Apply updates to the found activity subdocument
+  Object.assign(activity, updates);
+
+  await itinerary.save();
+  await calculateCost(itinerary);
+
+  // Repopulate the itinerary to ensure the frontend gets the latest data
+  const populatedItinerary = await Itinerary.findById(itinerary._id).populate({
+    path: 'days',
+    populate: [
+      { path: 'destination', select: 'name _id' },
+      { path: 'packages', model: 'Package', populate: { path: 'provider', select: 'companyName' } },
+    ]
+  });
+
+  return populatedItinerary;
+};
+
+// Update day schedule
+export const updateDaySchedule = async (userId, itineraryId, dayNumber, body = {}) => {
+  const { activities, accommodation, transportation } = body;
+
+  const itinerary = await Itinerary.findOne({ _id: itineraryId, user: userId });
+  if (!itinerary) {
+    throw new AppError('Itinerary not found', 404);
+  }
+
+  const dayIndex = itinerary.days.findIndex(d => d.day === parseInt(dayNumber));
+  if (dayIndex === -1) {
+    throw new AppError('Day not found', 404);
+  }
+
+  if (activities) itinerary.days[dayIndex].activities = activities;
+  if (accommodation) itinerary.days[dayIndex].accommodation = accommodation;
+  if (transportation) itinerary.days[dayIndex].transportation = transportation;
+
+  await itinerary.save();
+  await calculateCost(itinerary);
+
+  // Repopulate the itinerary to ensure the frontend gets the latest data
+  const populatedItinerary = await Itinerary.findById(itinerary._id).populate({
+    path: 'days',
+    populate: [
+      { path: 'destination', select: 'name _id' },
+      { path: 'packages', model: 'Package', populate: { path: 'provider', select: 'companyName' } },
+    ]
+  });
+
+  return populatedItinerary;
+};
+
+// Toggle itinerary sharing
+export const toggleItinerarySharing = async (userId, id) => {
+  const itinerary = await Itinerary.findOne({ _id: id, user: userId });
+  if (!itinerary) {
+    throw new AppError('Itinerary not found', 404);
+  }
+
+  // Toggle public status
+  itinerary.isPublic = !itinerary.isPublic;
+
+  // Generate a shareId if it's being made public and doesn't have one
+  if (itinerary.isPublic && !itinerary.shareId) {
+    itinerary.shareId = uuidv4();
+  }
+
+  await itinerary.save();
+
+  return {
+    isPublic: itinerary.isPublic,
+    shareId: itinerary.shareId
+  };
 };
 
 // Remove destination
@@ -206,6 +451,115 @@ export const deleteItinerary = async (userId, id) => {
   const itinerary = await Itinerary.findOneAndDelete({ _id: id, user: userId });
   if (!itinerary) throw new AppError('Itinerary not found', 404);
   return itinerary;
+};
+
+// Remove activity from a specific day
+export const removeActivityFromDay = async (userId, itineraryId, dayNumber, activityId) => {
+  if (!mongoose.Types.ObjectId.isValid(activityId)) {
+    throw new AppError('Invalid activity ID', 400);
+  }
+
+  const itinerary = await Itinerary.findOne({ _id: itineraryId, user: userId });
+  if (!itinerary) {
+    throw new AppError('Itinerary not found', 404);
+  }
+
+  const day = itinerary.days.find(d => d.day === parseInt(dayNumber));
+  if (!day) {
+    throw new AppError('Day not found', 404);
+  }
+
+  // Remove the activity using its unique _id
+  day.activities = day.activities.filter(act => act._id.toString() !== activityId);
+
+  await itinerary.save();
+
+  // Recalculate total cost
+  await calculateCost(itinerary);
+
+  // Repopulate the itinerary to ensure the frontend gets the latest data
+  const populatedItinerary = await Itinerary.findById(itinerary._id).populate({
+    path: 'days',
+    populate: [
+      { path: 'destination', select: 'name _id' },
+      { path: 'packages', model: 'Package', populate: { path: 'provider', select: 'companyName' } },
+    ]
+  });
+
+  return populatedItinerary;
+};
+
+// Remove package from a specific day
+export const removePackageFromDay = async (userId, itineraryId, dayNumber, packageId) => {
+  if (!mongoose.Types.ObjectId.isValid(packageId)) {
+    throw new AppError('Invalid package ID', 400);
+  }
+
+  const itinerary = await Itinerary.findOne({ _id: itineraryId, user: userId });
+  if (!itinerary) {
+    throw new AppError('Itinerary not found', 404);
+  }
+
+  const day = itinerary.days.find(d => d.day === parseInt(dayNumber));
+  if (!day) {
+    throw new AppError('Day not found', 404);
+  }
+
+  // For a multi-day package, remove it from all days it might appear on.
+  itinerary.days.forEach(d => {
+    d.packages = d.packages.filter(id => id.toString() !== packageId);
+  });
+
+  await itinerary.save();
+
+  // Populate for cost calculation and response
+  const populatedItinerary = await Itinerary.findById(itinerary._id).populate({
+    path: 'days',
+    populate: [
+      { path: 'destination', select: 'name _id' },
+      {
+        path: 'packages',
+        model: 'Package',
+        populate: { path: 'tour', select: '_id' } // <-- CRITICAL FIX: Populate the tour field
+      }
+    ]
+  });
+
+  await calculateCost(populatedItinerary);
+
+  return populatedItinerary;
+};
+
+// Cost calculation (real-time estimation based on destination priceRange)
+const calculateCost = async (itinerary) => {
+  try {
+    let totalCost = 0;
+    const countedPackageIds = new Set(); // Keep track of packages already costed
+    const populatedItinerary = await Itinerary.findById(itinerary._id).populate({
+      path: 'days',
+      populate: [
+        { path: 'packages', model: 'Package' },
+        { path: 'activities._id', model: 'Activity' }
+      ]
+    });
+
+    populatedItinerary.days.forEach(day => {
+      const packagesCost = day.packages.reduce((sum, pkg) => {
+        if (!countedPackageIds.has(pkg._id.toString())) {
+          countedPackageIds.add(pkg._id.toString());
+          return sum + (pkg.price || 0);
+        }
+        return sum;
+      }, 0);
+      const activitiesCost = day.activities.reduce((sum, act) => sum + (act.cost || 0), 0);
+      totalCost += packagesCost + activitiesCost;
+    });
+    itinerary.totalCost = Math.round(totalCost * 100) / 100; // Round to 2 decimals
+    await itinerary.save();
+    return itinerary.totalCost;
+  } catch (error) {
+    throw new Error(`Error calculating cost: ${error.message}`);
+  }
 };
 
 // Simplified itinerary generation
@@ -346,359 +700,5 @@ export const generateItinerary = async (userId, id, smart) => {
       populate: [{ path: 'destination', select: 'name _id' }, { path: 'packages', model: 'Package' }]
     });
 
-  return itinerary;
-};
-
-// Add activity to specific day
-export const addActivityToDay = async (userId, itineraryId, dayNumber, body = {}) => {
-  const { activityId, time, customActivity } = body;
-
-  const itinerary = await Itinerary.findOne({ _id: itineraryId, user: userId });
-  if (!itinerary) {
-    throw new AppError('Itinerary not found', 404);
-  }
-
-  const day = itinerary.days.find(d => d.day === parseInt(dayNumber));
-  if (!day) {
-    throw new AppError('Day not found', 404);
-  }
-
-  let activity;
-  if (activityId) {
-    const activityDoc = await Activity.findById(activityId);
-    if (!activityDoc) {
-      throw new AppError('Activity not found', 404);
-    }
-    activity = {
-      name: activityDoc.name,
-      time: time || '10:00 AM',
-      cost: activityDoc.cost || 0,
-      type: activityDoc.type,
-      category: activityDoc.category,
-      duration: activityDoc.duration || '2 hours',
-      rating: activityDoc.rating || 4.0,
-      description: activityDoc.description || ''
-    };
-  } else if (customActivity) {
-    // Directly use the data from the frontend form to create the sub-document
-    activity = {
-      name: customActivity.name,
-      cost: customActivity.cost || 0,
-      time: customActivity.time || '10:00 AM',
-      type: customActivity.type || 'activity',
-      duration: customActivity.duration || '1 hour',
-      description: customActivity.description || '' // Handle the new notes/description field
-    };
-  }
-
-  day.activities.push(activity);
-  await itinerary.save();
-
-  // Recalculate total cost
-  await calculateCost(itinerary);
-
-  // Repopulate the itinerary to ensure the frontend gets the latest data
-  const populatedItinerary = await Itinerary.findById(itinerary._id).populate({
-    path: 'days',
-    populate: [
-      { path: 'destination', select: 'name _id' },
-      { path: 'packages', model: 'Package', populate: { path: 'provider', select: 'companyName' } },
-    ]
-  });
-
-  const newActivity = day.activities[day.activities.length - 1];
-
-  return {
-    populatedItinerary,
-    newActivity
-  };
-};
-
-// Remove activity from a specific day
-export const removeActivityFromDay = async (userId, itineraryId, dayNumber, activityId) => {
-  if (!mongoose.Types.ObjectId.isValid(activityId)) {
-    throw new AppError('Invalid activity ID', 400);
-  }
-
-  const itinerary = await Itinerary.findOne({ _id: itineraryId, user: userId });
-  if (!itinerary) {
-    throw new AppError('Itinerary not found', 404);
-  }
-
-  const day = itinerary.days.find(d => d.day === parseInt(dayNumber));
-  if (!day) {
-    throw new AppError('Day not found', 404);
-  }
-
-  // Remove the activity using its unique _id
-  day.activities = day.activities.filter(act => act._id.toString() !== activityId);
-
-  await itinerary.save();
-
-  // Recalculate total cost
-  await calculateCost(itinerary);
-
-  // Repopulate the itinerary to ensure the frontend gets the latest data
-  const populatedItinerary = await Itinerary.findById(itinerary._id).populate({
-    path: 'days',
-    populate: [
-      { path: 'destination', select: 'name _id' },
-      { path: 'packages', model: 'Package', populate: { path: 'provider', select: 'companyName' } },
-    ]
-  });
-
-  return populatedItinerary;
-};
-
-// New function to update a single activity
-export const updateActivityInDay = async (userId, itineraryId, dayNumber, activityId, updates) => {
-  const itinerary = await Itinerary.findOne({ _id: itineraryId, user: userId });
-  if (!itinerary) {
-    throw new AppError('Itinerary not found', 404);
-  }
-
-  const day = itinerary.days.find(d => d.day === parseInt(dayNumber));
-  if (!day) {
-    throw new AppError('Day not found', 404);
-  }
-
-  const activity = day.activities.id(activityId);
-  if (!activity) {
-    throw new AppError('Activity not found in this day', 404);
-  }
-
-  // Apply updates to the found activity subdocument
-  Object.assign(activity, updates);
-
-  await itinerary.save();
-  await calculateCost(itinerary);
-
-  // Repopulate the itinerary to ensure the frontend gets the latest data
-  const populatedItinerary = await Itinerary.findById(itinerary._id).populate({
-    path: 'days',
-    populate: [
-      { path: 'destination', select: 'name _id' },
-      { path: 'packages', model: 'Package', populate: { path: 'provider', select: 'companyName' } },
-    ]
-  });
-
-  return populatedItinerary;
-};
-
-// Get suggested activities for a destination
-export const getSuggestedActivities = async (destinationId, query = {}) => {
-  const { interests, budget } = query;
-
-  if (!mongoose.Types.ObjectId.isValid(destinationId)) {
-    throw new AppError('Invalid destination ID', 400);
-  }
-
-  let queryFilter = { destination: destinationId };
-  if (interests) {
-    queryFilter.category = { $in: interests.split(',') };
-  }
-  if (budget) {
-    queryFilter.cost = { $lte: parseInt(budget) };
-  }
-
-  const activities = await Activity.find(queryFilter)
-    .populate('destination', 'name')
-    .limit(20)
-    .sort({ rating: -1 });
-
-  return activities;
-};
-
-// Update day schedule
-export const updateDaySchedule = async (userId, itineraryId, dayNumber, body = {}) => {
-  const { activities, accommodation, transportation } = body;
-
-  const itinerary = await Itinerary.findOne({ _id: itineraryId, user: userId });
-  if (!itinerary) {
-    throw new AppError('Itinerary not found', 404);
-  }
-
-  const dayIndex = itinerary.days.findIndex(d => d.day === parseInt(dayNumber));
-  if (dayIndex === -1) {
-    throw new AppError('Day not found', 404);
-  }
-
-  if (activities) itinerary.days[dayIndex].activities = activities;
-  if (accommodation) itinerary.days[dayIndex].accommodation = accommodation;
-  if (transportation) itinerary.days[dayIndex].transportation = transportation;
-
-  await itinerary.save();
-  await calculateCost(itinerary);
-
-  // Repopulate the itinerary to ensure the frontend gets the latest data
-  const populatedItinerary = await Itinerary.findById(itinerary._id).populate({
-    path: 'days',
-    populate: [
-      { path: 'destination', select: 'name _id' },
-      { path: 'packages', model: 'Package', populate: { path: 'provider', select: 'companyName' } },
-    ]
-  });
-
-  return populatedItinerary;
-};
-
-// Add package to a specific day
-export const addPackageToDay = async (userId, itineraryId, dayNumber, packageId) => {
-  if (!mongoose.Types.ObjectId.isValid(packageId)) {
-    throw new AppError('Invalid package ID', 400);
-  }
-
-  const itinerary = await Itinerary.findOne({ _id: itineraryId, user: userId });
-  if (!itinerary) {
-    throw new AppError('Itinerary not found', 404);
-  }
-
-  const day = itinerary.days.find(d => d.day === parseInt(dayNumber));
-  if (!day) {
-    throw new AppError('Day not found', 404);
-  }
-
-  const pkg = await Package.findById(packageId);
-  if (!pkg) {
-    throw new AppError('Package not found', 404);
-  }
-
-  // Handle multi-day packages
-  const durationInDays = parseInt(pkg.duration) || 1;
-  const startDayIndex = itinerary.days.findIndex(d => d.day === parseInt(dayNumber));
-
-  if (startDayIndex === -1) {
-    throw new AppError('Start day not found', 404);
-  }
-
-  for (let i = 0; i < durationInDays; i++) {
-    const currentDayIndex = startDayIndex + i;
-    if (currentDayIndex < itinerary.days.length) {
-      const currentDay = itinerary.days[currentDayIndex];
-      if (!currentDay.packages.includes(packageId)) {
-        currentDay.packages.push(packageId);
-      }
-    }
-  }
-
-  await itinerary.save();
-
-  // Populate for cost calculation and response
-  const populatedItinerary = await Itinerary.findById(itinerary._id).populate({
-    path: 'days',
-    populate: [
-      { path: 'destination', select: 'name _id' },
-      {
-        path: 'packages',
-        model: 'Package',
-        populate: { path: 'tour', select: '_id' } // <-- CRITICAL FIX: Populate the tour field
-      }
-    ]
-  });
-
-  await calculateCost(populatedItinerary);
-
-  return populatedItinerary;
-};
-
-// Remove package from a specific day
-export const removePackageFromDay = async (userId, itineraryId, dayNumber, packageId) => {
-  if (!mongoose.Types.ObjectId.isValid(packageId)) {
-    throw new AppError('Invalid package ID', 400);
-  }
-
-  const itinerary = await Itinerary.findOne({ _id: itineraryId, user: userId });
-  if (!itinerary) {
-    throw new AppError('Itinerary not found', 404);
-  }
-
-  const day = itinerary.days.find(d => d.day === parseInt(dayNumber));
-  if (!day) {
-    throw new AppError('Day not found', 404);
-  }
-
-  // For a multi-day package, remove it from all days it might appear on.
-  itinerary.days.forEach(d => {
-    d.packages = d.packages.filter(id => id.toString() !== packageId);
-  });
-
-  await itinerary.save();
-
-  // Populate for cost calculation and response
-  const populatedItinerary = await Itinerary.findById(itinerary._id).populate({
-    path: 'days',
-    populate: [
-      { path: 'destination', select: 'name _id' },
-      {
-        path: 'packages',
-        model: 'Package',
-        populate: { path: 'tour', select: '_id' } // <-- CRITICAL FIX: Populate the tour field
-      }
-    ]
-  });
-
-  await calculateCost(populatedItinerary);
-
-  return populatedItinerary;
-};
-
-// Create a new activity
-export const createActivity = async (body = {}) => {
-  const { name, cost, duration, destination, type, category, time } = body;
-
-  if (!name || !destination) {
-    throw new AppError('Name and destination are required', 400);
-  }
-
-  const newActivity = new Activity({
-    name,
-    cost,
-    duration,
-    destination,
-    type,
-    category,
-    time,
-  });
-
-  await newActivity.save();
-  return newActivity;
-};
-
-// Toggle itinerary sharing
-export const toggleItinerarySharing = async (userId, id) => {
-  const itinerary = await Itinerary.findOne({ _id: id, user: userId });
-  if (!itinerary) {
-    throw new AppError('Itinerary not found', 404);
-  }
-
-  // Toggle public status
-  itinerary.isPublic = !itinerary.isPublic;
-
-  // Generate a shareId if it's being made public and doesn't have one
-  if (itinerary.isPublic && !itinerary.shareId) {
-    itinerary.shareId = uuidv4();
-  }
-
-  await itinerary.save();
-
-  return {
-    isPublic: itinerary.isPublic,
-    shareId: itinerary.shareId
-  };
-};
-
-// Get public itinerary by shareId
-export const getPublicItineraryByShareId = async (shareId) => {
-  const itinerary = await Itinerary.findOne({ shareId: shareId, isPublic: true })
-    .populate('destinations', 'name images shortDescription')
-    .populate({
-      path: 'days',
-      populate: [
-        { path: 'destination', select: 'name' },
-        { path: 'packages', model: 'Package', populate: { path: 'provider', select: 'companyName' } }
-      ]
-    });
-
-  if (!itinerary) throw new AppError('Public itinerary not found', 404);
   return itinerary;
 };

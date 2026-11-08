@@ -2,6 +2,22 @@
 import * as tourDepartureService from '../../services/destinations/tourDepartureService.js';
 import AppError from '../../utils/AppError.js';
 
+// @desc    Get all departures (admin)
+// @route   GET /api/admin/departures
+// @access  Private/Admin
+export const getAllDepartures = async (req, res) => {
+  try {
+    const data = await tourDepartureService.getAllDepartures(req.query);
+
+    res.json({
+      success: true,
+      data
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
 // @desc    Get all departures for a package
 // @route   GET /api/departures/package/:packageId
 // @access  Public
@@ -95,22 +111,6 @@ export const deleteDeparture = async (req, res) => {
     if (error instanceof AppError) {
       return res.status(error.statusCode).json({ success: false, message: error.message });
     }
-    res.status(500).json({ success: false, message: error.message });
-  }
-};
-
-// @desc    Get all departures (admin)
-// @route   GET /api/admin/departures
-// @access  Private/Admin
-export const getAllDepartures = async (req, res) => {
-  try {
-    const data = await tourDepartureService.getAllDepartures(req.query);
-
-    res.json({
-      success: true,
-      data
-    });
-  } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
 };

@@ -50,12 +50,21 @@ export const getAdminTours = async (query = {}) => {
   return { tours, total };
 };
 
-// Create tour
-export const createTour = async (body = {}, images = []) => {
-  const tourData = { ...body, images };
-  const tour = new Tour(tourData);
-  await tour.save();
-  return tour;
+// Get featured tours
+export const getFeaturedTours = async (query = {}) => {
+  const { limit = 6 } = query;
+
+  const featuredTours = await Tour.find({
+    isFeatured: true,
+    isActive: true
+  })
+    .select('title description images destination category rating reviewCount') // Explicitly select images
+    .populate('destination', 'name region images')
+    .populate('category', 'name')
+    .sort({ featuredOrder: -1, createdAt: -1 })
+    .limit(parseInt(limit));
+
+  return featuredTours;
 };
 
 // GET /api/admin/tours/:id
@@ -64,6 +73,14 @@ export const getAdminTourById = async (id) => {
     .populate("destination", "name region")
     .populate("category", "name");
   if (!tour) throw new AppError("Tour not found", 404);
+  return tour;
+};
+
+// Create tour
+export const createTour = async (body = {}, images = []) => {
+  const tourData = { ...body, images };
+  const tour = new Tour(tourData);
+  await tour.save();
   return tour;
 };
 
@@ -94,6 +111,48 @@ export const updateAdminTour = async (id, body = {}, newImages = []) => {
     .populate("category", "name");
 
   return tour;
+};
+
+// Toggle featured status for a tour
+export const toggleFeaturedTour = async (id) => {
+  const tour = await Tour.findById(id).select('isFeatured'); // Only fetch what's needed
+
+  if (!tour) throw new AppError('Tour not found', 404);
+
+  const newFeaturedStatus = !tour.isFeatured;
+  let featuredOrder = 0;
+
+  // If featuring, set order to highest + 1, otherwise reset to 0
+  if (newFeaturedStatus) {
+    const highestFeatured = await Tour.findOne({ isFeatured: true })
+      .sort({ featuredOrder: -1 });
+    featuredOrder = highestFeatured ? highestFeatured.featuredOrder + 1 : 1;
+  }
+
+  // Use findByIdAndUpdate to prevent overwriting other fields
+  const updatedTour = await Tour.findByIdAndUpdate(
+    id,
+    {
+      isFeatured: newFeaturedStatus,
+      featuredOrder: featuredOrder
+    },
+    { new: true } // Return the updated document
+  );
+
+  const populatedTour = await Tour.findById(updatedTour._id)
+    .populate('destination', 'name region images')
+    .populate('category', 'name');
+
+  return { tour: populatedTour, isFeatured: newFeaturedStatus };
+};
+
+// Update featured order for tours
+export const updateFeaturedOrder = async (tours = []) => {
+  const updatePromises = tours.map(({ id, featuredOrder }) =>
+    Tour.findByIdAndUpdate(id, { featuredOrder }, { new: true })
+  );
+
+  await Promise.all(updatePromises);
 };
 
 // DELETE /api/admin/tours/:id
@@ -143,63 +202,4 @@ export const exportAdminTours = async (query = {}) => {
   const csv = parser.parse(rows);
 
   return { format, tours, csv };
-};
-
-// Get featured tours
-export const getFeaturedTours = async (query = {}) => {
-  const { limit = 6 } = query;
-
-  const featuredTours = await Tour.find({
-    isFeatured: true,
-    isActive: true
-  })
-    .select('title description images destination category rating reviewCount') // Explicitly select images
-    .populate('destination', 'name region images')
-    .populate('category', 'name')
-    .sort({ featuredOrder: -1, createdAt: -1 })
-    .limit(parseInt(limit));
-
-  return featuredTours;
-};
-
-// Toggle featured status for a tour
-export const toggleFeaturedTour = async (id) => {
-  const tour = await Tour.findById(id).select('isFeatured'); // Only fetch what's needed
-
-  if (!tour) throw new AppError('Tour not found', 404);
-
-  const newFeaturedStatus = !tour.isFeatured;
-  let featuredOrder = 0;
-
-  // If featuring, set order to highest + 1, otherwise reset to 0
-  if (newFeaturedStatus) {
-    const highestFeatured = await Tour.findOne({ isFeatured: true })
-      .sort({ featuredOrder: -1 });
-    featuredOrder = highestFeatured ? highestFeatured.featuredOrder + 1 : 1;
-  }
-
-  // Use findByIdAndUpdate to prevent overwriting other fields
-  const updatedTour = await Tour.findByIdAndUpdate(
-    id,
-    {
-      isFeatured: newFeaturedStatus,
-      featuredOrder: featuredOrder
-    },
-    { new: true } // Return the updated document
-  );
-
-  const populatedTour = await Tour.findById(updatedTour._id)
-    .populate('destination', 'name region images')
-    .populate('category', 'name');
-
-  return { tour: populatedTour, isFeatured: newFeaturedStatus };
-};
-
-// Update featured order for tours
-export const updateFeaturedOrder = async (tours = []) => {
-  const updatePromises = tours.map(({ id, featuredOrder }) =>
-    Tour.findByIdAndUpdate(id, { featuredOrder }, { new: true })
-  );
-
-  await Promise.all(updatePromises);
 };

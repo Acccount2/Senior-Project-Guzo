@@ -2,6 +2,21 @@ import Testimonial from '../models/Testimonial.js';
 import User from '../models/UserModel.js';
 import AppError from '../utils/AppError.js';
 
+// Get all testimonials (for admin)
+export const getTestimonials = async () => {
+  return Testimonial.find().populate('user', 'name email').sort({ createdAt: -1 });
+};
+
+// Get featured testimonials (for public)
+export const getFeaturedTestimonials = async () => {
+  return Testimonial.find({ status: 'approved', isFeatured: true }).sort({ createdAt: -1 }).limit(5);
+};
+
+// Get count of pending testimonials
+export const getPendingTestimonialsCount = async () => {
+  return Testimonial.countDocuments({ status: 'pending' });
+};
+
 // Create a new testimonial
 export const createTestimonial = async ({ body, userId, photos = [] }) => {
   const user = await User.findById(userId);
@@ -29,16 +44,6 @@ export const createTestimonial = async ({ body, userId, photos = [] }) => {
   await testimonial.save();
 
   return testimonial;
-};
-
-// Get all testimonials (for admin)
-export const getTestimonials = async () => {
-  return Testimonial.find().populate('user', 'name email').sort({ createdAt: -1 });
-};
-
-// Get featured testimonials (for public)
-export const getFeaturedTestimonials = async () => {
-  return Testimonial.find({ status: 'approved', isFeatured: true }).sort({ createdAt: -1 }).limit(5);
 };
 
 // Update testimonial status (approve/reject)
@@ -89,9 +94,4 @@ export const deleteTestimonial = async (id) => {
     throw new AppError('Testimonial not found', 404);
   }
   return testimonial;
-};
-
-// Get count of pending testimonials
-export const getPendingTestimonialsCount = async () => {
-  return Testimonial.countDocuments({ status: 'pending' });
 };

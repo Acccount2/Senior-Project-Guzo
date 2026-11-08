@@ -3,6 +3,49 @@ import TourDeparture from '../../models/destinations/TourDeparture.js';
 import Package from '../../models/destinations/Package.js';
 import AppError from '../../utils/AppError.js';
 
+// @desc    Get all departures (admin)
+export const getAllDepartures = async (query = {}) => {
+  const {
+    page = 1,
+    limit = 10,
+    package: packageId,
+    tour: tourId,
+    status,
+    startDate,
+    endDate,
+    sortBy = 'date',
+    sortOrder = 'asc'
+  } = query;
+
+  const filter = {};
+
+  if (packageId) filter.package = packageId;
+  if (tourId) filter.tour = tourId;
+  if (status) filter.status = status;
+  if (startDate) filter.date = { ...filter.date, $gte: new Date(startDate) };
+  if (endDate) filter.date = { ...filter.date, $lte: new Date(endDate) };
+
+  const skip = (parseInt(page) - 1) * parseInt(limit);
+  const sort = { [sortBy]: sortOrder === 'asc' ? 1 : -1 };
+
+  const [departures, total] = await Promise.all([
+    TourDeparture.find(filter)
+      .populate('package', 'name price duration provider')
+      .populate('tour', 'title destination')
+      .sort(sort)
+      .skip(skip)
+      .limit(parseInt(limit)),
+    TourDeparture.countDocuments(filter)
+  ]);
+
+  return {
+    departures,
+    total,
+    page: parseInt(page),
+    totalPages: Math.ceil(total / parseInt(limit))
+  };
+};
+
 // @desc    Get all departures for a package
 export const getDeparturesByPackage = async (packageId, query = {}) => {
   if (!packageId) {
@@ -110,49 +153,6 @@ export const deleteDeparture = async (id) => {
   }
 
   return departure;
-};
-
-// @desc    Get all departures (admin)
-export const getAllDepartures = async (query = {}) => {
-  const {
-    page = 1,
-    limit = 10,
-    package: packageId,
-    tour: tourId,
-    status,
-    startDate,
-    endDate,
-    sortBy = 'date',
-    sortOrder = 'asc'
-  } = query;
-
-  const filter = {};
-
-  if (packageId) filter.package = packageId;
-  if (tourId) filter.tour = tourId;
-  if (status) filter.status = status;
-  if (startDate) filter.date = { ...filter.date, $gte: new Date(startDate) };
-  if (endDate) filter.date = { ...filter.date, $lte: new Date(endDate) };
-
-  const skip = (parseInt(page) - 1) * parseInt(limit);
-  const sort = { [sortBy]: sortOrder === 'asc' ? 1 : -1 };
-
-  const [departures, total] = await Promise.all([
-    TourDeparture.find(filter)
-      .populate('package', 'name price duration provider')
-      .populate('tour', 'title destination')
-      .sort(sort)
-      .skip(skip)
-      .limit(parseInt(limit)),
-    TourDeparture.countDocuments(filter)
-  ]);
-
-  return {
-    departures,
-    total,
-    page: parseInt(page),
-    totalPages: Math.ceil(total / parseInt(limit))
-  };
 };
 
 // @desc    Generate departures for a package

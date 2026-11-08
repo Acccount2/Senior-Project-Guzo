@@ -54,6 +54,22 @@ export const getAdminDestinations = async (query = {}) => {
   };
 };
 
+// Get featured destinations
+export const getFeaturedDestinations = async (query = {}) => {
+  const { limit = 6 } = query;
+
+  const featuredDestinations = await Destination.find({
+    isFeatured: true,
+    isActive: true
+  })
+    .populate('categories', 'name description icon')
+    .populate('location', 'address city region latitude longitude')
+    .sort({ featuredOrder: -1, createdAt: -1 })
+    .limit(parseInt(limit));
+
+  return featuredDestinations;
+};
+
 // Get single destination by ID (admin)
 export const getAdminDestinationById = async (id) => {
   const destination = await Destination.findById(id)
@@ -107,31 +123,6 @@ export const updateAdminDestination = async (id, body = {}, newImages = []) => {
   return destination;
 };
 
-// Delete a destination (admin/provider)
-export const deleteAdminDestination = async (id) => {
-  const destination = await Destination.findByIdAndDelete(id);
-
-  if (!destination) throw new AppError('Destination not found', 404);
-
-  return destination;
-};
-
-// Get featured destinations
-export const getFeaturedDestinations = async (query = {}) => {
-  const { limit = 6 } = query;
-
-  const featuredDestinations = await Destination.find({
-    isFeatured: true,
-    isActive: true
-  })
-    .populate('categories', 'name description icon')
-    .populate('location', 'address city region latitude longitude')
-    .sort({ featuredOrder: -1, createdAt: -1 })
-    .limit(parseInt(limit));
-
-  return featuredDestinations;
-};
-
 // Toggle featured status
 export const toggleFeaturedDestination = async (id) => {
   const destination = await Destination.findById(id);
@@ -166,6 +157,15 @@ export const updateFeaturedOrder = async (destinations = []) => {
   );
 
   await Promise.all(updatePromises);
+};
+
+// Delete a destination (admin/provider)
+export const deleteAdminDestination = async (id) => {
+  const destination = await Destination.findByIdAndDelete(id);
+
+  if (!destination) throw new AppError('Destination not found', 404);
+
+  return destination;
 };
 
 // Search destination by name

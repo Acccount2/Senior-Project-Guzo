@@ -21,6 +21,24 @@ export const getAllUsers = async (req, res) => {
   }
 };
 
+// Get user activity/statistics
+export const getUserActivity = async (req, res) => {
+  try {
+    const data = await adminUserService.getUserActivity(req.query);
+
+    res.json({
+      success: true,
+      data
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: 'Error fetching user activity',
+      error: error.message
+    });
+  }
+};
+
 // Get user by ID
 export const getUserById = async (req, res) => {
   try {
@@ -96,32 +114,6 @@ export const updateUserStatus = async (req, res) => {
   }
 };
 
-// Delete user
-export const deleteUser = async (req, res) => {
-  try {
-    const { id } = req.params;
-    await adminUserService.deleteUser(id);
-
-    res.json({
-      success: true,
-      message: 'User deleted successfully',
-      data: { id }
-    });
-  } catch (error) {
-    if (error instanceof AppError) {
-      return res.status(error.statusCode).json({
-        success: false,
-        message: error.message
-      });
-    }
-    res.status(500).json({
-      success: false,
-      message: 'Error deleting user',
-      error: error.message
-    });
-  }
-};
-
 // Bulk update users
 export const bulkUpdateUsers = async (req, res) => {
   try {
@@ -152,19 +144,27 @@ export const bulkUpdateUsers = async (req, res) => {
   }
 };
 
-// Get user activity/statistics
-export const getUserActivity = async (req, res) => {
+// Delete user
+export const deleteUser = async (req, res) => {
   try {
-    const data = await adminUserService.getUserActivity(req.query);
+    const { id } = req.params;
+    await adminUserService.deleteUser(id);
 
     res.json({
       success: true,
-      data
+      message: 'User deleted successfully',
+      data: { id }
     });
   } catch (error) {
+    if (error instanceof AppError) {
+      return res.status(error.statusCode).json({
+        success: false,
+        message: error.message
+      });
+    }
     res.status(500).json({
       success: false,
-      message: 'Error fetching user activity',
+      message: 'Error deleting user',
       error: error.message
     });
   }
