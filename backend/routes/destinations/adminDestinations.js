@@ -9,7 +9,7 @@ import {
   toggleFeaturedDestination,
   updateFeaturedOrder,
   searchDestinationByName
-} from '../../controllers/destinations/adminDestinationsController.js';
+} from '../../controllers/catalog/adminDestinationsController.js';
 import upload from '../../config/uploadCloudinary.js';
 
 const router = express.Router();

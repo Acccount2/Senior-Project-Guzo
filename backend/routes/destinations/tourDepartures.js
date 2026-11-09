@@ -7,7 +7,7 @@ import {
   deleteDeparture,
   getAllDepartures,
   generateDepartures,
-} from '../../controllers/destinations/tourDepartureController.js';
+} from '../../controllers/catalog/tourDepartureController.js';
 import { protect, restrictTo } from '../../middleware/auth.js';
 
 const router = express.Router();

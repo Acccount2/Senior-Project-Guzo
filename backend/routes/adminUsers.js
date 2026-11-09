@@ -1,5 +1,5 @@
 import express from 'express';
-import { getAllUsers, getUserById, updateUserRole, updateUserStatus, deleteUser, bulkUpdateUsers, getUserActivity } from '../controllers/adminUserController.js';
+import { getAllUsers, getUserById, updateUserRole, updateUserStatus, deleteUser, bulkUpdateUsers, getUserActivity } from '../controllers/users/adminUserController.js';
 import { protect, restrictTo } from '../middleware/auth.js';
 
 const router = express.Router();

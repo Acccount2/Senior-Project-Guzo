@@ -1,5 +1,5 @@
 import express from 'express';
-import { getDashboardStats, getRecentActivities } from '../../controllers/admin/dashboardController.js';
+import { getDashboardStats, getRecentActivities } from '../../controllers/statistics/dashboardController.js';
 import { protect, restrictTo } from '../../middleware/auth.js';
 
 const router = express.Router();

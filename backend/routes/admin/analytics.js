@@ -1,5 +1,5 @@
 import express from 'express';
-import { getDashboardAnalytics, getBookingAnalytics } from '../../controllers/admin/analyticsController.js';
+import { getDashboardAnalytics, getBookingAnalytics } from '../../controllers/statistics/analyticsController.js';
 import { protect, restrictTo } from '../../middleware/auth.js';
 
 const router = express.Router();

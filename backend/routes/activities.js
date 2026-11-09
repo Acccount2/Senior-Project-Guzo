@@ -1,6 +1,6 @@
 // routes/activities.js
 import express from 'express';
-import { createActivity } from '../controllers/itineraryController.js';
+import { createActivity } from '../controllers/trip/itineraryController.js';
 import { protect } from '../middleware/auth.js';
 
 const router = express.Router();

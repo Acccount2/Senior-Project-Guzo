@@ -5,7 +5,7 @@ import {
   createLocation,
   updateLocation,
   deleteLocation
-} from '../../controllers/destinations/locationController.js';
+} from '../../controllers/catalog/locationController.js';
 
 const router = express.Router();
 

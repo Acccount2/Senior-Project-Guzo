@@ -6,7 +6,7 @@ import {
   updateDestination,
   deleteDestination,
   getFeaturedDestinations,
-} from '../../controllers/destinations/destinationController.js';
+} from '../../controllers/catalog/destinationController.js';
 
 const router = express.Router();
 

@@ -1,6 +1,6 @@
 import express from 'express';
 
-import { generateToken, registerTemp, verifyCode, login, forgotPassword, resetPassword, uploadPhoto, getProfile, updateProfile, changePassword, addToFavorites, removeFromFavorites, addTourToFavorites, removeTourFromFavorites } from '../controllers/authController.js';
+import { generateToken, registerTemp, verifyCode, login, forgotPassword, resetPassword, uploadPhoto, getProfile, updateProfile, changePassword, addToFavorites, removeFromFavorites, addTourToFavorites, removeTourFromFavorites } from '../controllers/users/authController.js';
 import { authenticate } from '../middleware/auth.js';
 import { body } from 'express-validator';
 import User from '../models/users/UserModel.js';

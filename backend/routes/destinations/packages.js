@@ -7,7 +7,7 @@ import {
   deletePackage,
   getPackagesByProvider,
   getPackagesByTour,
-} from '../../controllers/destinations/packageController.js';
+} from '../../controllers/catalog/packageController.js';
 import { protect, restrictTo } from '../../middleware/auth.js';
 
 const router = express.Router();

@@ -45,7 +45,7 @@ import express from 'express';
 import {
   getTours,
   getTourById,
-} from '../../controllers/destinations/tourController.js';
+} from '../../controllers/catalog/tourController.js';
 
 const router = express.Router();
 

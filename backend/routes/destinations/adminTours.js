@@ -9,7 +9,7 @@ import {
   getFeaturedTours,
   toggleFeaturedTour,
   updateFeaturedOrder,
-} from "../../controllers/destinations/adminTourController.js";
+} from "../../controllers/catalog/adminTourController.js";
 import { protect, restrictTo } from '../../middleware/auth.js';
 import upload from '../../config/uploadCloudinary.js';
 
