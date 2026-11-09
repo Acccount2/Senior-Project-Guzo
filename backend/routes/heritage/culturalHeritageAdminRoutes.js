@@ -1,7 +1,7 @@
 import express from "express";
-import CulturalHeritage from "../models/heritage/CulturalHeritage.js";
-import { protect, restrictTo } from "../middleware/auth.js";
-import uploadHeritage from "../middleware/uploadHeritage.js";
+import CulturalHeritage from "../../models/heritage/CulturalHeritage.js";
+import { protect, restrictTo } from "../../middleware/auth.js";
+import uploadHeritage from "../../middleware/uploadHeritage.js";
 
 const router = express.Router();
 

@@ -1,5 +1,5 @@
 import express from "express";
-import { authenticate } from "../middleware/auth.js";
+import { authenticate } from "../../middleware/auth.js";
 import { 
   createBooking, 
   getUserBookings, 
@@ -10,8 +10,8 @@ import {
   updateBookingStatus, 
   deleteBooking, 
   getBookingById
-} from "../controllers/bookings/bookingController.js";
-import { getDepartureById } from "../controllers/catalog/tourDepartureController.js";
+} from "../../controllers/bookings/bookingController.js";
+import { getDepartureById } from "../../controllers/catalog/tourDepartureController.js";
 
 const router = express.Router();
 

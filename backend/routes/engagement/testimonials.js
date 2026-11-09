@@ -7,8 +7,8 @@ import {
   toggleFeatureTestimonial,
   deleteTestimonial,
   getPendingTestimonialsCount,
-} from '../controllers/engagement/testimonialController.js';
-import { protect, restrictTo } from '../middleware/auth.js';
+} from '../../controllers/engagement/testimonialController.js';
+import { protect, restrictTo } from '../../middleware/auth.js';
 import multer from 'multer';
 
 const upload = multer({ storage: multer.memoryStorage() });

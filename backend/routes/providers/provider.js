@@ -1,6 +1,6 @@
 import express from 'express';
-import { getMyPackagesWithBookings } from '../controllers/providers/providerController.js';
-import { protect, restrictTo } from '../middleware/auth.js';
+import { getMyPackagesWithBookings } from '../../controllers/providers/providerController.js';
+import { protect, restrictTo } from '../../middleware/auth.js';
 
 const router = express.Router();
 
