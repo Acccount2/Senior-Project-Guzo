@@ -17,30 +17,30 @@ dotenv.config();
 // Import routes
 import stripeRoutes from "./routes/payments/stripeRoutes.js";
 import chapaRoutes from "./routes/payments/chapaRoutes.js";
-import destinationRoutes from './routes/destinations/destinations.js';
-import categoryRoutes from './routes/destinations/categories.js';
-import locationRoutes from './routes/destinations/locations.js';
-import tourRoutes from './routes/destinations/tours.js';
+import destinationRoutes from './routes/catalog/destinations.js';
+import categoryRoutes from './routes/catalog/categories.js';
+import locationRoutes from './routes/catalog/locations.js';
+import tourRoutes from './routes/catalog/tours.js';
 //admin routes
-import adminDestinationsRoutes from './routes/destinations/adminDestinations.js';
-import adminUsersRoutes from './routes/adminUsers.js';
-import dashboardRoutes from './routes/admin/dashboardRoutes.js';
-import authRoutes from './routes/auth.js';
-import tourProvidersRoutes from './routes/destinations/tourProviders.js';
-import adminToursRoutes from './routes/destinations/adminTours.js';
-import analyticsRoutes from './routes/admin/analytics.js';
-import bookingsRoutes from './routes/bookings.js';
+import adminDestinationsRoutes from './routes/catalog/adminDestinations.js';
+import adminUsersRoutes from './routes/users/adminUsers.js';
+import dashboardRoutes from './routes/statistics/dashboardRoutes.js';
+import authRoutes from './routes/users/auth.js';
+import tourProvidersRoutes from './routes/providers/tourProviders.js';
+import adminToursRoutes from './routes/catalog/adminTours.js';
+import analyticsRoutes from './routes/statistics/analytics.js';
+import bookingsRoutes from './routes/bookings/bookings.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import aiChatRoutes from './routes/aiChat.js';
-import culturalHeritagePublicRoutes from './routes/culturalHeritagePublicRoutes.js';
-import culturalHeritageAdminRoutes from './routes/culturalHeritageAdminRoutes.js';
-import packageRoutes from './routes/destinations/packages.js';
-import tourDepartureRoutes from './routes/destinations/tourDepartures.js';
-import providerRoutes from './routes/provider.js'; // Import new provider routes
-import itineraryRoutes from './routes/itineraries.js';
-import activityRoutes from './routes/activities.js';
-import reviewRoutes from './routes/reviews.js'; // Import review routes
-import testimonialRoutes from './routes/testimonials.js'; // Import testimonial routes
+import culturalHeritagePublicRoutes from './routes/heritage/culturalHeritagePublicRoutes.js';
+import culturalHeritageAdminRoutes from './routes/heritage/culturalHeritageAdminRoutes.js';
+import packageRoutes from './routes/catalog/packages.js';
+import tourDepartureRoutes from './routes/catalog/tourDepartures.js';
+import providerRoutes from './routes/providers/provider.js'; // Import new provider routes
+import itineraryRoutes from './routes/trip/itineraries.js';
+import activityRoutes from './routes/trip/activities.js';
+import reviewRoutes from './routes/engagement/reviews.js'; // Import review routes
+import testimonialRoutes from './routes/engagement/testimonials.js'; // Import testimonial routes
 
 const app = express();
 
