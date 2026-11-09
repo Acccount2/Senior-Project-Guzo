@@ -185,7 +185,7 @@ const Locations = () => {
 
         {/* CTA Section */}
         <div className="mt-16 bg-emerald-600 rounded-2xl p-8 text-center text-white">
-          <h2 className="text-3xl font-bold mb-4">Ready to Explore Ethiopia?</h2>
+          <h2 className="text-3xl font-bold mb-4">Ready to for Ethiopia with Guzo?</h2>
           <p className="text-emerald-100 mb-6 max-w-2xl mx-auto">
             From ancient cities to natural wonders, Ethiopia offers incredible experiences 
             in every region. Start planning your adventure today.

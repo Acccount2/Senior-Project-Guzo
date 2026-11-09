@@ -222,7 +222,7 @@ export default function Help() {
             </div>
             <div className="space-y-3 text-sm text-gray-700">
               <p>Privacy Policy, Terms of Service, and Cookie Policy are linked in the footer.</p>
-              <p className="flex items-center gap-2"><Mail className="h-4 w-4 text-green-700" /> Contact: hello@exploreethiopia.com</p>
+              <p className="flex items-center gap-2"><Mail className="h-4 w-4 text-green-700" /> Contact: hello@guzo.com</p>
             </div>
           </div>
         </div>

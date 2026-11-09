@@ -90,25 +90,25 @@ const Footer = () => {
   const socialLinks = [
     { 
       icon: Facebook, 
-      href: 'https://facebook.com/explorethiopia', 
+      href: 'https://facebook.com/guzo', 
       label: 'Facebook',
       color: 'hover:text-blue-400'
     },
     { 
       icon: Twitter, 
-      href: 'https://twitter.com/explorethiopia', 
+      href: 'https://twitter.com/guzo', 
       label: 'Twitter',
       color: 'hover:text-blue-300'
     },
     { 
       icon: Instagram, 
-      href: 'https://instagram.com/explorethiopia', 
+      href: 'https://instagram.com/guzo', 
       label: 'Instagram',
       color: 'hover:text-pink-400'
     }
     // { 
     //   icon: Youtube, 
-    //   href: 'https://youtube.com/explorethiopia', 
+    //   href: 'https://youtube.com/guzo', 
     //   label: 'Youtube',
     //   color: 'hover:text-red-400'
     // }
@@ -122,8 +122,8 @@ const Footer = () => {
     },
     {
       icon: Mail,
-      label: 'hello@explorethiopia.com',
-      href: 'mailto:hello@explorethiopia.com'
+      label: 'hello@guzo.com',
+      href: 'mailto:hello@guzo.com'
     },
     {
       icon: MapPin,
@@ -191,7 +191,7 @@ const Footer = () => {
                 <Globe className="w-6 h-6 text-white" />
               </div>
               <span className="text-2xl font-bold bg-gradient-to-r from-green-400 to-white bg-clip-text text-transparent">
-                ExploreEthiopia
+                Guzo
               </span>
             </div>
             
@@ -283,7 +283,7 @@ const Footer = () => {
           <div className="flex flex-col lg:flex-row justify-between items-center gap-6">
             {/* Copyright */}
             <div className="text-green-200 text-sm">
-              <p>© 2025 ExploreEthiopia.com. All rights reserved. | Made with <Heart className="inline w-3 h-3 text-red-400" /> in Ethiopia</p>
+              <p>© 2025 Guzo.com. All rights reserved. | Made with <Heart className="inline w-3 h-3 text-red-400" /> in Ethiopia</p>
             </div>
 
             {/* Legal Links */}

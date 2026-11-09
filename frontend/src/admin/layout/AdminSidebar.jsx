@@ -290,7 +290,7 @@ const AdminSidebar = () => {
                   <span className="text-white font-bold text-lg">E</span>
                 </div>
                 <span className="ml-3 text-xl font-bold text-gray-900">
-                  ExploreEthiopia Admin
+                  Guzo Admin
                 </span>
               </div>
             ) : (

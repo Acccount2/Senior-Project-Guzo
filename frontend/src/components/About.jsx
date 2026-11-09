@@ -106,7 +106,7 @@ const About = () => {
                 Our <span className="text-green-600">Mission</span>
               </h2>
               <p className="text-lg text-gray-600 mb-6 leading-relaxed">
-                At Explore Ethiopia, we believe in the transformative power of travel. Our mission is to 
+                At Guzo, we believe in the transformative power of travel. Our mission is to 
                 connect the world with Ethiopia's rich cultural heritage, breathtaking landscapes, and 
                 warm-hearted people through authentic, sustainable, and unforgettable experiences.
               </p>

@@ -38,7 +38,7 @@ const WhyChooseUs = () => {
             className="inline-flex items-center gap-2 px-5 py-2 bg-green-100 rounded-full text-sm font-medium text-green-800 mb-6"
           >
             <Award size={16} />
-            Why Explore Ethiopia
+            Why Guzo
           </motion.div>
 
           <motion.h3

@@ -226,8 +226,8 @@ export default function Terms() {
                   </p>
                   <div className="bg-white/10 rounded-xl p-5 backdrop-blur-sm border border-white/20">
                     <p className="text-white font-semibold text-base mb-2">Email Us</p>
-                    <a href="mailto:hello@exploreethiopia.com" className="text-emerald-300 hover:text-emerald-200 text-lg font-medium transition-colors">
-                      hello@exploreethiopia.com
+                    <a href="mailto:hello@guzo.com" className="text-emerald-300 hover:text-emerald-200 text-lg font-medium transition-colors">
+                      hello@guzo.com
                     </a>
                   </div>
                 </div>

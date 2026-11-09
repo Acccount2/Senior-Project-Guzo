@@ -209,7 +209,7 @@ const TourDetail = () => {
     if (!tour || !selectedPackage) return;
 
     const shareUrl = window.location.href;
-    const shareText = `Check out this amazing tour package: ${tour.title} - ${selectedPackage.name} - ${selectedPackage.description?.substring(0, 120) || tour.description?.substring(0, 120)}... 🎯 #ExploreEthiopia`;
+    const shareText = `Check out this amazing tour package: ${tour.title} - ${selectedPackage.name} - ${selectedPackage.description?.substring(0, 120) || tour.description?.substring(0, 120)}... 🎯 #Guzo`;
     
     setShareData({
       title: `${tour.title} - ${selectedPackage.name} | Tour Package`,

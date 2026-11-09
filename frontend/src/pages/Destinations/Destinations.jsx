@@ -62,7 +62,7 @@ const ParallaxHero = ({ title }) => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.2 }}
           >
-            Explore <span className="text-green-400">Ethiopia</span>
+            <span className="text-green-400">Guzo</span>
           </motion.h1>
           
           <motion.p
@@ -471,8 +471,8 @@ const Destinations = () => {
               <a href="tel:+251911234567" className="flex items-center gap-2 hover:text-emerald-700 transition-colors">
                 <Phone size={14} className="text-emerald-600" /> +251 911 234 567
               </a>
-              <a href="mailto:hello@exploreethiopia.com" className="flex items-center gap-2 hover:text-emerald-700 transition-colors">
-                <Mail size={14} className="text-emerald-600" /> hello@exploreethiopia.com
+              <a href="mailto:hello@guzo.com" className="flex items-center gap-2 hover:text-emerald-700 transition-colors">
+                <Mail size={14} className="text-emerald-600" /> hello@guzo.com
               </a>
             </div>
           </div>

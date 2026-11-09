@@ -103,7 +103,7 @@ const Navbar = () => {
             className={`text-xl lg:text-2xl font-bold tracking-tight transition-all duration-500`}
           >
             <span className={`bg-gradient-to-r ${navbarStyle.logoGradient} bg-clip-text text-transparent`}>
-              Explore Ethiopia
+              Guzo
             </span>
           </Link>
 

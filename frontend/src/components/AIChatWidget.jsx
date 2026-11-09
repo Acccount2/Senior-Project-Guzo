@@ -99,7 +99,7 @@ if (isOpen) {
     //   {/* Panel */}
     //   {open && (
     //     <div className="fixed bottom-24 right-6 w-80 max-h-[70vh] bg-white border rounded-xl shadow-xl flex flex-col overflow-hidden">
-    //       <div className="px-4 py-2 border-b font-semibold bg-emerald-600 text-white">ExploreEthiopia Assistant</div>
+    //       <div className="px-4 py-2 border-b font-semibold bg-emerald-600 text-white">Guzo Assistant</div>
     //       <div ref={listRef} className="flex-1 overflow-y-auto p-3 space-y-2 text-sm">
     //         {messages.map((m, idx) => (
     //           <div key={idx} className={`p-2 rounded ${m.role === 'assistant' ? 'bg-gray-100 text-gray-800' : 'bg-emerald-50 text-gray-900 self-end'}`}>{m.text}</div>

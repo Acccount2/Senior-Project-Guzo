@@ -90,7 +90,7 @@ const login = async (email, password, preFetchedData = null) => {
       setToken(userToken);
       localStorage.setItem("token", userToken);
 
-      toast.success("Welcome to Explore Ethiopia!");
+      toast.success("Welcome to Guzo!");
     } catch (error) {
       const message = error.response?.data?.message || "Registration failed";
       toast.error(message);

@@ -118,7 +118,7 @@ const PublicItineraryPage = () => {
           })}
         </div>
         <footer className="text-center mt-12 text-sm text-gray-500">
-          <p>This itinerary was created with ExploreEthiopia.</p>
+          <p>This itinerary was created with Guzo.</p>
           <Link to="/" className="text-green-700 hover:underline">Plan your own trip</Link>
         </footer>
       </div>

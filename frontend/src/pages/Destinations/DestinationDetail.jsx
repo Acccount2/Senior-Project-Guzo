@@ -98,10 +98,10 @@ const DestinationDetail = () => {
     if (!destination) return;
 
     const shareUrl = window.location.href;
-    const shareText = `Discover ${destination.name} - ${destination.description.substring(0, 120)}... 🌍 #ExploreEthiopia`;
+    const shareText = `Discover ${destination.name} - ${destination.description.substring(0, 120)}... 🌍 #Guzo`;
     
     setShareData({
-      title: `${destination.name} | Explore Ethiopia`,
+      title: `${destination.name} | Guzo`,
       text: shareText,
       url: shareUrl
     });
