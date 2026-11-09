@@ -1,7 +1,7 @@
 // services/adminUserService.js
-import User from '../models/users/UserModel.js';
+import User from '../../models/users/UserModel.js';
 import mongoose from 'mongoose';
-import AppError from '../utils/AppError.js';
+import AppError from '../../utils/AppError.js';
 
 // Get all users with pagination and filters
 export const getAllUsers = async (query = {}) => {

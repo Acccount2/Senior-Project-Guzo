@@ -1,5 +1,5 @@
 // controllers/destinations/destinationController.js
-import * as destinationService from '../../services/destinations/destinationService.js';
+import * as destinationService from '../../services/catalog/destinationService.js';
 import AppError from '../../utils/AppError.js';
 
 // Get all destinations with filters, search, and pagination

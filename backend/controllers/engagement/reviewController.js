@@ -1,4 +1,4 @@
-import * as reviewService from '../../services/reviewService.js';
+import * as reviewService from '../../services/engagement/reviewService.js';
 import AppError from '../../utils/AppError.js';
 
 /**

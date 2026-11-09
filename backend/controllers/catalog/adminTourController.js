@@ -1,5 +1,5 @@
 // controllers/destinations/adminTourController.js
-import * as adminTourService from '../../services/destinations/adminTourService.js';
+import * as adminTourService from '../../services/catalog/adminTourService.js';
 import AppError from '../../utils/AppError.js';
 
 // GET /api/admin/tours

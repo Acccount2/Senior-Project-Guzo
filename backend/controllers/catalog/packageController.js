@@ -1,4 +1,4 @@
-import * as packageService from '../../services/destinations/packageService.js';
+import * as packageService from '../../services/catalog/packageService.js';
 import AppError from '../../utils/AppError.js';
 
 // @desc    Get all packages

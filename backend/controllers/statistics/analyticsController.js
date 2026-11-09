@@ -1,5 +1,5 @@
 // controllers/admin/analyticsController.js
-import * as analyticsService from '../../services/admin/analyticsService.js';
+import * as analyticsService from '../../services/statistics/analyticsService.js';
 import AppError from '../../utils/AppError.js';
 
 // Get dashboard analytics

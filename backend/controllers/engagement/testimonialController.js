@@ -1,4 +1,4 @@
-import * as testimonialService from '../../services/testimonialService.js';
+import * as testimonialService from '../../services/engagement/testimonialService.js';
 import AppError from '../../utils/AppError.js';
 import { uploadToCloudinary } from '../../config/cloudinary.js';
 

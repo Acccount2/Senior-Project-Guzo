@@ -1,11 +1,11 @@
 // services/authService.js
 import jwt from 'jsonwebtoken';
 import crypto from 'crypto';
-import User from '../models/users/UserModel.js';
-import TempUser from '../models/users/tempUser.js';
-import Booking from '../models/bookings/Booking.js';
-import sendEmail, { sendVerificationEmail } from '../utils/emailService.js';
-import AppError from '../utils/AppError.js';
+import User from '../../models/users/UserModel.js';
+import TempUser from '../../models/users/tempUser.js';
+import Booking from '../../models/bookings/Booking.js';
+import sendEmail, { sendVerificationEmail } from '../../utils/emailService.js';
+import AppError from '../../utils/AppError.js';
 
 // Get current user profile
 export const getProfile = async (userId) => {

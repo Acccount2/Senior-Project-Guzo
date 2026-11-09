@@ -1,4 +1,4 @@
-import * as adminDestinationsService from '../../services/destinations/adminDestinationsService.js';
+import * as adminDestinationsService from '../../services/catalog/adminDestinationsService.js';
 import AppError from '../../utils/AppError.js';
 
 // Get all destinations (admin sees all, including inactive)

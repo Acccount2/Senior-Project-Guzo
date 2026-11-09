@@ -1,4 +1,4 @@
-import * as locationService from '../../services/destinations/locationService.js';
+import * as locationService from '../../services/catalog/locationService.js';
 import AppError from '../../utils/AppError.js';
 
 // Get all locations

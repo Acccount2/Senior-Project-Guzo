@@ -1,5 +1,5 @@
 // controllers/destinations/tourController.js
-import * as tourService from '../../services/destinations/tourService.js';
+import * as tourService from '../../services/catalog/tourService.js';
 import AppError from '../../utils/AppError.js';
 
 export const getTours = async (req, res) => {

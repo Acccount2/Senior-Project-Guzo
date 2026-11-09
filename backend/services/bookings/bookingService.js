@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
-import Booking from '../models/bookings/Booking.js';
-import TourDeparture from '../models/catalog/TourDeparture.js';
-import AppError from '../utils/AppError.js';
+import Booking from '../../models/bookings/Booking.js';
+import TourDeparture from '../../models/catalog/TourDeparture.js';
+import AppError from '../../utils/AppError.js';
 
 // Admin: Get all bookings
 export const getAllBookings = async () => {

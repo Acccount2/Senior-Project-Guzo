@@ -1,4 +1,4 @@
-import * as authService from '../../services/authService.js';
+import * as authService from '../../services/users/authService.js';
 import AppError from '../../utils/AppError.js';
 
 // Get current user profile

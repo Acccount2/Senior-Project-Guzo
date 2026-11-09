@@ -1,4 +1,4 @@
-import * as bookingService from '../../services/bookingService.js';
+import * as bookingService from '../../services/bookings/bookingService.js';
 import AppError from '../../utils/AppError.js';
 import PDFDocument from "pdfkit";
 

@@ -1,5 +1,5 @@
 // controllers/destinations/tourDepartureController.js
-import * as tourDepartureService from '../../services/destinations/tourDepartureService.js';
+import * as tourDepartureService from '../../services/catalog/tourDepartureService.js';
 import AppError from '../../utils/AppError.js';
 
 // @desc    Get all departures (admin)

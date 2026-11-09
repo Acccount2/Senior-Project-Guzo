@@ -1,5 +1,5 @@
 // itineraryController.js - COMPLETE FIXED VERSION
-import * as itineraryService from '../../services/itineraryService.js';
+import * as itineraryService from '../../services/trip/itineraryService.js';
 import AppError from '../../utils/AppError.js';
 
 // Get all user itineraries

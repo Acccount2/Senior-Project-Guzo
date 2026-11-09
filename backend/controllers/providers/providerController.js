@@ -1,4 +1,4 @@
-import * as providerService from '../../services/providerService.js';
+import * as providerService from '../../services/providers/providerService.js';
 import AppError from '../../utils/AppError.js';
 
 export const getMyPackagesWithBookings = async (req, res) => {

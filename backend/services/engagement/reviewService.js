@@ -1,6 +1,6 @@
-import Review from "../models/engagement/Review.js";
-import Tour from "../models/catalog/Tour.js";
-import AppError from "../utils/AppError.js";
+import Review from "../../models/engagement/Review.js";
+import Tour from "../../models/catalog/Tour.js";
+import AppError from "../../utils/AppError.js";
 
 // Get all reviews for a specific tour
 export const getTourReviews = async (tourId) => {

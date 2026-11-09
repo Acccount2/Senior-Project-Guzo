@@ -1,5 +1,5 @@
 // controllers/destinations/categoryController.js
-import * as categoryService from '../../services/destinations/categoryService.js';
+import * as categoryService from '../../services/catalog/categoryService.js';
 import AppError from '../../utils/AppError.js';
 
 // Get all categories

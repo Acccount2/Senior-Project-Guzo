@@ -1,5 +1,5 @@
 // controllers/adminUserController.js
-import * as adminUserService from '../../services/adminUserService.js';
+import * as adminUserService from '../../services/users/adminUserService.js';
 import AppError from '../../utils/AppError.js';
 
 // Get all users with pagination and filters
