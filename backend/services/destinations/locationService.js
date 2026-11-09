@@ -1,7 +1,7 @@
 // services/destinations/locationService.js
 import axios from 'axios';
-import Location from '../../models/destinations/Location.js';
-import Destination from '../../models/destinations/Destination.js';
+import Location from '../../models/catalog/Location.js';
+import Destination from '../../models/catalog/Destination.js';
 import AppError from '../../utils/AppError.js';
 import dotenv from 'dotenv';
 dotenv.config();

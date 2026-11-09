@@ -1,7 +1,7 @@
 // services/destinations/tourService.js
-import Tour from '../../models/destinations/Tour.js';
-import Package from '../../models/destinations/Package.js';
-import TourDeparture from '../../models/destinations/TourDeparture.js';
+import Tour from '../../models/catalog/Tour.js';
+import Package from '../../models/catalog/Package.js';
+import TourDeparture from '../../models/catalog/TourDeparture.js';
 import mongoose from 'mongoose';
 import AppError from '../../utils/AppError.js';
 

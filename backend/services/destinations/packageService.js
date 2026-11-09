@@ -1,6 +1,6 @@
 // services/destinations/packageService.js
-import Package from '../../models/destinations/Package.js';
-import TourDeparture from '../../models/destinations/TourDeparture.js';
+import Package from '../../models/catalog/Package.js';
+import TourDeparture from '../../models/catalog/TourDeparture.js';
 import AppError from '../../utils/AppError.js';
 
 // @desc    Get all packages

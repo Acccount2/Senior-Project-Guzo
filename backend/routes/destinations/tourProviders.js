@@ -1,8 +1,8 @@
 // routes/tourProviders.js
 import express from "express";
 import mongoose from "mongoose";
-import TourProvider from "../../models/destinations/TourProvider.js";
-import User from "../../models/UserModel.js";
+import TourProvider from "../../models/catalog/TourProvider.js";
+import User from "../../models/users/UserModel.js";
 import { authenticate, authorize } from "../../middleware/auth.js";
 
 const router = express.Router();

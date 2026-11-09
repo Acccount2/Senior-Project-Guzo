@@ -1,5 +1,5 @@
 // services/destinations/destinationService.js
-import Destination from '../../models/destinations/Destination.js';
+import Destination from '../../models/catalog/Destination.js';
 import AppError from '../../utils/AppError.js';
 
 // Build filter/sort/pagination for the destination listing

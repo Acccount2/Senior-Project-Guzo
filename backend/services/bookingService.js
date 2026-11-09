@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
-import Booking from '../models/Booking.js';
-import TourDeparture from '../models/destinations/TourDeparture.js';
+import Booking from '../models/bookings/Booking.js';
+import TourDeparture from '../models/catalog/TourDeparture.js';
 import AppError from '../utils/AppError.js';
 
 // Admin: Get all bookings

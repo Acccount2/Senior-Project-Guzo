@@ -1,5 +1,5 @@
 // services/destinations/adminTourService.js
-import Tour from "../../models/destinations/Tour.js";
+import Tour from "../../models/catalog/Tour.js";
 import { Parser } from "json2csv"; // install json2csv: npm i json2csv
 import AppError from "../../utils/AppError.js";
 

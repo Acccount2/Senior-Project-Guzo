@@ -1,5 +1,5 @@
-import Testimonial from '../models/Testimonial.js';
-import User from '../models/UserModel.js';
+import Testimonial from '../models/engagement/Testimonial.js';
+import User from '../models/users/UserModel.js';
 import AppError from '../utils/AppError.js';
 
 // Get all testimonials (for admin)

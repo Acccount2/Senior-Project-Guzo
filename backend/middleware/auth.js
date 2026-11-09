@@ -1,5 +1,5 @@
 import jwt from 'jsonwebtoken';
-import User from '../models/UserModel.js';
+import User from '../models/users/UserModel.js';
 
 export const authenticate = async (req, res, next) => {
   try {

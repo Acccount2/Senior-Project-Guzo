@@ -1,5 +1,5 @@
-import Package from '../models/destinations/Package.js';
-import TourProvider from '../models/destinations/TourProvider.js';
+import Package from '../models/catalog/Package.js';
+import TourProvider from '../models/catalog/TourProvider.js';
 import AppError from '../utils/AppError.js';
 
 // Fetch the packages (with their bookings) visible to the given user.

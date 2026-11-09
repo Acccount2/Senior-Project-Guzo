@@ -4,10 +4,10 @@ import axios from "axios";
 import { body } from 'express-validator';
 import validate from '../../utils/validate.js';
 import dotenv from "dotenv";
-import Booking from "../../models/Booking.js";
+import Booking from "../../models/bookings/Booking.js";
 import sendEmail from "../../utils/emailService.js";
 import { generateBookingReceiptPDF } from "../../utils/pdfReceipt.js";
-import TourDeparture from "../../models/destinations/TourDeparture.js"; // New import
+import TourDeparture from "../../models/catalog/TourDeparture.js"; // New import
 import crypto from "crypto";
 import { optionalAuthenticate } from "../../middleware/auth.js";
 dotenv.config();

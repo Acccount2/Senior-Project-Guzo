@@ -1,5 +1,5 @@
 import express from "express";
-import CulturalHeritage from "../models/CulturalHeritage.js";
+import CulturalHeritage from "../models/heritage/CulturalHeritage.js";
 
 const router = express.Router();
 

@@ -1,6 +1,6 @@
 import express from "express";
 import Stripe from "stripe";
-import Booking from "../../models/Booking.js";
+import Booking from "../../models/bookings/Booking.js";
 import sendEmail from "../../utils/emailService.js";
 import { generateBookingReceiptPDF } from "../../utils/pdfReceipt.js";
 

@@ -1,9 +1,9 @@
 // services/admin/analyticsService.js
-import Destination from '../../models/destinations/Destination.js';
-import Tour from '../../models/destinations/Tour.js';
-import Booking from '../../models/Booking.js';
-import User from '../../models/UserModel.js';
-import Category from '../../models/destinations/Category.js';
+import Destination from '../../models/catalog/Destination.js';
+import Tour from '../../models/catalog/Tour.js';
+import Booking from '../../models/bookings/Booking.js';
+import User from '../../models/users/UserModel.js';
+import Category from '../../models/catalog/Category.js';
 
 // Get dashboard analytics
 export const getDashboardAnalytics = async (query = {}) => {

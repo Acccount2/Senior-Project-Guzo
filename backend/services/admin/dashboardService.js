@@ -1,7 +1,7 @@
 // services/admin/dashboardService.js
-import User from '../../models/UserModel.js';
-import Destination from '../../models/destinations/Destination.js';
-import Tour from '../../models/destinations/Tour.js';
+import User from '../../models/users/UserModel.js';
+import Destination from '../../models/catalog/Destination.js';
+import Tour from '../../models/catalog/Tour.js';
 
 // Get dashboard statistics
 export const getDashboardStats = async () => {

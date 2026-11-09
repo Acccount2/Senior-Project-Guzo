@@ -2,9 +2,9 @@ import mongoose from 'mongoose';
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import Activity from '../models/Activity.js';
-import Destination from '../models/destinations/Destination.js';
-import Category from '../models/destinations/Category.js';
+import Activity from '../models/trip/Activity.js';
+import Destination from '../models/catalog/Destination.js';
+import Category from '../models/catalog/Category.js';
 
 // Get the directory name
 const __filename = fileURLToPath(import.meta.url);

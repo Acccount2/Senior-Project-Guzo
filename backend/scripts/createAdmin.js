@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 import dotenv from 'dotenv';
-import User from '../models/UserModel.js';
+import User from '../models/users/UserModel.js';
 dotenv.config();
 
 const createDefaultAdmin = async (shouldDisconnect = true) => {

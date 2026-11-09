@@ -1,6 +1,6 @@
 // services/destinations/tourDepartureService.js
-import TourDeparture from '../../models/destinations/TourDeparture.js';
-import Package from '../../models/destinations/Package.js';
+import TourDeparture from '../../models/catalog/TourDeparture.js';
+import Package from '../../models/catalog/Package.js';
 import AppError from '../../utils/AppError.js';
 
 // @desc    Get all departures (admin)

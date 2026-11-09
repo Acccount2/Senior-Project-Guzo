@@ -1,5 +1,5 @@
 // services/adminUserService.js
-import User from '../models/UserModel.js';
+import User from '../models/users/UserModel.js';
 import mongoose from 'mongoose';
 import AppError from '../utils/AppError.js';
 

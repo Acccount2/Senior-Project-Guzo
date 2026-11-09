@@ -1,7 +1,7 @@
 import express from 'express';
 import auth from '../middleware/auth.js';
 import WalletTx from '../models/WalletTx.js';
-import User from '../models/user.js';
+import User from '../models/users/UserModel.js';
 import mongoose from 'mongoose';
 const router = express.Router();
 

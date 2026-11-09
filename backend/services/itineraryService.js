@@ -1,8 +1,8 @@
 // services/itineraryService.js
-import Itinerary from '../models/Itinerary.js';
-import Tour from '../models/destinations/Tour.js';
-import Package from '../models/destinations/Package.js';
-import Activity from '../models/Activity.js';
+import Itinerary from '../models/trip/Itinerary.js';
+import Tour from '../models/catalog/Tour.js';
+import Package from '../models/catalog/Package.js';
+import Activity from '../models/trip/Activity.js';
 import mongoose from 'mongoose';
 import { v4 as uuidv4 } from 'uuid';
 import AppError from '../utils/AppError.js';

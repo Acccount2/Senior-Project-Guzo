@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
-import User from '../models/User.js';
-import Itinerary from '../models/Itinerary.js';
+import User from '../models/users/UserModel.js';
+import Itinerary from '../models/trip/Itinerary.js';
 
 const seedTestData = async () => {
   try {

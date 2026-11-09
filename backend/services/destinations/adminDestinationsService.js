@@ -1,5 +1,5 @@
 // services/destinations/adminDestinationsService.js
-import Destination from '../../models/destinations/Destination.js';
+import Destination from '../../models/catalog/Destination.js';
 import AppError from '../../utils/AppError.js';
 
 // Get all destinations (admin sees all, including inactive)

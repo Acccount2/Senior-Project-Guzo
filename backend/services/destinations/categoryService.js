@@ -1,6 +1,6 @@
 // services/destinations/categoryService.js
-import Category from '../../models/destinations/Category.js';
-import Destination from '../../models/destinations/Destination.js';
+import Category from '../../models/catalog/Category.js';
+import Destination from '../../models/catalog/Destination.js';
 import AppError from '../../utils/AppError.js';
 
 // Get all categories with destination counts
