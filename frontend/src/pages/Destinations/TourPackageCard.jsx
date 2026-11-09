@@ -40,21 +40,21 @@ const TourPackageCard = ({ tour }) => {
       <div className="absolute flex space-between gap-2 top-4 left-4 text-white">
             <Star className="w-4 h-4 fill-current text-orange-300" />
             <span className="font-semibold text-orange-200">{tour.rating ? tour.rating.toFixed(1) : 'New'}</span>
-            {/* <span className="text-gray-200">({tour.reviewCount || 0} reviews)</span> */}
+            {/* <span className="text-neutral-200">({tour.reviewCount || 0} reviews)</span> */}
           </div>
-      {/* <div className="absolute top-4 left-4 bg-emerald-600/90 backdrop-blur-sm text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-md">
+      {/* <div className="absolute top-4 left-4 bg-primary-600/90 backdrop-blur-sm text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-md">
         {tour.category?.name || 'Adventure'}
       </div> */}
 
       {/* Content Overlay */}
       <div className="absolute bottom-0 p-6 text-white w-full">
         {/* <div className="flex items-center justify-between text-sm mb-2">
-          <div className="flex items-center gap-2 text-amber-400">
+          <div className="flex items-center gap-2 text-warning-400">
             <Star className="w-4 h-4 fill-current" />
             <span className="font-semibold">{tour.rating ? tour.rating.toFixed(1) : 'New'}</span>
-            <span className="text-gray-200">({tour.reviewCount || 0} reviews)</span>
+            <span className="text-neutral-200">({tour.reviewCount || 0} reviews)</span>
           </div>
-          <div className="flex items-center gap-4 text-gray-200">
+          <div className="flex items-center gap-4 text-neutral-200">
             <div className="flex items-center gap-1.5">
               <Clock className="w-4 h-4" />
               <span>{cheapestPackage?.duration || tour.duration}</span>
@@ -67,7 +67,7 @@ const TourPackageCard = ({ tour }) => {
         </div> */}
 
         <h3 className="text-2xl font-bold mb-2">{tour.title}</h3>
-        <p className="text-gray-200 text-sm mb-4 line-clamp-2">
+        <p className="text-neutral-200 text-sm mb-4 line-clamp-2">
           {tour.shortDescription || tour.description}
         </p>
 
@@ -77,7 +77,7 @@ const TourPackageCard = ({ tour }) => {
           </p>
           <Link
             to={`/destinations/tours/${tour._id}`}
-            className="inline-flex items-center gap-2 px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-semibold transition-all duration-200 shadow-md hover:shadow-xl"
+            className="inline-flex items-center gap-2 px-3 py-1 bg-primary-600 hover:bg-primary-700 text-white rounded-lg font-semibold transition-all duration-200 shadow-md hover:shadow-xl"
           >
             View Details
             <ArrowRight className="w-4 h-4" />

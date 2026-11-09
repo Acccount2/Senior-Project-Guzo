@@ -92,22 +92,22 @@ if (isOpen) {
   return (
     // <div>
     //   {/* Toggle Button */}
-    //   <button onClick={() => setOpen(o => !o)} className="fixed bottom-6 right-6 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full w-14 h-14 shadow-lg">
+    //   <button onClick={() => setOpen(o => !o)} className="fixed bottom-6 right-6 bg-primary-600 hover:bg-primary-700 text-white rounded-full w-14 h-14 shadow-lg">
     //     {open ? '×' : 'AI'}
     //   </button>
 
     //   {/* Panel */}
     //   {open && (
     //     <div className="fixed bottom-24 right-6 w-80 max-h-[70vh] bg-white border rounded-xl shadow-xl flex flex-col overflow-hidden">
-    //       <div className="px-4 py-2 border-b font-semibold bg-emerald-600 text-white">Guzo Assistant</div>
+    //       <div className="px-4 py-2 border-b font-semibold bg-primary-600 text-white">Guzo Assistant</div>
     //       <div ref={listRef} className="flex-1 overflow-y-auto p-3 space-y-2 text-sm">
     //         {messages.map((m, idx) => (
-    //           <div key={idx} className={`p-2 rounded ${m.role === 'assistant' ? 'bg-gray-100 text-gray-800' : 'bg-emerald-50 text-gray-900 self-end'}`}>{m.text}</div>
+    //           <div key={idx} className={`p-2 rounded ${m.role === 'assistant' ? 'bg-neutral-100 text-neutral-800' : 'bg-primary-50 text-neutral-900 self-end'}`}>{m.text}</div>
     //         ))}
     //       </div>
     //       <div className="p-2 border-t flex gap-2">
     //         <input value={input} onChange={e => setInput(e.target.value)} onKeyDown={e => e.key === 'Enter' && send()} placeholder="Ask about Ethiopia..." className="flex-1 border rounded px-2 py-1" />
-    //         <button onClick={send} className="px-3 py-1 bg-emerald-600 text-white rounded">Send</button>
+    //         <button onClick={send} className="px-3 py-1 bg-primary-600 text-white rounded">Send</button>
     //       </div>
     //     </div>
     //   )}
@@ -119,7 +119,7 @@ if (isOpen) {
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.9 }}
           onClick={() => setIsOpen(!isOpen)}
-          className="bg-emerald-600 text-white rounded-full p-4 shadow-lg hover:bg-emerald-700 transition-colors"
+          className="bg-primary-600 text-white rounded-full p-4 shadow-lg hover:bg-primary-700 transition-colors"
           aria-label="Open AI Chat"
         >
           <AnimatePresence initial={false}>
@@ -144,56 +144,56 @@ if (isOpen) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 50, scale: 0.9 }}
             transition={{ duration: 0.3, ease: 'easeInOut' }}
-            className="fixed bottom-24 right-6 w-full max-w-md h-[70vh] bg-white rounded-2xl shadow-2xl flex flex-col z-40 border border-gray-200"
+            className="fixed bottom-24 right-6 w-full max-w-md h-[70vh] bg-white rounded-2xl shadow-2xl flex flex-col z-40 border border-neutral-200"
           >
             {/* Header */}
-            <div className="flex items-center justify-between p-4 border-b bg-gray-50 rounded-t-2xl">
+            <div className="flex items-center justify-between p-4 border-b bg-neutral-50 rounded-t-2xl">
               <div className="flex items-center gap-3">
-                <Bot className="text-emerald-600" size={24} />
-                <h3 className="font-bold text-lg text-gray-800">AI Travel Assistant</h3>
+                <Bot className="text-primary-600" size={24} />
+                <h3 className="font-bold text-lg text-neutral-800">AI Travel Assistant</h3>
               </div>
-              <button onClick={() => setIsOpen(false)} className="text-gray-400 hover:text-gray-600">
+              <button onClick={() => setIsOpen(false)} className="text-neutral-400 hover:text-neutral-600">
                 <X size={20} />
               </button>
             </div>
 
             {/* Messages */}
-            <div className="flex-1 p-4 overflow-y-auto bg-gray-100">
+            <div className="flex-1 p-4 overflow-y-auto bg-neutral-100">
               <div className="space-y-4">
                 {messages.map((msg, index) => (
                   <div key={index} className={`flex items-end gap-2 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                     {msg.role === 'model' && (
-                      <div className="w-8 h-8 bg-emerald-500 rounded-full flex items-center justify-center flex-shrink-0">
+                      <div className="w-8 h-8 bg-primary-500 rounded-full flex items-center justify-center flex-shrink-0">
                         <Bot size={18} className="text-white" />
                       </div>
                     )}
                     <div
                       className={`max-w-xs md:max-w-sm px-4 py-3 rounded-2xl ${
                         msg.role === 'user'
-                          ? 'bg-emerald-600 text-white rounded-br-none'
+                          ? 'bg-primary-600 text-white rounded-br-none'
                           : msg.isError
-                          ? 'bg-red-100 text-red-800 rounded-bl-none'
-                          : 'bg-white text-gray-800 rounded-bl-none border border-gray-200'
+                          ? 'bg-danger-100 text-danger-800 rounded-bl-none'
+                          : 'bg-white text-neutral-800 rounded-bl-none border border-neutral-200'
                       }`}
                     >
                       <p className="text-sm whitespace-pre-wrap">{msg.parts[0].text}</p>
                     </div>
                     {msg.role === 'user' && (
-                      <div className="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center flex-shrink-0">
-                        <User size={18} className="text-gray-600" />
+                      <div className="w-8 h-8 bg-neutral-300 rounded-full flex items-center justify-center flex-shrink-0">
+                        <User size={18} className="text-neutral-600" />
                       </div>
                     )}
                   </div>
                 ))}
                 {isLoading && (
                   <div className="flex items-end gap-2 justify-start">
-                    <div className="w-8 h-8 bg-emerald-500 rounded-full flex items-center justify-center flex-shrink-0">
+                    <div className="w-8 h-8 bg-primary-500 rounded-full flex items-center justify-center flex-shrink-0">
                       <Bot size={18} className="text-white" />
                     </div>
-                    <div className="px-4 py-3 rounded-2xl bg-white border border-gray-200">
+                    <div className="px-4 py-3 rounded-2xl bg-white border border-neutral-200">
                       <div className="flex items-center gap-2">
-                        <Loader size={16} className="animate-spin text-emerald-600" />
-                        <span className="text-sm text-gray-500">Thinking...</span>
+                        <Loader size={16} className="animate-spin text-primary-600" />
+                        <span className="text-sm text-neutral-500">Thinking...</span>
                       </div>
                     </div>
                   </div>
@@ -217,12 +217,12 @@ if (isOpen) {
                   }}
                   placeholder={user ? 'Ask about destinations, tours...' : 'Please log in to chat'}
                   disabled={!user || isLoading}
-                  className="flex-1 w-full px-4 py-2 bg-gray-100 border border-gray-200 rounded-full focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all"
+                  className="flex-1 w-full px-4 py-2 bg-neutral-100 border border-neutral-200 rounded-full focus:outline-none focus:ring-2 focus:ring-primary-500 transition-all"
                 />
                 <button
                   type="submit"
                   disabled={!user || isLoading || !input.trim()}
-                  className="p-3 bg-emerald-600 text-white rounded-full hover:bg-emerald-700 disabled:bg-gray-400 transition-colors"
+                  className="p-3 bg-primary-600 text-white rounded-full hover:bg-primary-700 disabled:bg-neutral-400 transition-colors"
                   aria-label="Send Message"
                 >
                   <Send size={18} />

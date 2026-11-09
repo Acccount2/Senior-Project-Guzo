@@ -152,7 +152,7 @@ function DestinationForm() {
         {isEditMode ? "Edit Destination" : "Create Destination"}
       </h2>
 
-      {error && <p className="text-red-500 mb-4">{error}</p>}
+      {error && <p className="text-danger-500 mb-4">{error}</p>}
       {loading && <p>Loading...</p>}
 
       <form onSubmit={handleSubmit} className="space-y-4">

@@ -23,26 +23,26 @@ const Button = ({
   // Variant Classes
   const variantClasses = {
     primary:
-      'bg-emerald-500 text-white shadow-sm hover:bg-emerald-600 disabled:bg-emerald-300 border border-emerald-500',
+      'bg-primary-500 text-white shadow-sm hover:bg-primary-600 disabled:bg-primary-300 border border-primary-500',
     secondary:
-      'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 disabled:bg-gray-100 disabled:text-gray-400',
+      'bg-white text-neutral-700 border border-neutral-300 hover:bg-neutral-50 disabled:bg-neutral-100 disabled:text-neutral-400',
     danger:
-      'bg-red-500 text-white border border-red-500 hover:bg-red-600 disabled:bg-red-300',
+      'bg-danger-500 text-white border border-danger-500 hover:bg-danger-600 disabled:bg-danger-300',
     warning:
       'bg-yellow-500 text-white border border-yellow-500 hover:bg-yellow-600 disabled:bg-yellow-300',
     success:
-      'bg-green-500 text-white border border-green-500 hover:bg-green-600 disabled:bg-green-300',
+      'bg-success-500 text-white border border-success-500 hover:bg-success-600 disabled:bg-success-300',
     ghost:
-      'bg-transparent text-gray-700 border border-transparent hover:bg-gray-100 disabled:text-gray-400',
+      'bg-transparent text-neutral-700 border border-transparent hover:bg-neutral-100 disabled:text-neutral-400',
     outline:
-      'bg-transparent text-emerald-600 border border-emerald-500 hover:bg-emerald-50 disabled:text-emerald-300 disabled:border-emerald-300',
+      'bg-transparent text-primary-600 border border-primary-500 hover:bg-primary-50 disabled:text-primary-300 disabled:border-primary-300',
   };
 
   return (
     <button
       type={type}
       className={`
-        inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500
+        inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500
         ${sizeClasses[size]}
         ${variantClasses[variant]}
         ${(disabled || loading) ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}

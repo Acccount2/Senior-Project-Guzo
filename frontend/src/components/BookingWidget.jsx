@@ -20,20 +20,20 @@ const BookingWidget = () => {
   return (
     <div className="bg-white rounded-2xl shadow-2xl p-6 md:p-8 max-w-4xl mx-auto">
       <div className="text-center mb-6">
-        <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2">Selam!</h2>
-        <p className="text-gray-600">Discover Ethiopia Like Never Before</p>
+        <h2 className="text-2xl md:text-3xl font-bold text-neutral-900 mb-2">Selam!</h2>
+        <p className="text-neutral-600">Discover Ethiopia Like Never Before</p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           {/* City/Region */}
           <div className="space-y-2">
-            <label className="flex items-center text-sm font-medium text-gray-700">
+            <label className="flex items-center text-sm font-medium text-neutral-700">
               <MapPin className="w-4 h-4 mr-2" />
               City/Region
             </label>
             <select 
-              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full p-3 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-info-500 focus:border-transparent"
               value={formData.cityRegion}
               onChange={(e) => setFormData({...formData, cityRegion: e.target.value})}
             >
@@ -46,13 +46,13 @@ const BookingWidget = () => {
 
           {/* Tour Date */}
           <div className="space-y-2">
-            <label className="flex items-center text-sm font-medium text-gray-700">
+            <label className="flex items-center text-sm font-medium text-neutral-700">
               <Calendar className="w-4 h-4 mr-2" />
               Tour Date
             </label>
             <input 
               type="date"
-              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full p-3 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-info-500 focus:border-transparent"
               min={new Date().toISOString().split('T')[0]}
               value={formData.tourDate}
               onChange={(e) => setFormData({...formData, tourDate: e.target.value})}
@@ -61,12 +61,12 @@ const BookingWidget = () => {
 
           {/* Travelers */}
           <div className="space-y-2">
-            <label className="flex items-center text-sm font-medium text-gray-700">
+            <label className="flex items-center text-sm font-medium text-neutral-700">
               <Users className="w-4 h-4 mr-2" />
               Travelers
             </label>
             <select 
-              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full p-3 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-info-500 focus:border-transparent"
               value={formData.travelers}
               onChange={(e) => setFormData({...formData, travelers: parseInt(e.target.value)})}
             >
@@ -78,12 +78,12 @@ const BookingWidget = () => {
 
           {/* Experience Type */}
           <div className="space-y-2">
-            <label className="flex items-center text-sm font-medium text-gray-700">
+            <label className="flex items-center text-sm font-medium text-neutral-700">
               <Star className="w-4 h-4 mr-2" />
               Experience Type
             </label>
             <select 
-              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full p-3 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-info-500 focus:border-transparent"
               value={formData.experienceType}
               onChange={(e) => setFormData({...formData, experienceType: e.target.value})}
             >

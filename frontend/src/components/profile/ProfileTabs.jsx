@@ -25,11 +25,11 @@ export const ProfileTabs = ({ activeTab, onTabChange }) => {
               onClick={() => onTabChange(tab.id)}
               className={`w-full flex items-center px-4 py-3 text-sm font-medium rounded-xl transition-all duration-200 ${
                 isActive
-                  ? 'bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-lg'
-                  : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+                  ? 'bg-gradient-to-r from-primary-500 to-teal-600 text-white shadow-lg'
+                  : 'text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900'
               }`}
             >
-              <Icon className={`w-5 h-5 mr-3 ${isActive ? 'text-white' : 'text-gray-400'}`} />
+              <Icon className={`w-5 h-5 mr-3 ${isActive ? 'text-white' : 'text-neutral-400'}`} />
               {tab.label}
             </button>
           );

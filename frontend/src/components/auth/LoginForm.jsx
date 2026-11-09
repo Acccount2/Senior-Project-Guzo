@@ -71,47 +71,47 @@ export const LoginForm = ({ onSwitchToRegister }) => {
         <div className="max-w-md w-full space-y-8">
           <div className="text-center">
             <div className="flex items-center justify-center mb-6">
-              <div className="bg-gradient-to-r from-emerald-500 to-teal-600 p-3 rounded-2xl">
+              <div className="bg-gradient-to-r from-primary-500 to-teal-600 p-3 rounded-2xl">
                 <MapPin className="w-8 h-8 text-white" />
               </div>
             </div>
-            <h2 className="text-3xl font-bold text-gray-900 mb-2">Welcome back</h2>
-            <p className="text-gray-600">Continue your Ethiopian adventure</p>
+            <h2 className="text-3xl font-bold text-neutral-900 mb-2">Welcome back</h2>
+            <p className="text-neutral-600">Continue your Ethiopian adventure</p>
           </div>
 
           <form className="space-y-6" onSubmit={handleSubmit(onSubmit)}>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-neutral-700 mb-2">
                 Email address
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Mail className="h-5 w-5 text-gray-400" />
+                  <Mail className="h-5 w-5 text-neutral-400" />
                 </div>
                 <input
                   {...register("email")}
                   type="email"
-                  className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-200"
+                  className="block w-full pl-10 pr-3 py-3 border border-neutral-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200"
                   placeholder="Enter your email"
                 />
               </div>
               {errors.email && (
-                <p className="mt-1 text-sm text-red-600">{errors.email.message}</p>
+                <p className="mt-1 text-sm text-danger-600">{errors.email.message}</p>
               )}
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-neutral-700 mb-2">
                 Password
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Lock className="h-5 w-5 text-gray-400" />
+                  <Lock className="h-5 w-5 text-neutral-400" />
                 </div>
                 <input
                   {...register("password")}
                   type={showPassword ? "text" : "password"}
-                  className="block w-full pl-10 pr-10 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-200"
+                  className="block w-full pl-10 pr-10 py-3 border border-neutral-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200"
                   placeholder="Enter your password"
                 />
                 <button
@@ -120,14 +120,14 @@ export const LoginForm = ({ onSwitchToRegister }) => {
                   onClick={() => setShowPassword(!showPassword)}
                 >
                   {showPassword ? (
-                    <EyeOff className="h-5 w-5 text-gray-400 hover:text-gray-600" />
+                    <EyeOff className="h-5 w-5 text-neutral-400 hover:text-neutral-600" />
                   ) : (
-                    <Eye className="h-5 w-5 text-gray-400 hover:text-gray-600" />
+                    <Eye className="h-5 w-5 text-neutral-400 hover:text-neutral-600" />
                   )}
                 </button>
               </div>
               {errors.password && (
-                <p className="mt-1 text-sm text-red-600">{errors.password.message}</p>
+                <p className="mt-1 text-sm text-danger-600">{errors.password.message}</p>
               )}
             </div>
             
@@ -138,15 +138,15 @@ export const LoginForm = ({ onSwitchToRegister }) => {
                   id="remember-me"
                   name="remember-me"
                   type="checkbox"
-                  className="h-4 w-4 text-emerald-600 focus:ring-emerald-500 border-gray-300 rounded"
+                  className="h-4 w-4 text-primary-600 focus:ring-primary-500 border-neutral-300 rounded"
                 />
-                <label htmlFor="remember-me" className="ml-2 block text-sm text-gray-700">
+                <label htmlFor="remember-me" className="ml-2 block text-sm text-neutral-700">
                   Remember me
                 </label>
               </div>
               <button
                 type="button"
-                className="text-sm text-emerald-600 hover:text-emerald-500 font-medium"
+                className="text-sm text-primary-600 hover:text-primary-500 font-medium"
               >
                 <Link to="/forgot-password">Forgot password?</Link>
               </button>
@@ -155,7 +155,7 @@ export const LoginForm = ({ onSwitchToRegister }) => {
             <button
               type="submit"
               disabled={isLoading}
-              className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-xl text-white bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
+              className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-xl text-white bg-gradient-to-r from-primary-500 to-teal-600 hover:from-primary-600 hover:to-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
             >
               {isLoading ? (
                 <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -171,9 +171,9 @@ export const LoginForm = ({ onSwitchToRegister }) => {
               <button
                 type="button" 
                 className="group relative w-full flex justify-center py-3 px-4 border border-transparent 
-                text-sm font-medium rounded-xl text-white bg-gradient-to-r from-blue-500 to-teal-600 
+                text-sm font-medium rounded-xl text-white bg-gradient-to-r from-info-500 to-teal-600 
                 hover:from-darkblue-600 hover:to-teal-700 focus:outline-none focus:ring-2 
-                focus:ring-offset-2 focus:ring-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed 
+                focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50 disabled:cursor-not-allowed 
                 transition-all duration-200"
                 >
                 Continue with Google
@@ -181,12 +181,12 @@ export const LoginForm = ({ onSwitchToRegister }) => {
             </a>
 
             <div className="text-center">
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-neutral-600">
                 Don't have an account?{" "}
                 <button
                   type="button"
                   onClick={onSwitchToRegister}
-                  className="font-medium text-emerald-600 hover:text-emerald-500 transition-colors"
+                  className="font-medium text-primary-600 hover:text-primary-500 transition-colors"
                 >
                   Sign up for free
                 </button>
@@ -198,7 +198,7 @@ export const LoginForm = ({ onSwitchToRegister }) => {
 
       {/* Right side - Hero Image */}
       <div className="hidden lg:block lg:flex-1 relative">
-        <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/20 to-teal-600/20 z-10" />
+        <div className="absolute inset-0 bg-gradient-to-br from-primary-500/20 to-teal-600/20 z-10" />
         <img
           src="/ethiopia.jpg"
           alt="Ethiopian landscape"

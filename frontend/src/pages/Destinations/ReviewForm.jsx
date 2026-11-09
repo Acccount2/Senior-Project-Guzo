@@ -53,22 +53,22 @@ const ReviewForm = ({ tourId, onReviewSubmit }) => {
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm hover:shadow-lg transition-all duration-300">
+    <div className="bg-white rounded-2xl border border-neutral-200 p-6 shadow-sm hover:shadow-lg transition-all duration-300">
       {/* Header */}
       <div className="flex items-center gap-3 mb-6">
-        <div className="w-10 h-10 bg-gradient-to-br from-green-500 to-green-600 rounded-full flex items-center justify-center">
+        <div className="w-10 h-10 bg-gradient-to-br from-success-500 to-success-600 rounded-full flex items-center justify-center">
           <Sparkles className="w-5 h-5 text-white" />
         </div>
         <div>
-          <h3 className="text-xl font-bold text-gray-900">Share Your Experience</h3>
-          <p className="text-gray-500 text-sm">Help other travelers make better choices</p>
+          <h3 className="text-xl font-bold text-neutral-900">Share Your Experience</h3>
+          <p className="text-neutral-500 text-sm">Help other travelers make better choices</p>
         </div>
       </div>
 
       <form onSubmit={handleSubmit}>
         {/* Rating Section */}
         <div className="mb-6">
-          <label className="block text-sm font-semibold text-gray-900 mb-4">
+          <label className="block text-sm font-semibold text-neutral-900 mb-4">
             Overall Rating
           </label>
           <div className="flex flex-col gap-3">
@@ -86,11 +86,11 @@ const ReviewForm = ({ tourId, onReviewSubmit }) => {
                     className={`w-10 h-10 transition-all duration-200 ${
                       (hoverRating || rating) >= star 
                         ? 'text-yellow-400 fill-current scale-110' 
-                        : 'text-gray-300 hover:text-yellow-300'
+                        : 'text-neutral-300 hover:text-yellow-300'
                     }`}
                   />
                   <div className="absolute -bottom-8 left-1/2 transform -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                    <span className="text-xs font-medium text-gray-700 whitespace-nowrap">
+                    <span className="text-xs font-medium text-neutral-700 whitespace-nowrap">
                       {ratingLabels[star]}
                     </span>
                   </div>
@@ -98,7 +98,7 @@ const ReviewForm = ({ tourId, onReviewSubmit }) => {
               ))}
             </div>
             {rating > 0 && (
-              <p className="text-sm text-green-600 font-medium animate-pulse">
+              <p className="text-sm text-success-600 font-medium animate-pulse">
                 {ratingLabels[rating]} - {rating}.0 stars
               </p>
             )}
@@ -107,11 +107,11 @@ const ReviewForm = ({ tourId, onReviewSubmit }) => {
 
         {/* Comment Section */}
         <div className="mb-6">
-          <label htmlFor="comment" className="block text-sm font-semibold text-gray-900 mb-3">
+          <label htmlFor="comment" className="block text-sm font-semibold text-neutral-900 mb-3">
             Your Review
           </label>
           <div className={`relative rounded-xl border-2 transition-all duration-200 ${
-            focused ? 'border-green-500 bg-green-50/50' : 'border-gray-200 hover:border-gray-300'
+            focused ? 'border-success-500 bg-success-50/50' : 'border-neutral-200 hover:border-neutral-300'
           }`}>
             <textarea
               id="comment"
@@ -120,14 +120,14 @@ const ReviewForm = ({ tourId, onReviewSubmit }) => {
               onChange={(e) => setComment(e.target.value)}
               onFocus={() => setFocused(true)}
               onBlur={() => setFocused(false)}
-              className="w-full p-4 bg-transparent rounded-xl resize-none focus:outline-none text-gray-700 placeholder-gray-400"
+              className="w-full p-4 bg-transparent rounded-xl resize-none focus:outline-none text-neutral-700 placeholder-neutral-400"
               placeholder="Tell us about your experience... What did you love? What could be improved?"
             />
-            <div className="absolute bottom-3 right-3 text-xs text-gray-400">
+            <div className="absolute bottom-3 right-3 text-xs text-neutral-400">
               {comment.length}/500
             </div>
           </div>
-          <p className="text-xs text-gray-500 mt-2">
+          <p className="text-xs text-neutral-500 mt-2">
             Minimum 5 characters. Be honest and helpful to other travelers.
           </p>
         </div>
@@ -136,7 +136,7 @@ const ReviewForm = ({ tourId, onReviewSubmit }) => {
         <button
           type="submit"
           disabled={submitting || rating === 0 || comment.trim().length < 5}
-          className="w-full py-4 px-6 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white font-semibold rounded-xl transition-all duration-200 disabled:from-gray-400 disabled:to-gray-500 disabled:cursor-not-allowed shadow-lg hover:shadow-xl disabled:shadow-none flex items-center justify-center gap-2"
+          className="w-full py-4 px-6 bg-gradient-to-r from-success-600 to-success-700 hover:from-success-700 hover:to-success-800 text-white font-semibold rounded-xl transition-all duration-200 disabled:from-neutral-400 disabled:to-neutral-500 disabled:cursor-not-allowed shadow-lg hover:shadow-xl disabled:shadow-none flex items-center justify-center gap-2"
         >
           {submitting ? (
             <>
@@ -152,7 +152,7 @@ const ReviewForm = ({ tourId, onReviewSubmit }) => {
         </button>
 
         {/* Privacy Note */}
-        <p className="text-xs text-gray-400 text-center mt-4">
+        <p className="text-xs text-neutral-400 text-center mt-4">
           Your review will be publicly visible and help other travelers
         </p>
       </form>

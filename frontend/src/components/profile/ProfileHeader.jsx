@@ -52,7 +52,7 @@ export const ProfileHeader = () => {
   return (
     <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
       {/* Cover Image */}
-      <div className="h-48 bg-gradient-to-r from-emerald-500 to-teal-600 relative">
+      <div className="h-48 bg-gradient-to-r from-primary-500 to-teal-600 relative">
         <div className="absolute inset-0 bg-black/20" />
         <img
           src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=2070&q=80"
@@ -74,7 +74,7 @@ export const ProfileHeader = () => {
                   className="w-full h-full rounded-xl object-cover"
                 />
               ) : (
-                <div className="w-full h-full rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center">
+                <div className="w-full h-full rounded-xl bg-gradient-to-br from-primary-500 to-teal-600 flex items-center justify-center">
                   <span className="text-3xl font-bold text-white">
                     {user.firstName[0]}
                     {user.lastName[0]}
@@ -89,7 +89,7 @@ export const ProfileHeader = () => {
               disabled={uploading}
               className="absolute bottom-2 right-2 bg-white rounded-full p-2 shadow-lg hover:shadow-xl transition-shadow"
             >
-              <Camera className="w-4 h-4 text-gray-600" />
+              <Camera className="w-4 h-4 text-neutral-600" />
             </button>
             <input
               type="file"
@@ -102,12 +102,12 @@ export const ProfileHeader = () => {
 
           {/* User Info */} 
           <div className="flex-1">
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">
+            <h1 className="text-3xl font-bold text-neutral-900 mb-2">
               {user.firstName} {user.lastName}
             </h1>
-            <p className="text-gray-600 mb-4">{user.bio || "Ethiopian explorer and culture enthusiast"}</p>
+            <p className="text-neutral-600 mb-4">{user.bio || "Ethiopian explorer and culture enthusiast"}</p>
 
-            <div className="flex flex-wrap gap-4 text-sm text-gray-500">
+            <div className="flex flex-wrap gap-4 text-sm text-neutral-500">
               <div className="flex items-center">
                 <Calendar className="w-4 h-4 mr-1" />
                 Member since {memberSince}
@@ -128,16 +128,16 @@ export const ProfileHeader = () => {
           {/* Stats */}
           <div className="flex space-x-8 mt-4 sm:mt-0">
             {/* <div className="text-center">
-              <div className="text-2xl font-bold text-gray-900">{totalFavorites}</div>
-              <div className="text-sm text-gray-500">Favorites</div>
+              <div className="text-2xl font-bold text-neutral-900">{totalFavorites}</div>
+              <div className="text-sm text-neutral-500">Favorites</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-gray-900">{user.visitedPlacesCount || 0}</div>
-              <div className="text-sm text-gray-500">Visited</div>
+              <div className="text-2xl font-bold text-neutral-900">{user.visitedPlacesCount || 0}</div>
+              <div className="text-sm text-neutral-500">Visited</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-gray-900">5</div>
-              <div className="text-sm text-gray-500">Reviews</div>
+              <div className="text-2xl font-bold text-neutral-900">5</div>
+              <div className="text-sm text-neutral-500">Reviews</div>
             </div> */}
           </div>
         </div>

@@ -152,7 +152,7 @@ setLocations(locRes.data || []);
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-info-50 to-indigo-100">
       <div className="max-w-6xl mx-auto px-6 py-12 grid grid-cols-1 lg:grid-cols-4 gap-8">
         {/* Sidebar */}
         <aside className="lg:col-span-1 space-y-6">
@@ -169,9 +169,9 @@ setLocations(locRes.data || []);
                     <div
                       className={`flex items-center justify-center w-10 h-10 rounded-xl transition-all duration-200 ${
                         isCompleted
-                          ? "bg-emerald-500 text-white"
+                          ? "bg-primary-500 text-white"
                           : isActive
-                          ? "bg-[#10b981] text-white animate-pulse"
+                          ? "bg-primary-500 text-white animate-pulse"
                           : "bg-slate-200 text-slate-500"
                       }`}
                     >
@@ -190,13 +190,13 @@ setLocations(locRes.data || []);
         {/* Form */}
         <div className="lg:col-span-3">
           <div className="bg-white/80 backdrop-blur-sm rounded-3xl shadow-xl p-8 space-y-8">
-            {error && <p className="text-red-500">{error}</p>}
+            {error && <p className="text-danger-500">{error}</p>}
             {loading && <p>Loading...</p>}
 
             {/* Step 1: Basic Info */}
             {currentStep === 1 && (
               <div className="space-y-6">
-                <h3 className="text-2xl font-bold flex items-center"><MapPin className="w-6 h-6 mr-2 text-blue-600" /> Basic Information</h3>
+                <h3 className="text-2xl font-bold flex items-center"><MapPin className="w-6 h-6 mr-2 text-info-600" /> Basic Information</h3>
                 <div><label className="block mb-2 font-semibold">Name *</label><input type="text" value={formData.name} onChange={(e) => handleInputChange("name", e.target.value)} className="w-full px-4 py-3 border-2 rounded-2xl" /></div>
                 <div><label className="block mb-2 font-semibold">Description *</label><textarea rows={4} value={formData.description} onChange={(e) => handleInputChange("description", e.target.value)} className="w-full px-4 py-3 border-2 rounded-2xl" /></div>
                 <div><label className="block mb-2 font-semibold">Short Description</label><input type="text" value={formData.shortDescription} onChange={(e) => handleInputChange("shortDescription", e.target.value)} className="w-full px-4 py-3 border-2 rounded-2xl" /></div>
@@ -216,7 +216,7 @@ setLocations(locRes.data || []);
             {/* Step 3: Pricing */}
             {/* {currentStep === 3 && (
               <div className="space-y-6">
-                <h3 className="text-2xl font-bold flex items-center"><DollarSign className="w-6 h-6 mr-2 text-green-600" /> Pricing</h3>
+                <h3 className="text-2xl font-bold flex items-center"><DollarSign className="w-6 h-6 mr-2 text-success-600" /> Pricing</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div><label className="block mb-2 font-semibold">Min Price</label><input type="number" value={formData.priceRange.min} onChange={(e) => handleInputChange("priceRange", { ...formData.priceRange, min: e.target.value })} className="w-full px-4 py-3 border-2 rounded-2xl" /></div>
                   <div><label className="block mb-2 font-semibold">Max Price</label><input type="number" value={formData.priceRange.max} onChange={(e) => handleInputChange("priceRange", { ...formData.priceRange, max: e.target.value })} className="w-full px-4 py-3 border-2 rounded-2xl" /></div>
@@ -241,7 +241,7 @@ setLocations(locRes.data || []);
           {formData.features.map((feature, index) => (
             <span 
               key={index}
-              className="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm flex items-center"
+              className="bg-info-100 text-info-800 px-3 py-1 rounded-full text-sm flex items-center"
             >
               {feature}
               <button
@@ -250,7 +250,7 @@ setLocations(locRes.data || []);
                   const newFeatures = formData.features.filter((_, i) => i !== index);
                   handleInputChange("features", newFeatures);
                 }}
-                className="ml-2 text-blue-600 hover:text-blue-800"
+                className="ml-2 text-info-600 hover:text-info-800"
               >
                 <X size={14} />
               </button>
@@ -273,7 +273,7 @@ setLocations(locRes.data || []);
           className="w-full border-0 focus:ring-0 focus:outline-none"
         />
       </div>
-      <p className="text-sm text-gray-500 mt-1">
+      <p className="text-sm text-neutral-500 mt-1">
         Press Enter or comma to add a feature
       </p>
     </div>
@@ -288,7 +288,7 @@ setLocations(locRes.data || []);
           {formData.highlights.map((highlight, index) => (
             <span 
               key={index}
-              className="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm flex items-center"
+              className="bg-success-100 text-success-800 px-3 py-1 rounded-full text-sm flex items-center"
             >
               {highlight}
               <button
@@ -297,7 +297,7 @@ setLocations(locRes.data || []);
                   const newHighlights = formData.highlights.filter((_, i) => i !== index);
                   handleInputChange("highlights", newHighlights);
                 }}
-                className="ml-2 text-green-600 hover:text-green-800"
+                className="ml-2 text-success-600 hover:text-success-800"
               >
                 <X size={14} />
               </button>
@@ -320,7 +320,7 @@ setLocations(locRes.data || []);
           className="w-full border-0 focus:ring-0 focus:outline-none"
         />
       </div>
-      <p className="text-sm text-gray-500 mt-1">
+      <p className="text-sm text-neutral-500 mt-1">
         Press Enter or comma to add a highlight
       </p>
     </div>
@@ -331,21 +331,21 @@ setLocations(locRes.data || []);
             {currentStep === 4 && (
               <div className="space-y-6">
                 <h3 className="text-2xl font-bold flex items-center"><Camera className="w-6 h-6 mr-2 text-pink-600" /> Media</h3>
-                <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
-                  <UploadCloud className="mx-auto h-12 w-12 text-gray-400" />
-                  <label className="cursor-pointer mt-4 inline-block bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700">
+                <div className="border-2 border-dashed border-neutral-300 rounded-lg p-6 text-center">
+                  <UploadCloud className="mx-auto h-12 w-12 text-neutral-400" />
+                  <label className="cursor-pointer mt-4 inline-block bg-success-600 text-white px-4 py-2 rounded-md hover:bg-success-700">
                     <>
                       Upload Images
                       <input type="file" multiple accept="image/*" onChange={handleImageUpload} className="hidden" />
                     </>
                   </label>
-                  <p className="mt-2 text-sm text-gray-600">PNG, JPG, GIF up to 5MB</p>
+                  <p className="mt-2 text-sm text-neutral-600">PNG, JPG, GIF up to 5MB</p>
                 </div>
                 <div className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-4">
                   {images.map((img, index) => (
                     <div key={index} className="relative group">
                       <img src={img instanceof File ? URL.createObjectURL(img) : img.url} alt="preview" className="w-full h-32 object-cover rounded-lg" />
-                      <button type="button" onClick={() => handleRemoveImage(index)} className="absolute top-1 right-1 bg-red-600 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"><X size={16} /></button>
+                      <button type="button" onClick={() => handleRemoveImage(index)} className="absolute top-1 right-1 bg-danger-600 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"><X size={16} /></button>
                     </div>
                   ))}
                 </div>
@@ -355,7 +355,7 @@ setLocations(locRes.data || []);
             {/* Step 5: Review */}
             {currentStep === 5 && (
               <div className="space-y-6">
-                <h3 className="text-2xl font-bold flex items-center"><Eye className="w-6 h-6 mr-2 text-emerald-600" /> Review</h3>
+                <h3 className="text-2xl font-bold flex items-center"><Eye className="w-6 h-6 mr-2 text-primary-600" /> Review</h3>
                 <div className="bg-slate-50 rounded-2xl p-6 border space-y-2">
                   <p><strong>Name:</strong> {formData.name}</p>
                   <p><strong>Description:</strong> {formData.description}</p>
@@ -374,7 +374,7 @@ setLocations(locRes.data || []);
           {/* Navigation Buttons */}
           <div className="flex items-center justify-between mt-6">
             {currentStep > 1 && (<button onClick={prevStep} className="flex items-center px-6 py-3 bg-white border-2 border-slate-300 rounded-2xl hover:border-slate-400"><ArrowLeft className="w-4 h-4 mr-2" /> Previous</button>)}
-            {currentStep < STEPS.length ? (<button onClick={nextStep} className="ml-auto px-8 py-3 bg-gradient-to-r from-[#10b981] to-[#10b981] text-white rounded-2xl font-semibold shadow-lg">Next Step <ArrowRight className="w-4 h-4 ml-2" /></button>) : (<button onClick={handleSubmit} className="ml-auto px-8 py-3 bg-gradient-to-r from-emerald-500 to-teal-600 text-white rounded-2xl font-semibold shadow-lg"><Save className="w-4 h-4 mr-2" /> {isEditMode ? "Update" : "Create"} Destination</button>)}
+            {currentStep < STEPS.length ? (<button onClick={nextStep} className="ml-auto px-8 py-3 bg-gradient-to-r from-primary-500 to-primary-500 text-white rounded-2xl font-semibold shadow-lg">Next Step <ArrowRight className="w-4 h-4 ml-2" /></button>) : (<button onClick={handleSubmit} className="ml-auto px-8 py-3 bg-gradient-to-r from-primary-500 to-teal-600 text-white rounded-2xl font-semibold shadow-lg"><Save className="w-4 h-4 mr-2" /> {isEditMode ? "Update" : "Create"} Destination</button>)}
           </div>
         </div>
       </div>

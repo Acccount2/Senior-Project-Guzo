@@ -47,10 +47,10 @@ const AdminDestinations = () => {
   };
 
   if (loading) return <LoadingSpinner text="Loading Destinations..." />;
-  if (error) return <div className="text-red-500">{error}</div>;
+  if (error) return <div className="text-danger-500">{error}</div>;
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
+    <div className="min-h-screen bg-neutral-50 p-6">
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-2xl font-bold">Manage Destinations</h1>
         <Link
@@ -62,7 +62,7 @@ const AdminDestinations = () => {
       </div>
 
       <table className="min-w-full bg-white shadow-md rounded-lg overflow-hidden">
-        <thead className="bg-gray-100">
+        <thead className="bg-neutral-100">
           <tr>
             <th className="py-2 px-4 text-left">Name</th>
             <th className="py-2 px-4 text-left">Category</th>
@@ -81,13 +81,13 @@ const AdminDestinations = () => {
               <td className="py-2 px-4 space-x-2">
                 <Link
                   to={`/admin/destinations/${dest._id}/edit`}
-                  className="text-blue-500 hover:text-blue-700"
+                  className="text-info-500 hover:text-info-700"
                 >
                   Edit
                 </Link>
                 <button
                   onClick={() => handleDelete(dest._id)}
-                  className="text-red-500 hover:text-red-700"
+                  className="text-danger-500 hover:text-danger-700"
                 >
                   Delete
                 </button>

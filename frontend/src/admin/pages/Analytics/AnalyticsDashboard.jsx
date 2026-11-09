@@ -14,6 +14,7 @@ import LineChart from '../../components/charts/LineChart';
 import BarChart from '../../components/charts/BarChart';
 import PieChart from '../../components/charts/PieChart';
 import DateRangePicker from '../../components/ui/DateRangePicker';
+import { primary, info, warning, danger, violet, cyan } from '../../../colors.js';
 
 const AnalyticsDashboard = () => {
   const [analytics, setAnalytics] = useState(null);
@@ -109,10 +110,10 @@ const AnalyticsDashboard = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100 flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-emerald-500 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading analytics dashboard...</p>
+          <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-primary-500 mx-auto mb-4"></div>
+          <p className="text-neutral-600">Loading analytics dashboard...</p>
         </div>
       </div>
     );
@@ -120,16 +121,16 @@ const AnalyticsDashboard = () => {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100 flex items-center justify-center">
         <div className="text-center max-w-md mx-auto p-6 bg-white rounded-2xl shadow-lg">
-          <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <Shield className="h-8 w-8 text-red-500" />
+          <div className="w-16 h-16 bg-danger-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <Shield className="h-8 w-8 text-danger-500" />
           </div>
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">Oops! Something went wrong</h3>
-          <p className="text-gray-600 mb-6">{error}</p>
+          <h3 className="text-lg font-semibold text-neutral-900 mb-2">Oops! Something went wrong</h3>
+          <p className="text-neutral-600 mb-6">{error}</p>
           <button
             onClick={fetchAnalytics}
-            className="bg-gradient-to-r from-emerald-500 to-teal-600 text-white px-6 py-3 rounded-xl hover:shadow-lg transition-all duration-200 font-semibold"
+            className="bg-gradient-to-r from-primary-500 to-teal-600 text-white px-6 py-3 rounded-xl hover:shadow-lg transition-all duration-200 font-semibold"
           >
             Try Again
           </button>
@@ -145,38 +146,38 @@ const AnalyticsDashboard = () => {
   const statusColor = (name) => {
     const key = String(name || '').toLowerCase();
     const map = {
-      completed: '#10b981',
-      paid: '#10b981',
-      confirmed: '#3b82f6',
-      processing: '#3b82f6',
-      pending: '#f59e0b',
-      cancelled: '#ef4444',
-      failed: '#ef4444',
-      refunded: '#8b5cf6',
-      refund_requested: '#8b5cf6',
+      completed: primary[500],
+      paid: primary[500],
+      confirmed: info[500],
+      processing: info[500],
+      pending: warning[500],
+      cancelled: danger[500],
+      failed: danger[500],
+      refunded: violet[500],
+      refund_requested: violet[500],
     };
-    return map[key] || '#06b6d4';
+    return map[key] || cyan[500];
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+    <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100">
       {/* Header */}
-      <div className="bg-white/80 backdrop-blur-sm border-b border-gray-200/60 px-8 py-6 sticky top-0 z-10">
+      <div className="bg-white/80 backdrop-blur-sm border-b border-neutral-200/60 px-8 py-6 sticky top-0 z-10">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent">
+            <h1 className="text-3xl font-bold text-neutral-900 bg-gradient-to-r from-neutral-900 to-neutral-700 bg-clip-text text-transparent">
               Analytics Dashboard
             </h1>
-            <p className="text-gray-600 mt-1">Real-time insights for your travel business</p>
+            <p className="text-neutral-600 mt-1">Real-time insights for your travel business</p>
           </div>
           <div className="flex items-center space-x-3">
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200/60 p-2">
+            <div className="bg-white rounded-xl shadow-sm border border-neutral-200/60 p-2">
               <DateRangePicker value={dateRange} onChange={setDateRange} />
             </div>
             {/* <select
               value={period}
               onChange={(e) => setPeriod(e.target.value)}
-              className="px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 bg-white shadow-sm"
+              className="px-4 py-2 border border-neutral-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 bg-white shadow-sm"
             >
               <option value="day">Daily</option>
               <option value="week">Weekly</option>
@@ -185,13 +186,13 @@ const AnalyticsDashboard = () => {
             </select> */}
             <button
               onClick={fetchAnalytics}
-              className="p-3 bg-white rounded-xl shadow-sm border border-gray-200/60 hover:bg-gray-50 transition-all duration-200 hover:scale-105"
+              className="p-3 bg-white rounded-xl shadow-sm border border-neutral-200/60 hover:bg-neutral-50 transition-all duration-200 hover:scale-105"
             >
-              <RefreshCw className="h-5 w-5 text-gray-600" />
+              <RefreshCw className="h-5 w-5 text-neutral-600" />
             </button>
             <button
               onClick={handleExport}
-              className="bg-gradient-to-r from-emerald-500 to-teal-600 text-white px-4 py-3 rounded-xl hover:shadow-lg transition-all duration-200 flex items-center space-x-2 font-semibold"
+              className="bg-gradient-to-r from-primary-500 to-teal-600 text-white px-4 py-3 rounded-xl hover:shadow-lg transition-all duration-200 flex items-center space-x-2 font-semibold"
             >
               <Download className="h-4 w-4" />
               <span>Export CSV</span>
@@ -200,15 +201,15 @@ const AnalyticsDashboard = () => {
         </div>
         
         {/* Navigation Tabs */}
-        {/* <div className="flex space-x-1 mt-6 bg-gray-100 rounded-xl p-1 w-max">
+        {/* <div className="flex space-x-1 mt-6 bg-neutral-100 rounded-xl p-1 w-max">
           {['overview', 'revenue', 'bookings', 'users', 'destinations'].map((tab) => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
               className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
                 activeTab === tab
-                  ? 'bg-white text-emerald-600 shadow-sm'
-                  : 'text-gray-600 hover:text-gray-900'
+                  ? 'bg-white text-primary-600 shadow-sm'
+                  : 'text-neutral-600 hover:text-neutral-900'
               }`}
             >
               {tab.charAt(0).toUpperCase() + tab.slice(1)}
@@ -225,16 +226,16 @@ const AnalyticsDashboard = () => {
             value={`$${overview.totalRevenue.toLocaleString()}`}
             icon={DollarSign}
             trend={12.5}
-            color="emerald"
-            gradient="from-emerald-500 to-teal-600"
+            color="primary"
+            gradient="from-primary-500 to-teal-600"
           />
           <StatCard
             title="Total Bookings"
             value={overview.totalBookings.toLocaleString()}
             icon={Calendar}
             trend={8.2}
-            color="blue"
-            gradient="from-blue-500 to-cyan-600"
+            color="info"
+            gradient="from-info-500 to-cyan-600"
           />
           <StatCard
             title="Active Users"
@@ -250,33 +251,33 @@ const AnalyticsDashboard = () => {
             icon={Package}
             trend={5.7}
             color="orange"
-            gradient="from-orange-500 to-amber-600"
+            gradient="from-orange-500 to-warning-600"
           />
         </div>
 
         {/* Main Charts Grid */}
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
           {/* Revenue Trend Chart */}
-          <div className="xl:col-span-2 bg-white rounded-2xl shadow-lg border border-gray-200/60 p-6">
+          <div className="xl:col-span-2 bg-white rounded-2xl shadow-lg border border-neutral-200/60 p-6">
             <div className="flex items-center justify-between mb-6">
               <div className="flex items-center space-x-3">
-                <div className="p-2 bg-gradient-to-r from-emerald-500 to-teal-600 rounded-lg">
+                <div className="p-2 bg-gradient-to-r from-primary-500 to-teal-600 rounded-lg">
                   <TrendingUp className="h-5 w-5 text-white" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900">Revenue Trend</h3>
-                  <p className="text-sm text-gray-500">Revenue growth over time</p>
+                  <h3 className="text-lg font-semibold text-neutral-900">Revenue Trend</h3>
+                  <p className="text-sm text-neutral-500">Revenue growth over time</p>
                 </div>
               </div>
-              <div className="bg-emerald-50 px-3 py-1 rounded-full">
-                <span className="text-sm font-semibold text-emerald-600">+12.5%</span>
+              <div className="bg-primary-50 px-3 py-1 rounded-full">
+                <span className="text-sm font-semibold text-primary-600">+12.5%</span>
               </div>
             </div>
             <LineChart
               data={revenueTrend}
               xKey="_id"
               yKey="revenue"
-              color="#10b981"
+              color={primary[500]}
               height={340}
               period={period}
               showArea
@@ -284,37 +285,37 @@ const AnalyticsDashboard = () => {
               showBrush
               showLegend
               strokeWidth={3}
-              secondary={{ key: 'bookings', color: '#3b82f6', dashed: true }}
+              secondary={{ key: 'bookings', color: info[500], dashed: true }}
             />
           </div>
 
           {/* Right Sidebar - Quick Stats */}
           <div className="space-y-6">
             {/* Booking Status */}
-            <div className="bg-white rounded-2xl shadow-lg border border-gray-200/60 p-6">
+            <div className="bg-white rounded-2xl shadow-lg border border-neutral-200/60 p-6">
               <div className="flex items-center justify-between mb-6">
                 <div className="flex items-center space-x-3">
-                  <div className="p-2 bg-gradient-to-r from-blue-500 to-cyan-600 rounded-lg">
+                  <div className="p-2 bg-gradient-to-r from-info-500 to-cyan-600 rounded-lg">
                     <Activity className="h-5 w-5 text-white" />
                   </div>
-                  <h3 className="text-lg font-semibold text-gray-900">Booking Status</h3>
+                  <h3 className="text-lg font-semibold text-neutral-900">Booking Status</h3>
                 </div>
               </div>
               <PieChart data={bookingStatusData} height={200} showLegend={false} />
               <div className="grid grid-cols-2 gap-3 mt-4">
                 {bookingStatusData.map((status, index) => (
-                  <div key={index} className="flex items-center space-x-2 p-2 bg-gray-50 rounded-lg">
+                  <div key={index} className="flex items-center space-x-2 p-2 bg-neutral-50 rounded-lg">
                     <div className="w-3 h-3 rounded-full" style={{ backgroundColor: statusColor(status.name) }} />
                     <span className="text-sm font-medium capitalize">{status.name}</span>
-                    <span className="text-sm text-gray-600 ml-auto">{status.value}</span>
+                    <span className="text-sm text-neutral-600 ml-auto">{status.value}</span>
                   </div>
                 ))}
               </div>
             </div>
 
             {/* Performance Metrics (functional) */}
-            <div className="bg-white rounded-2xl shadow-lg border border-gray-200/60 p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Performance Metrics</h3>
+            <div className="bg-white rounded-2xl shadow-lg border border-neutral-200/60 p-6">
+              <h3 className="text-lg font-semibold text-neutral-900 mb-4">Performance Metrics</h3>
               {(() => {
                 const total = overview.totalBookings || 0;
                 const paid = (bookingStatus && bookingStatus.paid) || 0;
@@ -328,25 +329,25 @@ const AnalyticsDashboard = () => {
                 const fmtMoney = (n) => `$${(n || 0).toFixed(2)}`;
                 return (
                   <div className="space-y-3">
-                    <div className="flex items-center justify-between p-3 bg-gradient-to-r from-gray-50 to-white rounded-xl">
-                      <span className="text-sm text-gray-600">Paid Rate</span>
-                      <span className="font-semibold text-emerald-600">{fmtPct(total ? (paid / total) * 100 : 0)}</span>
+                    <div className="flex items-center justify-between p-3 bg-gradient-to-r from-neutral-50 to-white rounded-xl">
+                      <span className="text-sm text-neutral-600">Paid Rate</span>
+                      <span className="font-semibold text-primary-600">{fmtPct(total ? (paid / total) * 100 : 0)}</span>
                     </div>
-                    <div className="flex items-center justify-between p-3 bg-gradient-to-r from-gray-50 to-white rounded-xl">
-                      <span className="text-sm text-gray-600">Pending Rate</span>
-                      <span className="font-semibold text-amber-600">{fmtPct(total ? (pending / total) * 100 : 0)}</span>
+                    <div className="flex items-center justify-between p-3 bg-gradient-to-r from-neutral-50 to-white rounded-xl">
+                      <span className="text-sm text-neutral-600">Pending Rate</span>
+                      <span className="font-semibold text-warning-600">{fmtPct(total ? (pending / total) * 100 : 0)}</span>
                     </div>
-                    <div className="flex items-center justify-between p-3 bg-gradient-to-r from-gray-50 to-white rounded-xl">
-                      <span className="text-sm text-gray-600">Refund Rate</span>
+                    <div className="flex items-center justify-between p-3 bg-gradient-to-r from-neutral-50 to-white rounded-xl">
+                      <span className="text-sm text-neutral-600">Refund Rate</span>
                       <span className="font-semibold text-rose-600">{fmtPct(total ? (refunded / total) * 100 : 0)}</span>
                     </div>
-                    <div className="flex items-center justify-between p-3 bg-gradient-to-r from-gray-50 to-white rounded-xl">
-                      <span className="text-sm text-gray-600">Avg. Booking Value</span>
+                    <div className="flex items-center justify-between p-3 bg-gradient-to-r from-neutral-50 to-white rounded-xl">
+                      <span className="text-sm text-neutral-600">Avg. Booking Value</span>
                       <span className="font-semibold">{fmtMoney(avgBookingValue)}</span>
                     </div>
-                    <div className="flex items-center justify-between p-3 bg-gradient-to-r from-gray-50 to-white rounded-xl">
-                      <span className="text-sm text-gray-600">Revenue Momentum</span>
-                      <span className={`font-semibold ${momentum >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>{fmtPct(momentum)}</span>
+                    <div className="flex items-center justify-between p-3 bg-gradient-to-r from-neutral-50 to-white rounded-xl">
+                      <span className="text-sm text-neutral-600">Revenue Momentum</span>
+                      <span className={`font-semibold ${momentum >= 0 ? 'text-primary-600' : 'text-rose-600'}`}>{fmtPct(momentum)}</span>
                     </div>
                   </div>
                 );
@@ -358,15 +359,15 @@ const AnalyticsDashboard = () => {
         {/* Second Row - User Growth & Popular Destinations */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* User Growth Chart */}
-          <div className="bg-white rounded-2xl shadow-lg border border-gray-200/60 p-6">
+          <div className="bg-white rounded-2xl shadow-lg border border-neutral-200/60 p-6">
             <div className="flex items-center justify-between mb-6">
               <div className="flex items-center space-x-3">
                 <div className="p-2 bg-gradient-to-r from-purple-500 to-pink-600 rounded-lg">
                   <Users className="h-5 w-5 text-white" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900">User Growth</h3>
-                  <p className="text-sm text-gray-500">New user registrations</p>
+                  <h3 className="text-lg font-semibold text-neutral-900">User Growth</h3>
+                  <p className="text-sm text-neutral-500">New user registrations</p>
                 </div>
               </div>
               <div className="bg-purple-50 px-3 py-1 rounded-full">
@@ -377,26 +378,26 @@ const AnalyticsDashboard = () => {
               data={userGrowth}
               xKey="_id"
               yKey="count"
-              color="#8b5cf6"
+              color={violet[500]}
               height={300}
               period={period}
             />
           </div>
 
           {/* Popular Destinations - FIXED CLICKABLE VERSION */}
-          <div className="bg-white rounded-2xl shadow-lg border border-gray-200/60 p-6">
+          <div className="bg-white rounded-2xl shadow-lg border border-neutral-200/60 p-6">
             <div className="flex items-center justify-between mb-6">
               <div className="flex items-center space-x-3">
-                <div className="p-2 bg-gradient-to-r from-red-500 to-orange-600 rounded-lg">
+                <div className="p-2 bg-gradient-to-r from-danger-500 to-orange-600 rounded-lg">
                   <MapPin className="h-5 w-5 text-white" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900">Top Destinations</h3>
-                  <p className="text-sm text-gray-500">Most booked by travelers</p>
+                  <h3 className="text-lg font-semibold text-neutral-900">Top Destinations</h3>
+                  <p className="text-sm text-neutral-500">Most booked by travelers</p>
                 </div>
               </div>
-              <div className="bg-red-50 px-3 py-1 rounded-full">
-                <span className="text-sm font-semibold text-red-600">{popularDestinations.length} destinations</span>
+              <div className="bg-danger-50 px-3 py-1 rounded-full">
+                <span className="text-sm font-semibold text-danger-600">{popularDestinations.length} destinations</span>
               </div>
             </div>
 
@@ -413,7 +414,7 @@ const AnalyticsDashboard = () => {
                 return (
                   <div 
                     key={index} 
-                    className="group relative p-5 bg-gradient-to-r from-white to-gray-50 rounded-xl border border-gray-200/60 hover:border-emerald-200 hover:shadow-md transition-all duration-200 cursor-pointer"
+                    className="group relative p-5 bg-gradient-to-r from-white to-neutral-50 rounded-xl border border-neutral-200/60 hover:border-primary-200 hover:shadow-md transition-all duration-200 cursor-pointer"
                     onClick={() => handleDestinationClick(destinationName)}
                     title={`View details for ${destinationName}`}
                   >
@@ -423,9 +424,9 @@ const AnalyticsDashboard = () => {
                         {/* Rank Badge */}
                         <div className={`relative w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 ${
                           index === 0 ? 'bg-gradient-to-r from-yellow-400 to-orange-400 shadow-lg' :
-                          index === 1 ? 'bg-gradient-to-r from-gray-400 to-gray-500 shadow-md' :
-                          index === 2 ? 'bg-gradient-to-r from-amber-600 to-amber-700 shadow' :
-                          'bg-gradient-to-r from-emerald-400 to-teal-500'
+                          index === 1 ? 'bg-gradient-to-r from-neutral-400 to-neutral-500 shadow-md' :
+                          index === 2 ? 'bg-gradient-to-r from-warning-600 to-warning-700 shadow' :
+                          'bg-gradient-to-r from-primary-400 to-teal-500'
                         }`}>
                           <span className="text-sm font-bold text-white">{index + 1}</span>
                           {index === 0 && (
@@ -436,7 +437,7 @@ const AnalyticsDashboard = () => {
                         {/* Destination Info */}
                         <div className="flex-1 min-w-0">
                           <div className="flex flex-col sm:flex-row sm:items-center sm:space-x-3 mb-2">
-                            <h4 className="text-lg font-semibold text-gray-900 truncate group-hover:text-emerald-700 transition-colors">
+                            <h4 className="text-lg font-semibold text-neutral-900 truncate group-hover:text-primary-700 transition-colors">
                               {destinationName}
                             </h4>
                             <span className="px-2 py-1 bg-purple-100 text-purple-700 text-xs font-medium rounded-full whitespace-nowrap flex-shrink-0 mt-1 sm:mt-0">
@@ -445,13 +446,13 @@ const AnalyticsDashboard = () => {
                           </div>
                           
                           {/* Stats Row */}
-                          <div className="flex flex-wrap items-center gap-4 text-sm text-gray-600">
-                            <div className="flex items-center space-x-1 bg-blue-50 px-2 py-1 rounded-lg">
-                              <Users className="h-3 w-3 text-blue-500" />
+                          <div className="flex flex-wrap items-center gap-4 text-sm text-neutral-600">
+                            <div className="flex items-center space-x-1 bg-info-50 px-2 py-1 rounded-lg">
+                              <Users className="h-3 w-3 text-info-500" />
                               <span className="font-medium">{item.bookings} bookings</span>
                             </div>
-                            <div className="flex items-center space-x-1 bg-green-50 px-2 py-1 rounded-lg">
-                              <TrendingUp className="h-3 w-3 text-green-500" />
+                            <div className="flex items-center space-x-1 bg-success-50 px-2 py-1 rounded-lg">
+                              <TrendingUp className="h-3 w-3 text-success-500" />
                               <span className="font-medium">${item.revenue.toLocaleString()}</span>
                             </div>
                             <div className="flex items-center space-x-1 bg-orange-50 px-2 py-1 rounded-lg">
@@ -462,13 +463,13 @@ const AnalyticsDashboard = () => {
 
                           {/* Progress Bar */}
                           <div className="mt-3">
-                            <div className="flex items-center justify-between text-xs text-gray-500 mb-1">
+                            <div className="flex items-center justify-between text-xs text-neutral-500 mb-1">
                               <span>Popularity</span>
                               <span>{Math.round(percentage)}% of top destination</span>
                             </div>
-                            <div className="w-full bg-gray-200 rounded-full h-2">
+                            <div className="w-full bg-neutral-200 rounded-full h-2">
                               <div 
-                                className="bg-gradient-to-r from-emerald-400 to-teal-500 h-2 rounded-full transition-all duration-500"
+                                className="bg-gradient-to-r from-primary-400 to-teal-500 h-2 rounded-full transition-all duration-500"
                                 style={{ width: `${percentage}%` }}
                               />
                             </div>
@@ -479,15 +480,15 @@ const AnalyticsDashboard = () => {
                       {/* Right Side - Revenue and Action */}
                       <div className="flex flex-col items-end flex-shrink-0 ml-4 space-y-2">
                         <div className="text-right mb-2">
-                          <p className="text-xl font-bold text-emerald-700 whitespace-nowrap">
+                          <p className="text-xl font-bold text-primary-700 whitespace-nowrap">
                             ${item.revenue.toLocaleString()}
                           </p>
-                          <p className="text-xs text-gray-500 mt-1">Total Revenue</p>
+                          <p className="text-xs text-neutral-500 mt-1">Total Revenue</p>
                         </div>
                         
                         {/* Growth Indicator */}
                         <div className={`px-2 py-1 rounded-full text-xs font-semibold ${
-                          index < 2 ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-700'
+                          index < 2 ? 'bg-primary-100 text-primary-700' : 'bg-neutral-100 text-neutral-700'
                         }`}>
                           {index < 2 ? '🔥 Top Performer' : '📈 Growing'}
                         </div>
@@ -498,7 +499,7 @@ const AnalyticsDashboard = () => {
                             e.stopPropagation();
                             handleDestinationClick(destinationName);
                           }}
-                          className="flex items-center space-x-1 text-xs text-emerald-600 hover:text-emerald-700 font-medium p-1"
+                          className="flex items-center space-x-1 text-xs text-primary-600 hover:text-primary-700 font-medium p-1"
                         >
                           <span>View Details</span>
                           <ExternalLink className="h-3 w-3" />
@@ -507,7 +508,7 @@ const AnalyticsDashboard = () => {
                     </div>
 
                     {/* Hover effect background */}
-                    <div className="absolute inset-0 bg-gradient-to-r from-emerald-50 to-teal-50 opacity-0 group-hover:opacity-100 rounded-xl transition-opacity duration-200 -z-10" />
+                    <div className="absolute inset-0 bg-gradient-to-r from-primary-50 to-teal-50 opacity-0 group-hover:opacity-100 rounded-xl transition-opacity duration-200 -z-10" />
                   </div>
                 );
               })}
@@ -515,10 +516,10 @@ const AnalyticsDashboard = () => {
 
             {/* View All Footer */}
             {popularDestinations.length > 5 && (
-              <div className="mt-6 pt-4 border-t border-gray-200/60">
+              <div className="mt-6 pt-4 border-t border-neutral-200/60">
                 <button 
                   onClick={handleViewAllDestinations}
-                  className="w-full text-center text-emerald-600 hover:text-emerald-700 font-medium text-sm flex items-center justify-center space-x-2 group"
+                  className="w-full text-center text-primary-600 hover:text-primary-700 font-medium text-sm flex items-center justify-center space-x-2 group"
                 >
                   <span>View all {popularDestinations.length} destinations</span>
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -531,21 +532,21 @@ const AnalyticsDashboard = () => {
         {/* Third Row - Categories & Additional Stats */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {/* Categories Distribution */}
-          {/* <div className="bg-white rounded-2xl shadow-lg border border-gray-200/60 p-6">
+          {/* <div className="bg-white rounded-2xl shadow-lg border border-neutral-200/60 p-6">
             <div className="flex items-center justify-between mb-6">
-              <h3 className="text-lg font-semibold text-gray-900">Destinations by Category</h3>
-              <Globe className="h-5 w-5 text-blue-500" />
+              <h3 className="text-lg font-semibold text-neutral-900">Destinations by Category</h3>
+              <Globe className="h-5 w-5 text-info-500" />
             </div>
             <div className="space-y-4">
               {categories.map((category) => (
-                <div key={category.name} className="flex items-center justify-between p-3 bg-gradient-to-r from-gray-50 to-white rounded-xl">
+                <div key={category.name} className="flex items-center justify-between p-3 bg-gradient-to-r from-neutral-50 to-white rounded-xl">
                   <div className="flex items-center space-x-3">
-                    <div className="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center">
+                    <div className="w-10 h-10 bg-info-100 rounded-xl flex items-center justify-center">
                       <span className="text-lg">📌</span>
                     </div>
-                    <span className="font-medium text-gray-900">{category.name}</span>
+                    <span className="font-medium text-neutral-900">{category.name}</span>
                   </div>
-                  <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm font-semibold">
+                  <span className="bg-info-100 text-info-700 px-3 py-1 rounded-full text-sm font-semibold">
                     {category.count}
                   </span>
                 </div>
@@ -554,40 +555,40 @@ const AnalyticsDashboard = () => {
           </div> */}
 
           {/* Quick Stats */}
-          {/* <div className="bg-white rounded-2xl shadow-lg border border-gray-200/60 p-6">
-            <h3 className="text-lg font-semibold text-gray-900 mb-6">Business Overview</h3>
+          {/* <div className="bg-white rounded-2xl shadow-lg border border-neutral-200/60 p-6">
+            <h3 className="text-lg font-semibold text-neutral-900 mb-6">Business Overview</h3>
             <div className="space-y-4">
               {[
                 { icon: Sparkles, label: 'Featured Destinations', value: overview.featuredDestinations, color: 'text-yellow-600' },
-                { icon: MapPin, label: 'Total Destinations', value: overview.totalDestinations, color: 'text-emerald-600' },
-                { icon: Package, label: 'Total Tours', value: overview.totalTours, color: 'text-blue-600' },
+                { icon: MapPin, label: 'Total Destinations', value: overview.totalDestinations, color: 'text-primary-600' },
+                { icon: Package, label: 'Total Tours', value: overview.totalTours, color: 'text-info-600' },
                 { icon: Star, label: 'Average Rating', value: '4.8/5', color: 'text-orange-600' }
               ].map((stat, index) => (
-                <div key={index} className="flex items-center justify-between p-3 bg-gradient-to-r from-gray-50 to-white rounded-xl">
+                <div key={index} className="flex items-center justify-between p-3 bg-gradient-to-r from-neutral-50 to-white rounded-xl">
                   <div className="flex items-center space-x-3">
                     <stat.icon className={`h-5 w-5 ${stat.color}`} />
-                    <span className="text-gray-600">{stat.label}</span>
+                    <span className="text-neutral-600">{stat.label}</span>
                   </div>
-                  <span className="font-semibold text-gray-900">{stat.value}</span>
+                  <span className="font-semibold text-neutral-900">{stat.value}</span>
                 </div>
               ))}
             </div>
           </div> */}
 
           {/* System Health */}
-          {/* <div className="bg-white rounded-2xl shadow-lg border border-gray-200/60 p-6">
-            <h3 className="text-lg font-semibold text-gray-900 mb-6">System Health</h3>
+          {/* <div className="bg-white rounded-2xl shadow-lg border border-neutral-200/60 p-6">
+            <h3 className="text-lg font-semibold text-neutral-900 mb-6">System Health</h3>
             <div className="space-y-4">
               {[
-                { icon: Zap, label: 'Uptime', value: '99.9%', color: 'bg-emerald-100 text-emerald-700' },
-                { icon: Rocket, label: 'Performance', value: 'Excellent', color: 'bg-blue-100 text-blue-700' },
-                { icon: Shield, label: 'Security', value: 'Protected', color: 'bg-green-100 text-green-700' },
+                { icon: Zap, label: 'Uptime', value: '99.9%', color: 'bg-primary-100 text-primary-700' },
+                { icon: Rocket, label: 'Performance', value: 'Excellent', color: 'bg-info-100 text-info-700' },
+                { icon: Shield, label: 'Security', value: 'Protected', color: 'bg-success-100 text-success-700' },
                 { icon: Heart, label: 'User Satisfaction', value: '94%', color: 'bg-pink-100 text-pink-700' }
               ].map((metric, index) => (
-                <div key={index} className="flex items-center justify-between p-3 bg-gradient-to-r from-gray-50 to-white rounded-xl">
+                <div key={index} className="flex items-center justify-between p-3 bg-gradient-to-r from-neutral-50 to-white rounded-xl">
                   <div className="flex items-center space-x-3">
-                    <metric.icon className="h-5 w-5 text-gray-600" />
-                    <span className="text-gray-600">{metric.label}</span>
+                    <metric.icon className="h-5 w-5 text-neutral-600" />
+                    <span className="text-neutral-600">{metric.label}</span>
                   </div>
                   <span className={`px-3 py-1 rounded-full text-sm font-semibold ${metric.color}`}>
                     {metric.value}

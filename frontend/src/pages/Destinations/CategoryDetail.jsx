@@ -39,7 +39,7 @@ const CategoryDetail = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 py-8">
+      <div className="min-h-screen bg-neutral-50 py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <LoadingSpinner text="Loading category details..." />
         </div>
@@ -49,7 +49,7 @@ const CategoryDetail = () => {
 
   if (error || !categoryData) {
     return (
-      <div className="min-h-screen bg-gray-50 py-8">
+      <div className="min-h-screen bg-neutral-50 py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <ErrorMessage message={error || 'Category not found'} onRetry={fetchCategory} />
         </div>
@@ -60,13 +60,13 @@ const CategoryDetail = () => {
   const IconComponent = getIcon(categoryData.icon);
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-neutral-50">
       {/* Back Button */}
-      <div className="bg-white border-b border-gray-200">
+      <div className="bg-white border-b border-neutral-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <Link
             to="/categories"
-            className="inline-flex items-center text-gray-600 hover:text-emerald-600 transition-colors"
+            className="inline-flex items-center text-neutral-600 hover:text-primary-600 transition-colors"
           >
             <ArrowLeft className="h-4 w-4 mr-2" />
             Back to Categories
@@ -75,20 +75,20 @@ const CategoryDetail = () => {
       </div>
 
       {/* Header */}
-      <div className="bg-white border-b border-gray-200">
+      <div className="bg-white border-b border-neutral-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="flex items-center space-x-6">
-            <div className="bg-emerald-100 w-20 h-20 rounded-2xl flex items-center justify-center">
-              <IconComponent className="h-10 w-10 text-emerald-600" />
+            <div className="bg-primary-100 w-20 h-20 rounded-2xl flex items-center justify-center">
+              <IconComponent className="h-10 w-10 text-primary-600" />
             </div>
             <div>
-              <h1 className="text-4xl font-bold text-gray-900 mb-2">
+              <h1 className="text-4xl font-bold text-neutral-900 mb-2">
                 {categoryData.name} Destinations
               </h1>
-              <p className="text-xl text-gray-600 mb-4">
+              <p className="text-xl text-neutral-600 mb-4">
                 {categoryData.description}
               </p>
-              <div className="flex items-center space-x-4 text-sm text-gray-500">
+              <div className="flex items-center space-x-4 text-sm text-neutral-500">
                 <span>{categoryData.destinations.length} destinations available</span>
               </div>
             </div>
@@ -106,19 +106,19 @@ const CategoryDetail = () => {
           </div>
         ) : (
           <div className="text-center py-12">
-            <div className="bg-gray-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
-              <IconComponent className="w-8 h-8 text-gray-400" />
+            <div className="bg-neutral-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+              <IconComponent className="w-8 h-8 text-neutral-400" />
             </div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">
+            <h3 className="text-lg font-semibold text-neutral-900 mb-2">
               No {categoryData.name.toLowerCase()} destinations yet
             </h3>
-            <p className="text-gray-600 mb-6">
+            <p className="text-neutral-600 mb-6">
               We're working on adding more {categoryData.name.toLowerCase()} destinations. 
               Check back soon or explore other categories.
             </p>
             <Link
               to="/categories"
-              className="inline-flex items-center px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors"
+              className="inline-flex items-center px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors"
             >
               Explore Other Categories
             </Link>

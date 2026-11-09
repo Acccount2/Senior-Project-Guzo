@@ -24,8 +24,8 @@ import {
 // Modern Card Component
 const Card = ({ children, className = '', hover = false, ...props }) => (
   <div 
-    className={`bg-white rounded-2xl border border-gray-100 shadow-sm transition-all duration-300 ${
-      hover ? 'hover:shadow-lg hover:border-gray-200' : ''
+    className={`bg-white rounded-2xl border border-neutral-100 shadow-sm transition-all duration-300 ${
+      hover ? 'hover:shadow-lg hover:border-neutral-200' : ''
     } ${className}`}
     {...props}
   >
@@ -38,9 +38,9 @@ const Button = ({ children, variant = 'primary', size = 'md', className = '', ..
   const baseStyles = 'inline-flex items-center justify-center font-semibold rounded-xl transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-offset-2';
   
   const variants = {
-    primary: 'bg-gradient-to-r from-green-600 to-green-700 text-white hover:from-green-700 hover:to-green-800 focus:ring-green-500 shadow-lg hover:shadow-xl',
-    secondary: 'bg-white text-gray-700 border-2 border-gray-200 hover:border-green-300 hover:bg-green-50 focus:ring-green-400 shadow-sm',
-    ghost: 'bg-transparent text-gray-600 hover:bg-gray-100 focus:ring-gray-400'
+    primary: 'bg-gradient-to-r from-success-600 to-success-700 text-white hover:from-success-700 hover:to-success-800 focus:ring-success-500 shadow-lg hover:shadow-xl',
+    secondary: 'bg-white text-neutral-700 border-2 border-neutral-200 hover:border-success-300 hover:bg-success-50 focus:ring-success-400 shadow-sm',
+    ghost: 'bg-transparent text-neutral-600 hover:bg-neutral-100 focus:ring-neutral-400'
   };
   
   const sizes = {
@@ -63,18 +63,18 @@ const Button = ({ children, variant = 'primary', size = 'md', className = '', ..
 const Input = ({ className = '', icon, label, ...props }) => (
   <div className="space-y-2">
     {label && (
-      <label className="block text-sm font-semibold text-gray-700">
+      <label className="block text-sm font-semibold text-neutral-700">
         {label}
       </label>
     )}
     <div className="relative">
       {icon && (
-        <div className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400">
+        <div className="absolute left-4 top-1/2 transform -translate-y-1/2 text-neutral-400">
           {icon}
         </div>
       )}
       <input
-        className={`w-full bg-white border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-green-500 transition ${
+        className={`w-full bg-white border-2 border-neutral-200 rounded-xl focus:ring-2 focus:ring-success-500 focus:border-success-500 transition ${
           icon ? 'pl-12 pr-4' : 'px-4'
         } py-3.5 ${className}`}
         {...props}
@@ -87,25 +87,25 @@ const Input = ({ className = '', icon, label, ...props }) => (
 const Select = ({ className = '', icon, label, children, ...props }) => (
   <div className="space-y-2">
     {label && (
-      <label className="block text-sm font-semibold text-gray-700">
+      <label className="block text-sm font-semibold text-neutral-700">
         {label}
       </label>
     )}
     <div className="relative">
       {icon && (
-        <div className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 z-10">
+        <div className="absolute left-4 top-1/2 transform -translate-y-1/2 text-neutral-400 z-10">
           {icon}
         </div>
       )}
       <select
-        className={`w-full bg-white border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-green-500 transition appearance-none ${
+        className={`w-full bg-white border-2 border-neutral-200 rounded-xl focus:ring-2 focus:ring-success-500 focus:border-success-500 transition appearance-none ${
           icon ? 'pl-12 pr-10' : 'px-4 pr-10'
         } py-3.5 ${className}`}
         {...props}
       >
         {children}
       </select>
-      <div className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 pointer-events-none">
+      <div className="absolute right-3 top-1/2 transform -translate-y-1/2 text-neutral-400 pointer-events-none">
         <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
         </svg>
@@ -130,8 +130,8 @@ const InterestChip = ({ interest, icon, selected, onChange }) => {
   return (
     <label className={`flex items-center gap-3 p-4 rounded-xl border-2 cursor-pointer transition-all duration-300 ${
       selected 
-        ? 'border-green-500 bg-green-50 text-green-700 shadow-md' 
-        : 'border-gray-200 bg-white text-gray-600 hover:border-green-300 hover:bg-green-25'
+        ? 'border-success-500 bg-success-50 text-success-700 shadow-md' 
+        : 'border-neutral-200 bg-white text-neutral-600 hover:border-success-300 hover:bg-success-50'
     }`}>
       <input
         type="checkbox"
@@ -140,7 +140,7 @@ const InterestChip = ({ interest, icon, selected, onChange }) => {
         className="sr-only"
       />
       <div className={`p-2 rounded-lg ${
-        selected ? 'bg-green-100 text-green-600' : 'bg-gray-100 text-gray-400'
+        selected ? 'bg-success-100 text-success-600' : 'bg-neutral-100 text-neutral-400'
       }`}>
         {icons[interest]}
       </div>
@@ -304,13 +304,13 @@ const ItineraryForm = ({ itineraryId: propItineraryId, onUpdate }) => {
       <Card className="p-8">
         {/* Header */}
         <div className="text-center mb-4">
-          {/* <div className="w-16 h-10 bg-gradient-to-r from-green-500 to-green-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+          {/* <div className="w-16 h-10 bg-gradient-to-r from-success-500 to-success-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
             <Sparkles className="h-8 w-8 text-white" />
           </div> */}
-          <h2 className="text-3xl font-bold text-gray-900 mb-2">
+          <h2 className="text-3xl font-bold text-neutral-900 mb-2">
             {itineraryId ? 'Edit Your Journey' : 'Craft Your Perfect Journey'}
           </h2>
-          <p className="text-gray-600 text-lg">
+          <p className="text-neutral-600 text-lg">
             {itineraryId ? 'Update your travel plans and preferences' : 'Tell us about your dream trip and we\'ll make it happen'}
           </p>
         </div>
@@ -318,8 +318,8 @@ const ItineraryForm = ({ itineraryId: propItineraryId, onUpdate }) => {
         <form onSubmit={handleSubmit} className="space-y-8">
           {/* Basic Information Section */}
           <div className="space-y-6">
-            <h3 className="text-xl font-bold text-gray-900 flex items-center gap-3">
-              <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+            <h3 className="text-xl font-bold text-neutral-900 flex items-center gap-3">
+              <div className="w-2 h-2 bg-success-500 rounded-full"></div>
               Basic Information
             </h3>
             
@@ -348,8 +348,8 @@ const ItineraryForm = ({ itineraryId: propItineraryId, onUpdate }) => {
 
           {/* Dates Section */}
           <div className="space-y-6">
-            <h3 className="text-xl font-bold text-gray-900 flex items-center gap-3">
-              <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+            <h3 className="text-xl font-bold text-neutral-900 flex items-center gap-3">
+              <div className="w-2 h-2 bg-success-500 rounded-full"></div>
               Travel Dates
             </h3>
             
@@ -376,14 +376,14 @@ const ItineraryForm = ({ itineraryId: propItineraryId, onUpdate }) => {
             </div>
 
             {calculateDuration() > 0 && (
-              <div className="bg-gradient-to-r from-green-50 to-blue-50 p-4 rounded-xl border border-green-200">
+              <div className="bg-gradient-to-r from-success-50 to-info-50 p-4 rounded-xl border border-success-200">
                 <div className="flex items-center gap-3">
-                  <TrendingUp className="h-6 w-6 text-green-600" />
+                  <TrendingUp className="h-6 w-6 text-success-600" />
                   <div>
-                    <p className="text-green-800 font-semibold">
+                    <p className="text-success-800 font-semibold">
                       Perfect {calculateDuration()}-day journey planned!
                     </p>
-                    <p className="text-green-600 text-sm">
+                    <p className="text-success-600 text-sm">
                       We'll optimize your {calculateDuration()} days for the best experience
                     </p>
                   </div>
@@ -394,8 +394,8 @@ const ItineraryForm = ({ itineraryId: propItineraryId, onUpdate }) => {
 
           {/* Destinations Section */}
           <div className="space-y-6">
-            <h3 className="text-xl font-bold text-gray-900 flex items-center gap-3">
-              <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+            <h3 className="text-xl font-bold text-neutral-900 flex items-center gap-3">
+              <div className="w-2 h-2 bg-success-500 rounded-full"></div>
               Destinations
             </h3>
             
@@ -427,14 +427,14 @@ const ItineraryForm = ({ itineraryId: propItineraryId, onUpdate }) => {
                 ))}
               </Select>
               
-              <div className="flex items-center gap-2 text-sm text-gray-500">
+              <div className="flex items-center gap-2 text-sm text-neutral-500">
                 <Filter className="h-4 w-4" />
                 <span>Hold Command (Mac) or Ctrl (Windows) to select multiple destinations</span>
               </div>
               
               {formData.destinations.length > 0 && (
-                <div className="bg-blue-50 p-3 rounded-lg">
-                  <p className="text-blue-800 text-sm font-medium">
+                <div className="bg-info-50 p-3 rounded-lg">
+                  <p className="text-info-800 text-sm font-medium">
                     Selected {formData.destinations.length} destination{formData.destinations.length > 1 ? 's' : ''}
                   </p>
                 </div>
@@ -444,8 +444,8 @@ const ItineraryForm = ({ itineraryId: propItineraryId, onUpdate }) => {
 
           {/* Budget Section */}
           <div className="space-y-6">
-            <h3 className="text-xl font-bold text-gray-900 flex items-center gap-3">
-              <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+            <h3 className="text-xl font-bold text-neutral-900 flex items-center gap-3">
+              <div className="w-2 h-2 bg-success-500 rounded-full"></div>
               Budget & Preferences
             </h3>
             
@@ -500,8 +500,8 @@ const ItineraryForm = ({ itineraryId: propItineraryId, onUpdate }) => {
 
           {/* Interests Section */}
           <div className="space-y-6">
-            <h3 className="text-xl font-bold text-gray-900 flex items-center gap-3">
-              <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+            <h3 className="text-xl font-bold text-neutral-900 flex items-center gap-3">
+              <div className="w-2 h-2 bg-success-500 rounded-full"></div>
               Your Interests
             </h3>
             
@@ -524,7 +524,7 @@ const ItineraryForm = ({ itineraryId: propItineraryId, onUpdate }) => {
 
           {/* Error Display */}
           {error && (
-            <div className="bg-red-50 border-2 border-red-200 text-red-700 px-4 py-3 rounded-xl">
+            <div className="bg-danger-50 border-2 border-danger-200 text-danger-700 px-4 py-3 rounded-xl">
               <div className="flex items-center gap-2">
                 <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />

@@ -6,8 +6,8 @@ import { UserIcon, MailIcon, PhoneIcon } from "lucide-react";
 export function TravelerInfo({ bookingData, updateBookingData }) {
   return (
     <Card className="shadow-lg">
-      <CardHeader className="bg-gradient-to-r from-yellow-50 to-red-50">
-        <CardTitle className="text-2xl text-gray-900">Traveler Information</CardTitle>
+      <CardHeader className="bg-gradient-to-r from-yellow-50 to-danger-50">
+        <CardTitle className="text-2xl text-neutral-900">Traveler Information</CardTitle>
       </CardHeader>
       <CardContent className="p-6 space-y-6">
         <div className="grid md:grid-cols-1 gap-6">
@@ -23,7 +23,7 @@ export function TravelerInfo({ bookingData, updateBookingData }) {
                 onChange={(e) => updateBookingData('fullName', e.target.value)}
                 className="pl-10"
               />
-              <UserIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <UserIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-neutral-400" />
             </div>
           </div>
 
@@ -40,7 +40,7 @@ export function TravelerInfo({ bookingData, updateBookingData }) {
                   onChange={(e) => updateBookingData('email', e.target.value)}
                   className="pl-10"
                 />
-                <MailIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                <MailIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-neutral-400" />
               </div>
             </div>
 
@@ -56,7 +56,7 @@ export function TravelerInfo({ bookingData, updateBookingData }) {
                   onChange={(e) => updateBookingData('phone', e.target.value)}
                   className="pl-10"
                 />
-                <PhoneIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                <PhoneIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-neutral-400" />
               </div>
             </div>
           </div>

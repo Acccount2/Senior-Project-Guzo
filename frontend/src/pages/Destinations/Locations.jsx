@@ -44,7 +44,7 @@ const Locations = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 py-8">
+      <div className="min-h-screen bg-neutral-50 py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <LoadingSpinner text="Loading locations..." />
         </div>
@@ -54,7 +54,7 @@ const Locations = () => {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-50 py-8">
+      <div className="min-h-screen bg-neutral-50 py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <ErrorMessage message={error} onRetry={fetchLocations} />
         </div>
@@ -63,14 +63,14 @@ const Locations = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
+    <div className="min-h-screen bg-neutral-50 py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="mb-12 text-center">
-          <h1 className="text-4xl font-bold text-gray-900 mb-4">
+          <h1 className="text-4xl font-bold text-neutral-900 mb-4">
             Explore by Location
           </h1>
-          <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+          <p className="text-xl text-neutral-600 max-w-2xl mx-auto">
             Discover amazing destinations across Ethiopia's diverse regions. From the highlands 
             of Amhara to the cultural treasures of Oromia.
           </p>
@@ -83,8 +83,8 @@ const Locations = () => {
               onClick={() => setSelectedRegion('')}
               className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
                 selectedRegion === ''
-                  ? 'bg-emerald-600 text-white'
-                  : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
+                  ? 'bg-primary-600 text-white'
+                  : 'bg-white text-neutral-700 border border-neutral-300 hover:bg-neutral-50'
               }`}
             >
               All Regions
@@ -95,8 +95,8 @@ const Locations = () => {
                 onClick={() => setSelectedRegion(region)}
                 className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
                   selectedRegion === region
-                    ? 'bg-emerald-600 text-white'
-                    : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
+                    ? 'bg-primary-600 text-white'
+                    : 'bg-white text-neutral-700 border border-neutral-300 hover:bg-neutral-50'
                 }`}
               >
                 {region}
@@ -110,10 +110,10 @@ const Locations = () => {
           <div className="space-y-12">
             {Object.entries(locationsByRegion).map(([region, regionLocations]) => (
               <div key={region}>
-                <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center">
-                  <MapPin className="h-6 w-6 text-emerald-600 mr-2" />
+                <h2 className="text-2xl font-bold text-neutral-900 mb-6 flex items-center">
+                  <MapPin className="h-6 w-6 text-primary-600 mr-2" />
                   {region} Region
-                  <span className="ml-2 text-sm font-normal text-gray-500">
+                  <span className="ml-2 text-sm font-normal text-neutral-500">
                     ({regionLocations.length} locations)
                   </span>
                 </h2>
@@ -125,16 +125,16 @@ const Locations = () => {
                       to={`/locations/${location._id}`}
                       className="group"
                     >
-                      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 hover:shadow-lg transition-all duration-300 group-hover:-translate-y-1">
+                      <div className="bg-white rounded-lg shadow-sm border border-neutral-200 p-6 hover:shadow-lg transition-all duration-300 group-hover:-translate-y-1">
                         <div className="flex items-start justify-between mb-4">
                           <div className="flex-1">
-                            <h3 className="text-lg font-semibold text-gray-900 group-hover:text-emerald-600 transition-colors mb-1">
+                            <h3 className="text-lg font-semibold text-neutral-900 group-hover:text-primary-600 transition-colors mb-1">
                               {location.city}
                             </h3>
-                            <p className="text-sm text-gray-600 mb-2">
+                            <p className="text-sm text-neutral-600 mb-2">
                               {location.address}
                             </p>
-                            <div className="flex items-center text-xs text-gray-500">
+                            <div className="flex items-center text-xs text-neutral-500">
                               <MapPin className="h-3 w-3 mr-1" />
                               <span>
                                 {location.latitude.toFixed(4)}, {location.longitude.toFixed(4)}
@@ -142,14 +142,14 @@ const Locations = () => {
                             </div>
                           </div>
                           <div className="text-right">
-                            <span className="text-lg font-bold text-gray-900">
+                            <span className="text-lg font-bold text-neutral-900">
                               {location.destinationCount || 0}
                             </span>
-                            <p className="text-xs text-gray-500">destinations</p>
+                            <p className="text-xs text-neutral-500">destinations</p>
                           </div>
                         </div>
                         
-                        <div className="flex items-center text-emerald-600 font-medium group-hover:text-emerald-700 transition-colors">
+                        <div className="flex items-center text-primary-600 font-medium group-hover:text-primary-700 transition-colors">
                           <span className="text-sm">Explore destinations</span>
                           <ArrowRight className="h-4 w-4 ml-2 group-hover:translate-x-1 transition-transform" />
                         </div>
@@ -162,11 +162,11 @@ const Locations = () => {
           </div>
         ) : (
           <div className="text-center py-12">
-            <div className="bg-gray-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
-              <MapPin className="w-8 h-8 text-gray-400" />
+            <div className="bg-neutral-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+              <MapPin className="w-8 h-8 text-neutral-400" />
             </div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">No locations found</h3>
-            <p className="text-gray-600">
+            <h3 className="text-lg font-semibold text-neutral-900 mb-2">No locations found</h3>
+            <p className="text-neutral-600">
               {selectedRegion 
                 ? `No locations found in ${selectedRegion} region.`
                 : 'Locations will appear here once they are added to the system.'
@@ -175,7 +175,7 @@ const Locations = () => {
             {selectedRegion && (
               <button
                 onClick={() => setSelectedRegion('')}
-                className="mt-4 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors"
+                className="mt-4 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors"
               >
                 View All Locations
               </button>
@@ -184,15 +184,15 @@ const Locations = () => {
         )}
 
         {/* CTA Section */}
-        <div className="mt-16 bg-emerald-600 rounded-2xl p-8 text-center text-white">
+        <div className="mt-16 bg-primary-600 rounded-2xl p-8 text-center text-white">
           <h2 className="text-3xl font-bold mb-4">Ready to for Ethiopia with Guzo?</h2>
-          <p className="text-emerald-100 mb-6 max-w-2xl mx-auto">
+          <p className="text-primary-100 mb-6 max-w-2xl mx-auto">
             From ancient cities to natural wonders, Ethiopia offers incredible experiences 
             in every region. Start planning your adventure today.
           </p>
           <Link
             to="/destinations"
-            className="inline-flex items-center px-6 py-3 bg-white text-emerald-600 rounded-lg font-semibold hover:bg-gray-50 transition-colors"
+            className="inline-flex items-center px-6 py-3 bg-white text-primary-600 rounded-lg font-semibold hover:bg-neutral-50 transition-colors"
           >
             View All Destinations
             <ArrowRight className="h-4 w-4 ml-2" />

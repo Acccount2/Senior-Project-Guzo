@@ -6,25 +6,25 @@ import { toast } from "react-hot-toast";
 import { PlusIcon, Trash2Icon, X } from "lucide-react";
 
 const Section = ({ title, description, children }) => (
-  <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+  <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
     <div className="mb-6">
-      <h3 className="text-xl font-semibold text-gray-800">{title}</h3>
-      {description && <p className="text-gray-500 text-sm mt-1">{description}</p>}
+      <h3 className="text-xl font-semibold text-neutral-800">{title}</h3>
+      {description && <p className="text-neutral-500 text-sm mt-1">{description}</p>}
     </div>
     {children}
   </div>
 );
 
 const Input = ({ register, name, ...props }) => (
-  <input id={name} {...register(name)} {...props} className="w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100" />
+  <input id={name} {...register(name)} {...props} className="w-full px-4 py-3 rounded-lg border border-neutral-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-100" />
 );
 
 const Select = ({ register, name, children, ...props }) => (
-  <select id={name} {...register(name)} {...props} className="w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 bg-white appearance-none">{children}</select>
+  <select id={name} {...register(name)} {...props} className="w-full px-4 py-3 rounded-lg border border-neutral-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-100 bg-white appearance-none">{children}</select>
 );
 
 const Label = ({ htmlFor, children }) => (
-  <label htmlFor={htmlFor} className="block text-sm font-medium text-gray-700 mb-1">{children}</label>
+  <label htmlFor={htmlFor} className="block text-sm font-medium text-neutral-700 mb-1">{children}</label>
 );
 
 const PackageForm = () => {
@@ -205,8 +205,8 @@ const PackageForm = () => {
     <div className="max-w-6xl mx-auto p-6">
       <div className="flex items-center justify-between mb-8">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">{isEdit ? "Edit Package" : "Create New Package"}</h1>
-          <p className="text-gray-500 mt-2">
+          <h1 className="text-3xl font-bold text-neutral-900">{isEdit ? "Edit Package" : "Create New Package"}</h1>
+          <p className="text-neutral-500 mt-2">
             {isEdit ? "Update the package details below." : "Fill in the details to create a new package."}
           </p>
         </div>
@@ -220,12 +220,12 @@ const PackageForm = () => {
             <div>
               <Label htmlFor="name">Package Name</Label>
               <Input register={register} name="name" placeholder="e.g., Standard Day Hike" required />
-              {errors.name && <p className="text-red-500 text-sm mt-1">Package name is required.</p>}
+              {errors.name && <p className="text-danger-500 text-sm mt-1">Package name is required.</p>}
             </div>
             <div>
               <Label htmlFor="duration">Duration</Label>
               <Input register={register} name="duration" placeholder="e.g., 3 days" required />
-              {errors.duration && <p className="text-red-500 text-sm mt-1">Duration is required.</p>}
+              {errors.duration && <p className="text-danger-500 text-sm mt-1">Duration is required.</p>}
             </div>
             <div>
               <Label htmlFor="tour">Tour</Label>
@@ -233,7 +233,7 @@ const PackageForm = () => {
                 <option value="">Select Tour</option>
                 {tours.map(tour => <option key={tour._id} value={tour._id}>{tour.title}</option>)}
               </Select>
-              {errors.tour && <p className="text-red-500 text-sm mt-1">A tour must be selected.</p>}
+              {errors.tour && <p className="text-danger-500 text-sm mt-1">A tour must be selected.</p>}
             </div>
             <div>
               <Label htmlFor="provider">Provider</Label>
@@ -241,11 +241,11 @@ const PackageForm = () => {
                 <option value="">Select Provider</option>
                 {providers.map(provider => <option key={provider._id} value={provider._id}>{provider.companyName}</option>)}
               </Select>
-              {errors.provider && <p className="text-red-500 text-sm mt-1">A provider must be selected.</p>}
+              {errors.provider && <p className="text-danger-500 text-sm mt-1">A provider must be selected.</p>}
             </div>
             <div className="md:col-span-2">
               <Label htmlFor="description">Description</Label>
-              <textarea id="description" {...register("description")} placeholder="A brief description of this package..." rows={4} className="w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100" />
+              <textarea id="description" {...register("description")} placeholder="A brief description of this package..." rows={4} className="w-full px-4 py-3 rounded-lg border border-neutral-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-100" />
             </div>
           </div>
         </Section>
@@ -275,7 +275,7 @@ const PackageForm = () => {
           {/* Show only next departure by default */}
           <div className="space-y-4">
             {departureFields.length > 0 && !showAllDepartures ? (
-              <div key={departureFields[0].id} className="flex items-center gap-4 p-3 bg-gray-50 rounded-lg border">
+              <div key={departureFields[0].id} className="flex items-center gap-4 p-3 bg-neutral-50 rounded-lg border">
                 <div className="flex-1">
                   <Label htmlFor={`departures.0.date`}>Next Departure Date</Label>
                   <Input register={register} name={`departures.0.date`} type="date" min={new Date().toISOString().split('T')[0]} />
@@ -284,12 +284,12 @@ const PackageForm = () => {
                   <Label htmlFor={`departures.0.slots_available`}>Available Slots</Label>
                   <Input register={register} name={`departures.0.slots_available`} type="number" placeholder="e.g., 15" />
                 </div>
-                <button type="button" onClick={() => removeDeparture(0)} className="text-red-500 p-2 hover:bg-red-50 rounded-full self-end mb-1"><Trash2Icon size={16} /></button>
+                <button type="button" onClick={() => removeDeparture(0)} className="text-danger-500 p-2 hover:bg-danger-50 rounded-full self-end mb-1"><Trash2Icon size={16} /></button>
               </div>
             ) : null}
             {/* Show all departures if expanded */}
             {showAllDepartures && departureFields.map((field, index) => (
-              <div key={field.id} className="flex items-center gap-4 p-3 bg-gray-50 rounded-lg border">
+              <div key={field.id} className="flex items-center gap-4 p-3 bg-neutral-50 rounded-lg border">
                 <div className="flex-1">
                   <Label htmlFor={`departures.${index}.date`}>Departure Date</Label>
                   <Input register={register} name={`departures.${index}.date`} type="date" min={new Date().toISOString().split('T')[0]} />
@@ -298,13 +298,13 @@ const PackageForm = () => {
                   <Label htmlFor={`departures.${index}.slots_available`}>Available Slots</Label>
                   <Input register={register} name={`departures.${index}.slots_available`} type="number" placeholder="e.g., 15" />
                 </div>
-                <button type="button" onClick={() => removeDeparture(index)} className="text-red-500 p-2 hover:bg-red-50 rounded-full self-end mb-1"><Trash2Icon size={16} /></button>
+                <button type="button" onClick={() => removeDeparture(index)} className="text-danger-500 p-2 hover:bg-danger-50 rounded-full self-end mb-1"><Trash2Icon size={16} /></button>
               </div>
             ))}
           </div>
           <div className="flex items-center gap-4 mt-4">
-            <button type="button" onClick={() => appendDeparture({ date: '', slots: 10 })} className="text-sm text-emerald-600 font-medium flex items-center gap-1"><PlusIcon size={16} /> Add Departure</button>
-            <button type="button" onClick={() => setShowAllDepartures(v => !v)} className="text-sm text-green-600 font-medium flex items-center gap-1 border border-blue-200 px-3 py-1 rounded-lg hover:bg-green-50">{showAllDepartures ? "Hide All Dates" : "View All Dates"}</button>
+            <button type="button" onClick={() => appendDeparture({ date: '', slots: 10 })} className="text-sm text-primary-600 font-medium flex items-center gap-1"><PlusIcon size={16} /> Add Departure</button>
+            <button type="button" onClick={() => setShowAllDepartures(v => !v)} className="text-sm text-success-600 font-medium flex items-center gap-1 border border-info-200 px-3 py-1 rounded-lg hover:bg-success-50">{showAllDepartures ? "Hide All Dates" : "View All Dates"}</button>
           </div>
         </Section>
 
@@ -321,15 +321,15 @@ const PackageForm = () => {
             </div>
             <div className="flex items-center space-x-6 pt-2">
               <label className="flex items-center space-x-2 cursor-pointer">
-                <input type="checkbox" {...register("isActive" )} className="h-4 w-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500" />
+                <input type="checkbox" {...register("isActive" )} className="h-4 w-4 rounded border-neutral-300 text-primary-600 focus:ring-primary-500" />
                 <span>Active</span>
               </label>
               <label className="flex items-center space-x-2 cursor-pointer">
-                <input type="checkbox" {...register("isFeatured" )} className="h-4 w-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500" />
+                <input type="checkbox" {...register("isFeatured" )} className="h-4 w-4 rounded border-neutral-300 text-primary-600 focus:ring-primary-500" />
                 <span>Featured</span>
               </label>
               <label className="flex items-center space-x-2 cursor-pointer">
-                <input type="checkbox" {...register("isPopular" )} className="h-4 w-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500" />
+                <input type="checkbox" {...register("isPopular" )} className="h-4 w-4 rounded border-neutral-300 text-primary-600 focus:ring-primary-500" />
                 <span>Popular</span>
               </label>
             </div>
@@ -340,25 +340,25 @@ const PackageForm = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             {/* Inclusions */}
             <div>
-              <h4 className="font-semibold mb-2 text-gray-700">Inclusions</h4>
+              <h4 className="font-semibold mb-2 text-neutral-700">Inclusions</h4>
               {inclusionFields.map((field, index) => (
                 <div key={field.id} className="flex items-center gap-2 mb-2">
                   <Input register={register} name={`inclusions.${index}.value`} placeholder="e.g., Park fees" />
-                  <button type="button" onClick={() => removeInclusion(index)} className="text-red-500 p-2 hover:bg-red-50 rounded-full"><Trash2Icon size={16} /></button>
+                  <button type="button" onClick={() => removeInclusion(index)} className="text-danger-500 p-2 hover:bg-danger-50 rounded-full"><Trash2Icon size={16} /></button>
                 </div>
               ))}
-              <button type="button" onClick={() => appendInclusion({ value: '' })} className="text-sm text-emerald-600 font-medium flex items-center gap-1"><PlusIcon size={16} /> Add Inclusion</button>
+              <button type="button" onClick={() => appendInclusion({ value: '' })} className="text-sm text-primary-600 font-medium flex items-center gap-1"><PlusIcon size={16} /> Add Inclusion</button>
             </div>
             {/* Exclusions */}
             <div>
-              <h4 className="font-semibold mb-2 text-gray-700">Exclusions</h4>
+              <h4 className="font-semibold mb-2 text-neutral-700">Exclusions</h4>
               {exclusionFields.map((field, index) => (
                 <div key={field.id} className="flex items-center gap-2 mb-2">
                   <Input register={register} name={`exclusions.${index}.value`} placeholder="e.g., Personal expenses" />
-                  <button type="button" onClick={() => removeExclusion(index)} className="text-red-500 p-2 hover:bg-red-50 rounded-full"><Trash2Icon size={16} /></button>
+                  <button type="button" onClick={() => removeExclusion(index)} className="text-danger-500 p-2 hover:bg-danger-50 rounded-full"><Trash2Icon size={16} /></button>
                 </div>
               ))}
-              <button type="button" onClick={() => appendExclusion({ value: '' })} className="text-sm text-emerald-600 font-medium flex items-center gap-1"><PlusIcon size={16} /> Add Exclusion</button>
+              <button type="button" onClick={() => appendExclusion({ value: '' })} className="text-sm text-primary-600 font-medium flex items-center gap-1"><PlusIcon size={16} /> Add Exclusion</button>
             </div>
           </div>
         </Section>
@@ -367,23 +367,23 @@ const PackageForm = () => {
           {highlightFields.map((field, index) => (
             <div key={field.id} className="flex items-center gap-2 mb-2">
               <Input register={register} name={`highlights.${index}.value`} placeholder="e.g., Sunset photography" />
-              <button type="button" onClick={() => removeHighlight(index)} className="text-red-500 p-2 hover:bg-red-50 rounded-full"><Trash2Icon size={16} /></button>
+              <button type="button" onClick={() => removeHighlight(index)} className="text-danger-500 p-2 hover:bg-danger-50 rounded-full"><Trash2Icon size={16} /></button>
             </div>
           ))}
-          <button type="button" onClick={() => appendHighlight({ value: '' })} className="text-sm text-emerald-600 font-medium flex items-center gap-1"><PlusIcon size={16} /> Add Highlight</button>
+          <button type="button" onClick={() => appendHighlight({ value: '' })} className="text-sm text-primary-600 font-medium flex items-center gap-1"><PlusIcon size={16} /> Add Highlight</button>
         </Section>
 
         <Section title="Itinerary" description="Day-by-day plan for the tour package.">
           <div className="space-y-4">
             {itineraryFields.map((field, index) => (
-              <div key={field.id} className="bg-gray-50 p-4 rounded-lg border relative">
-                <button type="button" onClick={() => removeItinerary(index)} className="absolute top-2 right-2 text-red-500 p-1 hover:bg-red-100 rounded-full"><X size={16} /></button>
+              <div key={field.id} className="bg-neutral-50 p-4 rounded-lg border relative">
+                <button type="button" onClick={() => removeItinerary(index)} className="absolute top-2 right-2 text-danger-500 p-1 hover:bg-danger-100 rounded-full"><X size={16} /></button>
                 <h4 className="font-semibold mb-2">Day {index + 1}</h4>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <Input register={register} name={`itinerary.${index}.title`} placeholder="Day Title" />
                   <Input register={register} name={`itinerary.${index}.accommodation`} placeholder="Accommodation" />
                   <div className="md:col-span-2">
-                    <textarea {...register(`itinerary.${index}.description`)} placeholder="Day's description..." rows={2} className="w-full px-4 py-2 rounded-lg border border-gray-200" />
+                    <textarea {...register(`itinerary.${index}.description`)} placeholder="Day's description..." rows={2} className="w-full px-4 py-2 rounded-lg border border-neutral-200" />
                   </div>
                   <div className="md:col-span-2">
                     <Input register={register} name={`itinerary.${index}.activities`} placeholder="Activities (comma-separated)" />
@@ -395,13 +395,13 @@ const PackageForm = () => {
               </div>
             ))}
           </div>
-          <button type="button" onClick={() => appendItinerary({ day: itineraryFields.length + 1, title: '', description: '', activities: '', accommodation: '', meals: '' })} className="mt-4 text-sm text-emerald-600 font-medium flex items-center gap-1"><PlusIcon size={16} /> Add Itinerary Day</button>
+          <button type="button" onClick={() => appendItinerary({ day: itineraryFields.length + 1, title: '', description: '', activities: '', accommodation: '', meals: '' })} className="mt-4 text-sm text-primary-600 font-medium flex items-center gap-1"><PlusIcon size={16} /> Add Itinerary Day</button>
         </Section>
 
         {/* Move optional fields to the bottom */}
         <Section title="Seasonal Availability (Optional)" description="Months or seasons when this package is available.">
           <Input register={register} name="seasonalAvailability" placeholder="e.g., November, December, January" />
-          <span className="text-xs text-gray-500">Comma-separated months or seasons</span>
+          <span className="text-xs text-neutral-500">Comma-separated months or seasons</span>
         </Section>
 
         <Section title="Additional Package Details (Optional)" description="Extra details for this package.">
@@ -449,16 +449,16 @@ const PackageForm = () => {
 
       {/* Fixed Footer Action Bar */}
       {showSubmitBar && (
-        <div className="fixed bottom-0 left-0 right-0 bg-white/80 backdrop-blur-sm border-t border-gray-200 shadow-t-lg">
+        <div className="fixed bottom-0 left-0 right-0 bg-white/80 backdrop-blur-sm border-t border-neutral-200 shadow-t-lg">
           <div className="max-w-6xl mx-auto px-6 py-3 flex items-center justify-end space-x-4">
-            <button onClick={() => navigate('/admin/packages')} className="bg-gray-200 hover:bg-gray-300 text-gray-800 font-medium py-2 px-5 rounded-lg transition-colors">
+            <button onClick={() => navigate('/admin/packages')} className="bg-neutral-200 hover:bg-neutral-300 text-neutral-800 font-medium py-2 px-5 rounded-lg transition-colors">
               Cancel
             </button>
             <button
               type="submit"
               form="package-form"
               disabled={loading}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-5 rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="bg-primary-600 hover:bg-primary-700 text-white font-bold py-2 px-5 rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {loading ? (isEdit ? "Updating..." : "Creating...") : (isEdit ? "Update Package" : "Create Package")}
             </button>

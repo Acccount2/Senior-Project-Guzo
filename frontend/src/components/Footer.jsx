@@ -92,13 +92,13 @@ const Footer = () => {
       icon: Facebook, 
       href: 'https://facebook.com/guzo', 
       label: 'Facebook',
-      color: 'hover:text-blue-400'
+      color: 'hover:text-info-400'
     },
     { 
       icon: Twitter, 
       href: 'https://twitter.com/guzo', 
       label: 'Twitter',
-      color: 'hover:text-blue-300'
+      color: 'hover:text-info-300'
     },
     { 
       icon: Instagram, 
@@ -110,7 +110,7 @@ const Footer = () => {
     //   icon: Youtube, 
     //   href: 'https://youtube.com/guzo', 
     //   label: 'Youtube',
-    //   color: 'hover:text-red-400'
+    //   color: 'hover:text-danger-400'
     // }
   ];
 
@@ -140,7 +140,7 @@ const Footer = () => {
   ];
 
   return (
-    <footer className="bg-gradient-to-br from-gray-900 via-green-900 to-gray-800 text-white relative overflow-hidden">
+    <footer className="bg-gradient-to-br from-neutral-900 via-success-900 to-neutral-800 text-white relative overflow-hidden">
       {/* Background Pattern */}
       <div className="absolute inset-0 opacity-5">
         <div className="absolute inset-0" style={{
@@ -150,13 +150,13 @@ const Footer = () => {
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Newsletter Section */}
-        <div className="border-b border-green-700/30 pb-12 pt-16">
+        <div className="border-b border-success-700/30 pb-12 pt-16">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
             <div>
-              <h3 className="text-2xl font-bold mb-4 bg-gradient-to-r from-green-400 to-white bg-clip-text text-transparent">
+              <h3 className="text-2xl font-bold mb-4 bg-gradient-to-r from-success-400 to-white bg-clip-text text-transparent">
                 Stay Inspired with Ethiopia
               </h3>
-              <p className="text-green-100 text-lg">
+              <p className="text-success-100 text-lg">
                 Get exclusive travel insights, cultural stories, and special offers.
               </p>
             </div>
@@ -164,7 +164,7 @@ const Footer = () => {
             <div className="flex flex-col sm:flex-row gap-3">
               <a
                 href="/destinations"
-                className="px-6 py-3 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white rounded-xl font-semibold transition-all duration-300 transform hover:scale-105 flex items-center gap-2 text-center justify-center"
+                className="px-6 py-3 bg-gradient-to-r from-success-500 to-success-600 hover:from-success-600 hover:to-success-700 text-white rounded-xl font-semibold transition-all duration-300 transform hover:scale-105 flex items-center gap-2 text-center justify-center"
                 aria-label="Explore destinations"
               >
                 Explore Destinations
@@ -172,7 +172,7 @@ const Footer = () => {
               </a>
               <a
                 href="/destinations/tours"
-                className="px-6 py-3 bg-green-800/50 border border-green-600 hover:border-green-500 text-white rounded-xl font-semibold transition-all duration-300 backdrop-blur-sm flex items-center gap-2 text-center justify-center"
+                className="px-6 py-3 bg-success-800/50 border border-success-600 hover:border-success-500 text-white rounded-xl font-semibold transition-all duration-300 backdrop-blur-sm flex items-center gap-2 text-center justify-center"
                 aria-label="Plan my trip"
               >
                 Plan My Trip
@@ -187,15 +187,15 @@ const Footer = () => {
           {/* Brand Section */}
           <div className="lg:col-span-2">
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-10 h-10 bg-gradient-to-r from-green-500 to-green-600 rounded-xl flex items-center justify-center">
+              <div className="w-10 h-10 bg-gradient-to-r from-success-500 to-success-600 rounded-xl flex items-center justify-center">
                 <Globe className="w-6 h-6 text-white" />
               </div>
-              <span className="text-2xl font-bold bg-gradient-to-r from-green-400 to-white bg-clip-text text-transparent">
+              <span className="text-2xl font-bold bg-gradient-to-r from-success-400 to-white bg-clip-text text-transparent">
                 Guzo
               </span>
             </div>
             
-            <p className="text-green-100 mb-6 leading-relaxed">
+            <p className="text-success-100 mb-6 leading-relaxed">
               Discover the ancient wonders, vibrant cultures, and breathtaking landscapes of Ethiopia. 
               Your journey to the cradle of humanity starts here.
             </p>
@@ -208,9 +208,9 @@ const Footer = () => {
                   <a
                     key={index}
                     href={contact.href}
-                    className="flex items-center gap-3 text-green-200 hover:text-white transition-colors group"
+                    className="flex items-center gap-3 text-success-200 hover:text-white transition-colors group"
                   >
-                    <Icon className="w-4 h-4 text-green-400 group-hover:scale-110 transition-transform" />
+                    <Icon className="w-4 h-4 text-success-400 group-hover:scale-110 transition-transform" />
                     <span className="text-sm">{contact.label}</span>
                   </a>
                 );
@@ -222,8 +222,8 @@ const Footer = () => {
               {trustBadges.map((badge, index) => {
                 const Icon = badge.icon;
                 return (
-                  <div key={index} className="flex items-center gap-2 text-xs text-green-200">
-                    <Icon className="w-3 h-3 text-green-400" />
+                  <div key={index} className="flex items-center gap-2 text-xs text-success-200">
+                    <Icon className="w-3 h-3 text-success-400" />
                     <span>{badge.label}</span>
                   </div>
                 );
@@ -239,12 +239,12 @@ const Footer = () => {
                 className="lg:hidden w-full flex items-center justify-between py-4 text-left"
                 onClick={() => toggleSection(section.title)}
               >
-                <h3 className="font-semibold text-green-300">{section.title}</h3>
+                <h3 className="font-semibold text-success-300">{section.title}</h3>
                 {openSections[section.title] ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
               </button>
 
               {/* Desktop Title */}
-              <h3 className="hidden lg:block font-semibold text-green-300 mb-6">{section.title}</h3>
+              <h3 className="hidden lg:block font-semibold text-success-300 mb-6">{section.title}</h3>
               
               {/* Links (rendered as non-clickable labels), except Help Center which links to /help */}
               <ul className={`space-y-3 ${openSections[section.title] ? 'block' : 'hidden lg:block'}`}>
@@ -255,16 +255,16 @@ const Footer = () => {
                       {link.label === 'Help Center' ? (
                         <a
                           href="/help"
-                          className="flex items-center gap-3 text-green-100 hover:text-white transition-all duration-300 group py-1"
+                          className="flex items-center gap-3 text-success-100 hover:text-white transition-all duration-300 group py-1"
                         >
-                          <Icon className="w-3 h-3 text-green-400 group-hover:scale-110 transition-transform" />
+                          <Icon className="w-3 h-3 text-success-400 group-hover:scale-110 transition-transform" />
                           <span className="group-hover:translate-x-1 transition-transform">Help</span>
                         </a>
                       ) : (
                         <div
-                          className="flex items-center gap-3 text-green-100 hover:text-white transition-all duration-300 group py-1 select-none"
+                          className="flex items-center gap-3 text-success-100 hover:text-white transition-all duration-300 group py-1 select-none"
                         >
-                          <Icon className="w-3 h-3 text-green-400 group-hover:scale-110 transition-transform" />
+                          <Icon className="w-3 h-3 text-success-400 group-hover:scale-110 transition-transform" />
                           <span className="group-hover:translate-x-1 transition-transform">
                             {link.label}
                           </span>
@@ -279,25 +279,25 @@ const Footer = () => {
         </div>
 
         {/* Bottom Section */}
-        <div className="border-t border-green-700/30 py-8">
+        <div className="border-t border-success-700/30 py-8">
           <div className="flex flex-col lg:flex-row justify-between items-center gap-6">
             {/* Copyright */}
-            <div className="text-green-200 text-sm">
-              <p>© 2025 Guzo.com. All rights reserved. | Made with <Heart className="inline w-3 h-3 text-red-400" /> in Ethiopia</p>
+            <div className="text-success-200 text-sm">
+              <p>© 2025 Guzo.com. All rights reserved. | Made with <Heart className="inline w-3 h-3 text-danger-400" /> in Ethiopia</p>
             </div>
 
             {/* Legal Links */}
             <div className="flex flex-wrap gap-5 text-sm">
-              <a href="/privacy" className="text-green-200 hover:text-white transition-colors">
+              <a href="/privacy" className="text-success-200 hover:text-white transition-colors">
                 Privacy Policy
               </a>
-              <a href="/terms" className="text-green-200 hover:text-white transition-colors">
+              <a href="/terms" className="text-success-200 hover:text-white transition-colors">
                 Terms of Service
               </a>
-              {/* <a href="/cookies" className="text-green-200 hover:text-white transition-colors">
+              {/* <a href="/cookies" className="text-success-200 hover:text-white transition-colors">
                 Cookie Policy
               </a>
-              <a href="/accessibility" className="text-green-200 hover:text-white transition-colors">
+              <a href="/accessibility" className="text-success-200 hover:text-white transition-colors">
                 Accessibility
               </a> */}
             </div>
@@ -311,7 +311,7 @@ const Footer = () => {
                     key={index}
                     href={social.href}
                     aria-label={social.label}
-                    className={`p-2 bg-green-800/50 rounded-lg text-green-200 ${social.color} transition-all duration-300 transform hover:scale-110 backdrop-blur-sm border border-green-700/30`}
+                    className={`p-2 bg-success-800/50 rounded-lg text-success-200 ${social.color} transition-all duration-300 transform hover:scale-110 backdrop-blur-sm border border-success-700/30`}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
@@ -331,7 +331,7 @@ const Footer = () => {
         <div className="fixed z-50 right-6 bottom-24 sm:bottom-6 sm:right-24">
           <button
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="p-3 bg-gradient-to-r from-green-500 to-green-600 text-white rounded-full shadow-lg hover:shadow-xl transform hover:scale-110 transition-all duration-300"
+            className="p-3 bg-gradient-to-r from-success-500 to-success-600 text-white rounded-full shadow-lg hover:shadow-xl transform hover:scale-110 transition-all duration-300"
             aria-label="Back to top"
           >
             <ChevronUp size={20} />

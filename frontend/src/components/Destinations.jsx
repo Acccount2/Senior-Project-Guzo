@@ -49,7 +49,7 @@ const Destinations = () => {
     <section id="destinations" className="py-20 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+          <h2 className="text-3xl md:text-4xl font-bold text-neutral-900 mb-4">
             TOP BOOK NOW
           </h2>
         </div>
@@ -69,7 +69,7 @@ const Destinations = () => {
                 </div>
               </div>
               <div className="p-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">{destination.name}</h3>
+                <h3 className="text-lg font-semibold text-neutral-900 mb-2">{destination.name}</h3>
                 {/* Only static info, no price or unrelated fields */}
               </div>
             </div>
@@ -77,7 +77,7 @@ const Destinations = () => {
         </div>
 
         <div className="text-center">
-          <button className="bg-transparent border-2 border-blue-600 text-blue-600 hover:bg-[#10b981] hover:text-white px-8 py-3 rounded-full font-semibold transition-all duration-200">
+          <button className="bg-transparent border-2 border-info-600 text-info-600 hover:bg-primary-500 hover:text-white px-8 py-3 rounded-full font-semibold transition-all duration-200">
             See all →
           </button>
         </div>

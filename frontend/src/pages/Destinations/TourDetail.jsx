@@ -262,9 +262,9 @@ const isValidDeparture = (dateString) => {
 
 
   const getAvailabilityStatus = (slots) => {
-    if (slots === 0) return { text: 'Sold Out', class: 'text-red-600 bg-red-50 border-red-200' };
+    if (slots === 0) return { text: 'Sold Out', class: 'text-danger-600 bg-danger-50 border-danger-200' };
     if (slots <= 5) return { text: 'Few Spots', class: 'text-orange-600 bg-orange-50 border-orange-200' };
-    return { text: 'Available', class: 'text-green-600 bg-green-50 border-green-200' };
+    return { text: 'Available', class: 'text-success-600 bg-success-50 border-success-200' };
   };
 
   const getImages = () => {
@@ -280,16 +280,16 @@ const isValidDeparture = (dateString) => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 pt-20">
+      <div className="min-h-screen bg-neutral-50 pt-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="animate-pulse">
-            <div className="h-8 bg-gray-200 rounded w-48 mb-8"></div>
+            <div className="h-8 bg-neutral-200 rounded w-48 mb-8"></div>
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
               <div className="lg:col-span-2 space-y-6">
-                <div className="h-96 bg-gray-200 rounded-2xl"></div>
-                <div className="h-32 bg-gray-200 rounded-xl"></div>
+                <div className="h-96 bg-neutral-200 rounded-2xl"></div>
+                <div className="h-32 bg-neutral-200 rounded-xl"></div>
               </div>
-              <div className="h-96 bg-gray-200 rounded-2xl"></div>
+              <div className="h-96 bg-neutral-200 rounded-2xl"></div>
             </div>
           </div>
         </div>
@@ -299,17 +299,17 @@ const isValidDeparture = (dateString) => {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-50 pt-20">
+      <div className="min-h-screen bg-neutral-50 pt-20">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="bg-white rounded-2xl p-8 text-center shadow-sm">
-            <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Shield className="w-8 h-8 text-red-500" />
+            <div className="w-16 h-16 bg-danger-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Shield className="w-8 h-8 text-danger-500" />
             </div>
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">Tour Not Found</h2>
-            <p className="text-gray-600 mb-6">{error}</p>
+            <h2 className="text-2xl font-bold text-neutral-900 mb-4">Tour Not Found</h2>
+            <p className="text-neutral-600 mb-6">{error}</p>
             <button
               onClick={handleBackToTours}
-              className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white px-8 py-3 rounded-xl font-semibold transition-all duration-200 shadow-lg hover:shadow-xl"
+              className="bg-gradient-to-r from-success-600 to-primary-600 hover:from-success-700 hover:to-primary-700 text-white px-8 py-3 rounded-xl font-semibold transition-all duration-200 shadow-lg hover:shadow-xl"
             >
               Browse All Tours
             </button>
@@ -321,13 +321,13 @@ const isValidDeparture = (dateString) => {
 
   if (!tour || !selectedPackage) {
     return (
-      <div className="min-h-screen bg-gray-50 pt-20">
+      <div className="min-h-screen bg-neutral-50 pt-20">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="bg-white rounded-2xl p-8 text-center shadow-sm">
-            <p className="text-gray-600 mb-6">Tour or selected package not found.</p>
+            <p className="text-neutral-600 mb-6">Tour or selected package not found.</p>
             <button
               onClick={handleBackToTours}
-              className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white px-8 py-3 rounded-xl font-semibold transition-all duration-200 shadow-lg hover:shadow-xl"
+              className="bg-gradient-to-r from-success-600 to-primary-600 hover:from-success-700 hover:to-primary-700 text-white px-8 py-3 rounded-xl font-semibold transition-all duration-200 shadow-lg hover:shadow-xl"
             >
               Back to Tours
             </button>
@@ -338,14 +338,14 @@ const isValidDeparture = (dateString) => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 pt-20">
+    <div className="min-h-screen bg-neutral-50 pt-20">
       {/* Header Section */}
-      <div className="bg-white border-b border-gray-200">
+      <div className="bg-white border-b border-neutral-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="py-6">
             <button
               onClick={handleBackToTours}
-              className="inline-flex items-center text-green-600 hover:text-green-800 font-medium transition-colors mb-4 group"
+              className="inline-flex items-center text-success-600 hover:text-success-800 font-medium transition-colors mb-4 group"
             >
               <ArrowLeft className="w-5 h-5 mr-2 group-hover:-translate-x-1 transition-transform" />
               Back to Tours
@@ -354,29 +354,29 @@ const isValidDeparture = (dateString) => {
             <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
               <div className="flex-1">
                 <div className="flex items-center gap-3 mb-3">
-                  <span className="px-3 py-1 bg-green-100 text-green-800 text-sm font-medium rounded-full">
+                  <span className="px-3 py-1 bg-success-100 text-success-800 text-sm font-medium rounded-full">
                     {tour.category?.name || 'Adventure'}
                   </span>
-                  <div className="flex items-center gap-1 text-amber-600">
+                  <div className="flex items-center gap-1 text-warning-600">
                     <Star className="w-5 h-5 fill-current" />
                     <span className="font-semibold">{tour.rating ? tour.rating.toFixed(1) : "New"}</span>
-                    <span className="text-gray-500">({tour.reviewCount || 0} reviews)</span>
+                    <span className="text-neutral-500">({tour.reviewCount || 0} reviews)</span>
                   </div>
                 </div>
                 
-                <h2 className="text-3xl font-bold text-gray-900 mb-1 leading-tight">
+                <h2 className="text-3xl font-bold text-neutral-900 mb-1 leading-tight">
                   {tour.title}
                 </h2>
                 {providerName && (
-                  <div className="text-sm text-gray-600 mb-2 flex items-center gap-2">
-                    <Shield className="w-4 h-4 text-green-600" />
+                  <div className="text-sm text-neutral-600 mb-2 flex items-center gap-2">
+                    <Shield className="w-4 h-4 text-success-600" />
                     <span>
                       Provided by {providerName}
                     </span>
                   </div>
                 )}
                 
-                <div className="flex items-center gap-4 text-gray-600">
+                <div className="flex items-center gap-4 text-neutral-600">
                   <div className="flex items-center gap-2">
                     <MapPin className="w-5 h-5" />
                     <span>{tour.destination?.name}</span>
@@ -391,10 +391,10 @@ const isValidDeparture = (dateString) => {
                 <button 
                   onClick={handleShare}
                   disabled={shareLoading}
-                  className="flex items-center gap-2 px-4 py-3 bg-white border border-gray-300 hover:border-gray-400 text-gray-700 rounded-xl font-medium transition-all duration-200 hover:shadow-md active:scale-95 disabled:opacity-50"
+                  className="flex items-center gap-2 px-4 py-3 bg-white border border-neutral-300 hover:border-neutral-400 text-neutral-700 rounded-xl font-medium transition-all duration-200 hover:shadow-md active:scale-95 disabled:opacity-50"
                 >
                   {shareLoading ? (
-                    <div className="animate-spin h-5 w-5 border-2 border-gray-400 border-t-transparent rounded-full" />
+                    <div className="animate-spin h-5 w-5 border-2 border-neutral-400 border-t-transparent rounded-full" />
                   ) : (
                     <Share2 className="w-5 h-5" />
                   )}
@@ -405,8 +405,8 @@ const isValidDeparture = (dateString) => {
                   disabled={favoriteLoading}
                   className={`flex items-center gap-2 px-4 py-3 border rounded-xl font-medium transition-all duration-200 hover:shadow-md active:scale-95 disabled:opacity-50 ${
                     isFavorited 
-                      ? 'bg-red-500 border-red-500 text-white hover:bg-red-600' 
-                      : 'bg-white border-gray-300 text-gray-700 hover:border-red-300 hover:text-red-500'
+                      ? 'bg-danger-500 border-danger-500 text-white hover:bg-danger-600' 
+                      : 'bg-white border-neutral-300 text-neutral-700 hover:border-danger-300 hover:text-danger-500'
                   }`}
                 >
                   {favoriteLoading ? (
@@ -431,11 +431,11 @@ const isValidDeparture = (dateString) => {
           {/* Main content */}
           <div className="lg:col-span-2 space-y-8">
             {/* Image Gallery */}
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+            <div className="bg-white rounded-2xl shadow-sm border border-neutral-200 overflow-hidden">
               {images.length > 0 ? (
                 <div className="relative">
                   {/* Main Image */}
-                  <div className="aspect-w-16 aspect-h-9 bg-gray-100">
+                  <div className="aspect-w-16 aspect-h-9 bg-neutral-100">
                     <img
                       src={images[currentImageIndex]?.url?.startsWith("http") ? images[currentImageIndex].url : `${API_BASE}${images[currentImageIndex].url}`}
                       alt={images[currentImageIndex]?.alt || tour.title}
@@ -450,24 +450,24 @@ const isValidDeparture = (dateString) => {
                         onClick={() => setCurrentImageIndex((prev) => (prev > 0 ? prev - 1 : images.length - 1))}
                         className="absolute left-4 top-1/2 transform -translate-y-1/2 w-10 h-10 bg-white/90 hover:bg-white rounded-full shadow-lg flex items-center justify-center transition-all duration-200 hover:scale-110"
                       >
-                        <ChevronRight className="w-6 h-6 text-gray-700 rotate-180" />
+                        <ChevronRight className="w-6 h-6 text-neutral-700 rotate-180" />
                       </button>
                       <button
                         onClick={() => setCurrentImageIndex((prev) => (prev < images.length - 1 ? prev + 1 : 0))}
                         className="absolute right-4 top-1/2 transform -translate-y-1/2 w-10 h-10 bg-white/90 hover:bg-white rounded-full shadow-lg flex items-center justify-center transition-all duration-200 hover:scale-110"
                       >
-                        <ChevronRight className="w-6 h-6 text-gray-700" />
+                        <ChevronRight className="w-6 h-6 text-neutral-700" />
                       </button>
                       
                       {/* Image Thumbnails */}
-                      <div className="p-4 bg-white border-t border-gray-200">
+                      <div className="p-4 bg-white border-t border-neutral-200">
                         <div className="flex gap-2 overflow-x-auto">
                           {images.map((image, index) => (
                             <button
                               key={index}
                               onClick={() => setCurrentImageIndex(index)}
                               className={`flex-shrink-0 w-20 h-16 rounded-lg overflow-hidden border-2 transition-all duration-200 ${
-                                index === currentImageIndex ? 'border-green-500' : 'border-transparent hover:border-gray-300'
+                                index === currentImageIndex ? 'border-success-500' : 'border-transparent hover:border-neutral-300'
                               }`}
                             >
                               <img
@@ -483,8 +483,8 @@ const isValidDeparture = (dateString) => {
                   )}
                 </div>
               ) : (
-                <div className="w-full h-96 bg-gradient-to-br from-gray-100 to-gray-200 rounded-2xl flex items-center justify-center">
-                  <div className="text-center text-gray-400">
+                <div className="w-full h-96 bg-gradient-to-br from-neutral-100 to-neutral-200 rounded-2xl flex items-center justify-center">
+                  <div className="text-center text-neutral-400">
                     <ImageIcon className="w-16 h-16 mx-auto mb-4" />
                     <p>No images available</p>
                   </div>
@@ -493,56 +493,56 @@ const isValidDeparture = (dateString) => {
             </div>
 
             {/* Package Overview */}
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-8">
+            <div className="bg-white rounded-2xl shadow-sm border border-neutral-200 p-8">
               <div className="flex items-start gap-4 mb-6">
-                <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl flex items-center justify-center flex-shrink-0">
+                <div className="w-12 h-12 bg-gradient-to-br from-success-500 to-primary-600 rounded-xl flex items-center justify-center flex-shrink-0">
                   <Sparkles className="w-6 h-6 text-white" />
                 </div>
                 <div>
-                  <h2 className="text-2xl font-semibold text-gray-900 mb-2">{selectedPackage.name}</h2>
-                  <p className="text-md text-gray-600 leading-relaxed">{selectedPackage.description}</p>
+                  <h2 className="text-2xl font-semibold text-neutral-900 mb-2">{selectedPackage.name}</h2>
+                  <p className="text-md text-neutral-600 leading-relaxed">{selectedPackage.description}</p>
                 </div>
               </div>
 
               {/* Key Features Grid */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-                <div className="text-center p-4 bg-gray-50 rounded-xl">
-                  <Clock className="w-8 h-8 text-green-600 mx-auto mb-2" />
-                  <div className="font-semibold text-gray-900">{selectedPackage.duration}</div>
-                  <div className="text-sm text-gray-500">Duration</div>
+                <div className="text-center p-4 bg-neutral-50 rounded-xl">
+                  <Clock className="w-8 h-8 text-success-600 mx-auto mb-2" />
+                  <div className="font-semibold text-neutral-900">{selectedPackage.duration}</div>
+                  <div className="text-sm text-neutral-500">Duration</div>
                 </div>
                 {selectedPackage.difficulty && (
-                  <div className="text-center p-4 bg-gray-50 rounded-xl">
-                    <Award className="w-8 h-8 text-green-600 mx-auto mb-2" />
-                    <div className="font-semibold text-gray-900">{selectedPackage.difficulty}</div>
-                    <div className="text-sm text-gray-500">Difficulty</div>
+                  <div className="text-center p-4 bg-neutral-50 rounded-xl">
+                    <Award className="w-8 h-8 text-success-600 mx-auto mb-2" />
+                    <div className="font-semibold text-neutral-900">{selectedPackage.difficulty}</div>
+                    <div className="text-sm text-neutral-500">Difficulty</div>
                   </div>
                 )}
                 {selectedPackage.maxGroupSize && (
-                  <div className="text-center p-4 bg-gray-50 rounded-xl">
-                    <Users className="w-8 h-8 text-green-600 mx-auto mb-2" />
-                    <div className="font-semibold text-gray-900">{selectedPackage.maxGroupSize}</div>
-                    <div className="text-sm text-gray-500">Group Size</div>
+                  <div className="text-center p-4 bg-neutral-50 rounded-xl">
+                    <Users className="w-8 h-8 text-success-600 mx-auto mb-2" />
+                    <div className="font-semibold text-neutral-900">{selectedPackage.maxGroupSize}</div>
+                    <div className="text-sm text-neutral-500">Group Size</div>
                   </div>
                 )}
-                <div className="text-center p-4 bg-gray-50 rounded-xl">
-                  <MapPin className="w-8 h-8 text-green-600 mx-auto mb-2" />
-                  <div className="font-semibold text-gray-900">{tour.destination?.name}</div>
-                  <div className="text-sm text-gray-500">Location</div>
+                <div className="text-center p-4 bg-neutral-50 rounded-xl">
+                  <MapPin className="w-8 h-8 text-success-600 mx-auto mb-2" />
+                  <div className="font-semibold text-neutral-900">{tour.destination?.name}</div>
+                  <div className="text-sm text-neutral-500">Location</div>
                 </div>
               </div>
 
               {/* Package Highlights */}
               {selectedPackage.highlights && selectedPackage.highlights.length > 0 && (
                 <div className="mb-8">
-                  <h3 className="text-xl font-bold text-gray-900 mb-4">Experience Highlights</h3>
+                  <h3 className="text-xl font-bold text-neutral-900 mb-4">Experience Highlights</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     {selectedPackage.highlights.map((highlight, index) => (
-                      <div key={index} className="flex items-center gap-3 p-3 bg-green-50 rounded-lg">
-                        <div className="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0">
+                      <div key={index} className="flex items-center gap-3 p-3 bg-success-50 rounded-lg">
+                        <div className="w-6 h-6 bg-success-500 rounded-full flex items-center justify-center flex-shrink-0">
                           <Check className="w-4 h-4 text-white" />
                         </div>
-                        <span className="text-gray-700">{highlight}</span>
+                        <span className="text-neutral-700">{highlight}</span>
                       </div>
                     ))}
                   </div>
@@ -552,37 +552,37 @@ const isValidDeparture = (dateString) => {
 
             {/* Itinerary Section */}
             {selectedPackage.itinerary && selectedPackage.itinerary.length > 0 && (
-              <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-8">
-                <h3 className="text-2xl font-bold text-gray-900 mb-6">Detailed Itinerary</h3>
+              <div className="bg-white rounded-2xl shadow-sm border border-neutral-200 p-8">
+                <h3 className="text-2xl font-bold text-neutral-900 mb-6">Detailed Itinerary</h3>
                 <div className="space-y-6">
                   {selectedPackage.itinerary.map((day, index) => (
-                    <div key={index} className="flex gap-6 p-6 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors">
+                    <div key={index} className="flex gap-6 p-6 bg-neutral-50 rounded-xl hover:bg-neutral-100 transition-colors">
                       <div className="flex flex-col items-center flex-shrink-0">
-                        <div className="w-12 h-12 bg-green-500 text-white rounded-full flex items-center justify-center font-bold text-lg">
+                        <div className="w-12 h-12 bg-success-500 text-white rounded-full flex items-center justify-center font-bold text-lg">
                           {day.day}
                         </div>
-                        <div className="flex-1 w-0.5 bg-green-200 mt-2"></div>
+                        <div className="flex-1 w-0.5 bg-success-200 mt-2"></div>
                       </div>
                       <div className="flex-1">
-                        <h4 className="text-xl font-semibold text-gray-900 mb-2">{day.title}</h4>
-                        <p className="text-gray-600 mb-4 leading-relaxed">{day.description}</p>
+                        <h4 className="text-xl font-semibold text-neutral-900 mb-2">{day.title}</h4>
+                        <p className="text-neutral-600 mb-4 leading-relaxed">{day.description}</p>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                           {day.activities && day.activities.length > 0 && (
                             <div>
-                              <span className="font-semibold text-gray-700">Activities:</span>
-                              <p className="text-gray-600 mt-1">{day.activities.join(", ")}</p>
+                              <span className="font-semibold text-neutral-700">Activities:</span>
+                              <p className="text-neutral-600 mt-1">{day.activities.join(", ")}</p>
                             </div>
                           )}
                           {day.accommodation && (
                             <div>
-                              <span className="font-semibold text-gray-700">Accommodation:</span>
-                              <p className="text-gray-600 mt-1">{day.accommodation}</p>
+                              <span className="font-semibold text-neutral-700">Accommodation:</span>
+                              <p className="text-neutral-600 mt-1">{day.accommodation}</p>
                             </div>
                           )}
                           {day.meals && day.meals.length > 0 && (
                             <div className="md:col-span-2">
-                              <span className="font-semibold text-gray-700">Meals:</span>
-                              <p className="text-gray-600 mt-1">{day.meals.join(", ")}</p>
+                              <span className="font-semibold text-neutral-700">Meals:</span>
+                              <p className="text-neutral-600 mt-1">{day.meals.join(", ")}</p>
                             </div>
                           )}
                         </div>
@@ -596,18 +596,18 @@ const isValidDeparture = (dateString) => {
             {/* Inclusions & Exclusions */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {selectedPackage.inclusions && selectedPackage.inclusions.length > 0 && (
-                <div className="bg-green-50 rounded-2xl shadow-sm border border-gray-200 p-6">
-                  <h4 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                    <div className="w-8 h-8 bg-green-500 rounded-lg flex items-center justify-center">
+                <div className="bg-success-50 rounded-2xl shadow-sm border border-neutral-200 p-6">
+                  <h4 className="text-lg font-semibold text-neutral-900 mb-4 flex items-center gap-2">
+                    <div className="w-8 h-8 bg-success-500 rounded-lg flex items-center justify-center">
                       <Check className="w-5 h-5 text-white" />
                     </div>
                     What's Included
                   </h4>
                   <ul className="space-y-3">
                     {selectedPackage.inclusions.map((inclusion, idx) => (
-                      <li key={idx} className="flex items-center gap-3 text-gray-700">
-                        <div className="w-5 h-5 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0">
-                          <Check className="w-3 h-3 text-green-600" />
+                      <li key={idx} className="flex items-center gap-3 text-neutral-700">
+                        <div className="w-5 h-5 bg-success-100 rounded-full flex items-center justify-center flex-shrink-0">
+                          <Check className="w-3 h-3 text-success-600" />
                         </div>
                         {inclusion}
                       </li>
@@ -617,18 +617,18 @@ const isValidDeparture = (dateString) => {
               )}
               
               {selectedPackage.exclusions && selectedPackage.exclusions.length > 0 && (
-                <div className="bg-red-50 rounded-2xl shadow-sm border border-gray-200 p-6">
-                  <h4 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                    <div className="w-8 h-8 bg-red-500 rounded-lg flex items-center justify-center">
+                <div className="bg-danger-50 rounded-2xl shadow-sm border border-neutral-200 p-6">
+                  <h4 className="text-lg font-semibold text-neutral-900 mb-4 flex items-center gap-2">
+                    <div className="w-8 h-8 bg-danger-500 rounded-lg flex items-center justify-center">
                       <span className="text-white font-bold">×</span>
                     </div>
                     Not Included
                   </h4>
                   <ul className="space-y-3">
                     {selectedPackage.exclusions.map((exclusion, idx) => (
-                      <li key={idx} className="flex items-center gap-3 text-gray-700">
-                        <div className="w-5 h-5 bg-red-100 rounded-full flex items-center justify-center flex-shrink-0">
-                          <span className="text-red-600 font-bold text-sm">×</span>
+                      <li key={idx} className="flex items-center gap-3 text-neutral-700">
+                        <div className="w-5 h-5 bg-danger-100 rounded-full flex items-center justify-center flex-shrink-0">
+                          <span className="text-danger-600 font-bold text-sm">×</span>
                         </div>
                         {exclusion}
                       </li>
@@ -656,44 +656,44 @@ const isValidDeparture = (dateString) => {
                 pd.fitnessLevel ? { label: 'Fitness Level', value: pd.fitnessLevel } : null,
               ].filter(Boolean);
               return (
-                <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-8">
+                <div className="bg-white rounded-2xl shadow-sm border border-neutral-200 p-8">
                   <div className="flex items-center justify-between mb-6">
-                    <h3 className="text-2xl font-bold text-gray-900">Additional Information</h3>
-                    <span className="text-xs px-2.5 py-1 rounded-full bg-gray-100 text-gray-600 border border-gray-200">Package</span>
+                    <h3 className="text-2xl font-bold text-neutral-900">Additional Information</h3>
+                    <span className="text-xs px-2.5 py-1 rounded-full bg-neutral-100 text-neutral-600 border border-neutral-200">Package</span>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {infoItems.map((it, idx) => (
-                      <div key={idx} className="p-4 rounded-xl bg-gray-50 border border-gray-200/70">
-                        <div className="text-xs uppercase tracking-wide text-gray-500">{it.label}</div>
-                        <div className="mt-1 text-gray-900 font-medium">{it.value}</div>
+                      <div key={idx} className="p-4 rounded-xl bg-neutral-50 border border-neutral-200/70">
+                        <div className="text-xs uppercase tracking-wide text-neutral-500">{it.label}</div>
+                        <div className="mt-1 text-neutral-900 font-medium">{it.value}</div>
                       </div>
                     ))}
                     {pd.weatherConsiderations && (
-                      <div className="p-4 rounded-xl bg-gray-50 border border-gray-200/70 md:col-span-2">
-                        <div className="text-xs uppercase tracking-wide text-gray-500">Weather Considerations</div>
-                        <div className="mt-1 text-gray-900 font-medium">{pd.weatherConsiderations}</div>
+                      <div className="p-4 rounded-xl bg-neutral-50 border border-neutral-200/70 md:col-span-2">
+                        <div className="text-xs uppercase tracking-wide text-neutral-500">Weather Considerations</div>
+                        <div className="mt-1 text-neutral-900 font-medium">{pd.weatherConsiderations}</div>
                       </div>
                     )}
                     {Array.isArray(pd.specialRequirements) && pd.specialRequirements.length > 0 && (
-                      <div className="p-4 rounded-xl bg-gray-50 border border-gray-200/70 md:col-span-2">
-                        <div className="text-xs uppercase tracking-wide text-gray-500">Special Requirements</div>
-                        <div className="mt-1 text-gray-900 font-medium flex flex-wrap gap-2">
+                      <div className="p-4 rounded-xl bg-neutral-50 border border-neutral-200/70 md:col-span-2">
+                        <div className="text-xs uppercase tracking-wide text-neutral-500">Special Requirements</div>
+                        <div className="mt-1 text-neutral-900 font-medium flex flex-wrap gap-2">
                           {pd.specialRequirements.map((req, i) => (
-                            <span key={i} className="inline-flex items-center px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs">{req}</span>
+                            <span key={i} className="inline-flex items-center px-2.5 py-1 rounded-full bg-primary-50 text-primary-700 border border-primary-200 text-xs">{req}</span>
                           ))}
                         </div>
                       </div>
                     )}
                     {pd.cancellationPolicy && (
-                      <div className="p-4 rounded-xl bg-gray-50 border border-gray-200/70 md:col-span-2">
-                        <div className="text-xs uppercase tracking-wide text-gray-500">Cancellation Policy</div>
-                        <div className="mt-1 text-gray-900 font-medium">{pd.cancellationPolicy}</div>
+                      <div className="p-4 rounded-xl bg-neutral-50 border border-neutral-200/70 md:col-span-2">
+                        <div className="text-xs uppercase tracking-wide text-neutral-500">Cancellation Policy</div>
+                        <div className="mt-1 text-neutral-900 font-medium">{pd.cancellationPolicy}</div>
                       </div>
                     )}
                     {pd.bookingDeadline && (
-                      <div className="p-4 rounded-xl bg-gray-50 border border-gray-200/70">
-                        <div className="text-xs uppercase tracking-wide text-gray-500">Booking Deadline</div>
-                        <div className="mt-1 text-gray-900 font-medium">{pd.bookingDeadline}</div>
+                      <div className="p-4 rounded-xl bg-neutral-50 border border-neutral-200/70">
+                        <div className="text-xs uppercase tracking-wide text-neutral-500">Booking Deadline</div>
+                        <div className="mt-1 text-neutral-900 font-medium">{pd.bookingDeadline}</div>
                       </div>
                     )}
                   </div>
@@ -702,22 +702,22 @@ const isValidDeparture = (dateString) => {
             })()}
 
             {/* Reviews Section */}
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-8">
+            <div className="bg-white rounded-2xl shadow-sm border border-neutral-200 p-8">
               <div className="flex items-center justify-between mb-8">
                 <div>
-                  <h3 className="text-2xl font-medium text-gray-900">Traveler Experiences</h3>
-                  <p className="text-gray-600 mt-2">See what others are saying about this tour</p>
+                  <h3 className="text-2xl font-medium text-neutral-900">Traveler Experiences</h3>
+                  <p className="text-neutral-600 mt-2">See what others are saying about this tour</p>
                 </div>
-                <div className="flex items-center gap-2 bg-amber-50 px-4 py-2 rounded-full">
-                  <Star className="w-5 h-5 text-amber-600 fill-current" />
-                  <span className="font-semibold text-amber-700">{tour.rating ? tour.rating.toFixed(1) : "New"}</span>
-                  <span className="text-amber-600">({tour.reviewCount || 0} reviews)</span>
+                <div className="flex items-center gap-2 bg-warning-50 px-4 py-2 rounded-full">
+                  <Star className="w-5 h-5 text-warning-600 fill-current" />
+                  <span className="font-semibold text-warning-700">{tour.rating ? tour.rating.toFixed(1) : "New"}</span>
+                  <span className="text-warning-600">({tour.reviewCount || 0} reviews)</span>
                 </div>
               </div>
               
               {reviewsLoading ? (
                 <div className="text-center py-8">
-                  <div className="animate-spin h-8 w-8 border-2 border-green-600 border-t-transparent rounded-full mx-auto"></div>
+                  <div className="animate-spin h-8 w-8 border-2 border-success-600 border-t-transparent rounded-full mx-auto"></div>
                 </div>
               ) : (
                 <ReviewList reviews={reviews} />
@@ -734,9 +734,9 @@ const isValidDeparture = (dateString) => {
           <div className="lg:col-span-1">
             <div className="sticky top-24 space-y-6">
               {/* Booking Card */}
-              <div className="bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden">
+              <div className="bg-white rounded-2xl shadow-lg border border-neutral-200 overflow-hidden">
                 {/* Price Header */}
-                <div className="bg-green-100 p-6 text-grey-700">
+                <div className="bg-success-100 p-6 text-grey-700">
                   <div className="text-2xl font-bold mb-1">ETB {selectedPackage.price}</div>
                   <p className="text-grey-600">per person</p>
                 </div>
@@ -744,7 +744,7 @@ const isValidDeparture = (dateString) => {
                 <div className="p-6">
                   {/* Date Picker */}
                   <div className="mb-6 date-picker-container">
-                    <label className="block text-sm font-semibold text-gray-900 mb-3">
+                    <label className="block text-sm font-semibold text-neutral-900 mb-3">
                       Select Departure Date
                     </label>
                     
@@ -763,14 +763,14 @@ const isValidDeparture = (dateString) => {
       <div className="relative">
         <button
           onClick={() => setShowDatePicker(!showDatePicker)}
-          className="w-full p-4 border-2 border-gray-200 rounded-xl bg-white hover:border-green-500 focus:border-green-500 transition-all duration-200 flex items-center justify-between group"
+          className="w-full p-4 border-2 border-neutral-200 rounded-xl bg-white hover:border-success-500 focus:border-success-500 transition-all duration-200 flex items-center justify-between group"
         >
           <div className="flex items-center space-x-3">
-            <Calendar className="h-5 w-5 text-gray-500 group-hover:text-green-600 transition-colors" />
+            <Calendar className="h-5 w-5 text-neutral-500 group-hover:text-success-600 transition-colors" />
             <div className="text-left">
               {selectedDeparture ? (
                 <>
-                  <div className="font-semibold text-gray-800">
+                  <div className="font-semibold text-neutral-800">
                     {formatDate(selectedDeparture.date)}
                   </div>
                   <div className={`text-xs px-2 py-1 rounded-full border ${getAvailabilityStatus(selectedDeparture.slots_available).class}`}>
@@ -778,19 +778,19 @@ const isValidDeparture = (dateString) => {
                   </div>
                 </>
               ) : (
-                <span className="text-gray-500">Choose departure date</span>
+                <span className="text-neutral-500">Choose departure date</span>
               )}
             </div>
           </div>
           <ChevronDown 
-            className={`h-5 w-5 text-gray-400 transition-transform duration-200 ${
+            className={`h-5 w-5 text-neutral-400 transition-transform duration-200 ${
               showDatePicker ? 'rotate-180' : ''
             }`} 
           />
         </button>
 
         {showDatePicker && (
-          <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-gray-200 rounded-xl shadow-2xl z-50 max-h-80 overflow-y-auto">
+          <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-neutral-200 rounded-xl shadow-2xl z-50 max-h-80 overflow-y-auto">
             <div className="p-2">
               {validDepartures.map((departure) => {
                 const availability = getAvailabilityStatus(departure.slots_available);
@@ -809,22 +809,22 @@ const isValidDeparture = (dateString) => {
                     disabled={isDisabled}
                     className={`w-full p-4 rounded-lg text-left transition-all duration-200 mb-2 last:mb-0 ${
                       isSelected
-                        ? 'bg-green-50 border-2 border-green-500'
+                        ? 'bg-success-50 border-2 border-success-500'
                         : isDisabled
-                        ? 'bg-gray-100 border border-gray-200 cursor-not-allowed opacity-60'
-                        : 'bg-white border border-gray-200 hover:border-green-500 hover:bg-green-25'
+                        ? 'bg-neutral-100 border border-neutral-200 cursor-not-allowed opacity-60'
+                        : 'bg-white border border-neutral-200 hover:border-success-500 hover:bg-success-50'
                     }`}
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-3">
                         <Calendar className={`h-5 w-5 ${
-                          isSelected ? 'text-green-600' : 
-                          isDisabled ? 'text-gray-400' : 'text-gray-500'
+                          isSelected ? 'text-success-600' : 
+                          isDisabled ? 'text-neutral-400' : 'text-neutral-500'
                         }`} />
                         <div>
                           <div className={`font-semibold ${
-                            isSelected ? 'text-green-800' : 
-                            isDisabled ? 'text-gray-500' : 'text-gray-800'
+                            isSelected ? 'text-success-800' : 
+                            isDisabled ? 'text-neutral-500' : 'text-neutral-800'
                           }`}>
                             {formatDate(departure.date)}
                           </div>
@@ -832,7 +832,7 @@ const isValidDeparture = (dateString) => {
                             <div className={`text-xs px-2 py-1 rounded-full border ${availability.class}`}>
                               {availability.text}
                             </div>
-                            <div className="flex items-center text-xs text-gray-500">
+                            <div className="flex items-center text-xs text-neutral-500">
                               <Users className="h-3 w-3 mr-1" />
                               {departure.slots_available} slots
                             </div>
@@ -840,7 +840,7 @@ const isValidDeparture = (dateString) => {
                         </div>
                       </div>
                       {isSelected && (
-                        <Check className="h-5 w-5 text-green-600" />
+                        <Check className="h-5 w-5 text-success-600" />
                       )}
                     </div>
                   </button>
@@ -851,18 +851,18 @@ const isValidDeparture = (dateString) => {
         )}
       </div>
     ) : (
-      <div className="text-center p-4 bg-red-50 border border-red-200 rounded-xl">
-        <Calendar className="h-8 w-8 text-red-400 mx-auto mb-2" />
-        <p className="text-red-600 font-medium">No available departures</p>
-        <p className="text-red-500 text-sm mt-1">Please check back later</p>
+      <div className="text-center p-4 bg-danger-50 border border-danger-200 rounded-xl">
+        <Calendar className="h-8 w-8 text-danger-400 mx-auto mb-2" />
+        <p className="text-danger-600 font-medium">No available departures</p>
+        <p className="text-danger-500 text-sm mt-1">Please check back later</p>
       </div>
     );
   })()
 ) : (
-  <div className="text-center p-4 bg-red-50 border border-red-200 rounded-xl">
-    <Calendar className="h-8 w-8 text-red-400 mx-auto mb-2" />
-    <p className="text-red-600 font-medium">No available departures</p>
-    <p className="text-red-500 text-sm mt-1">Please check back later</p>
+  <div className="text-center p-4 bg-danger-50 border border-danger-200 rounded-xl">
+    <Calendar className="h-8 w-8 text-danger-400 mx-auto mb-2" />
+    <p className="text-danger-600 font-medium">No available departures</p>
+    <p className="text-danger-500 text-sm mt-1">Please check back later</p>
   </div>
 )}
 </div>
@@ -874,8 +874,8 @@ const isValidDeparture = (dateString) => {
                     disabled={!selectedDeparture || selectedDeparture.slots_available <= 0}
                     className={`w-full py-4 px-6 rounded-xl font-bold text-lg transition-all duration-200 mb-4 ${
                       !selectedDeparture || selectedDeparture.slots_available <= 0
-                        ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                        : 'bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white shadow-lg hover:shadow-xl transform hover:-translate-y-0.5'
+                        ? 'bg-neutral-300 text-neutral-500 cursor-not-allowed'
+                        : 'bg-gradient-to-r from-success-500 to-primary-600 hover:from-success-600 hover:to-primary-700 text-white shadow-lg hover:shadow-xl transform hover:-translate-y-0.5'
                     }`}
                   >
                     {!user ? "Login to Book" : 
@@ -884,14 +884,14 @@ const isValidDeparture = (dateString) => {
                   </button>
 
                   {!user && (
-                    <p className="text-sm text-gray-500 text-center">
+                    <p className="text-sm text-neutral-500 text-center">
                       Please log in to book this tour
                     </p>
                   )}
 
                   {/* Trust Badges */}
                   <div className="border-t pt-4 mt-4">
-                    <div className="flex items-center justify-center gap-4 text-xs text-gray-500">
+                    <div className="flex items-center justify-center gap-4 text-xs text-neutral-500">
                       <div className="flex items-center gap-1">
                         <Shield className="w-4 h-4" />
                         <span>Secure Booking</span>
@@ -906,41 +906,41 @@ const isValidDeparture = (dateString) => {
               </div>
 
               {/* Quick Info Card */}
-              <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
-                <h4 className="font-normal text-gray-900 mb-4">Tour Details</h4>
+              <div className="bg-white rounded-2xl shadow-sm border border-neutral-200 p-6">
+                <h4 className="font-normal text-neutral-900 mb-4">Tour Details</h4>
                 <div className="space-y-3">
                   {tour.destination && (
                     <div className="flex justify-between items-center">
-                      <span className="font-light text-gray-600">Destination</span>
-                      <span className="font-light text-gray-800">{tour.destination.name}</span>
+                      <span className="font-light text-neutral-600">Destination</span>
+                      <span className="font-light text-neutral-800">{tour.destination.name}</span>
                     </div>
                   )}
                   {tour.category && (
                     <div className="flex justify-between items-center">
-                      <span className="font-light text-gray-600">Category</span>
-                      <span className="font-light text-gray-800">{typeof tour.category === 'object' ? tour.category.name : tour.category}</span>
+                      <span className="font-light text-neutral-600">Category</span>
+                      <span className="font-light text-neutral-800">{typeof tour.category === 'object' ? tour.category.name : tour.category}</span>
                     </div>
                   )}
                   <div className="flex justify-between items-center">
-                    <span className="font-light text-gray-600">Duration</span>
-                    <span className="font-light text-gray-800">{selectedPackage.duration}</span>
+                    <span className="font-light text-neutral-600">Duration</span>
+                    <span className="font-light text-neutral-800">{selectedPackage.duration}</span>
                   </div>
                   {selectedPackage.maxGroupSize && (
                     <div className="flex justify-between items-center">
-                      <span className="font-light text-gray-600">Group Size</span>
-                      <span className="font-light text-gray-800">{selectedPackage.maxGroupSize} people</span>
+                      <span className="font-light text-neutral-600">Group Size</span>
+                      <span className="font-light text-neutral-800">{selectedPackage.maxGroupSize} people</span>
                     </div>
                   )}
                 </div>
               </div>
 
               {/* Support Card */}
-              <div className="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-2xl border border-blue-200 p-6">
-                <h4 className="font-semibold text-blue-900 mb-2">Need Help?</h4>
-                <p className="text-blue-700 text-sm mb-4">
+              <div className="bg-gradient-to-br from-info-50 to-cyan-50 rounded-2xl border border-info-200 p-6">
+                <h4 className="font-semibold text-info-900 mb-2">Need Help?</h4>
+                <p className="text-info-700 text-sm mb-4">
                   Our travel experts are here to assist you
                 </p>
-                <button className="w-full bg-white text-blue-600 border border-blue-300 hover:bg-blue-50 py-3 rounded-xl font-medium transition-colors">
+                <button className="w-full bg-white text-info-600 border border-info-300 hover:bg-info-50 py-3 rounded-xl font-medium transition-colors">
                   Contact Support
                 </button>
               </div>

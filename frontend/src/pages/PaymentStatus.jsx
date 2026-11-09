@@ -115,7 +115,7 @@ export default function PaymentStatus() {
         <div ref={receiptRef}>
           <div className="flex items-center justify-between mb-4">
             <h1 className="text-xl font-semibold">Payment {status === 'paid' ? 'Receipt' : 'Status'}</h1>
-            <span className={`px-3 py-1 rounded text-sm ${status === 'paid' ? 'bg-green-100 text-green-700' : status === 'failed' ? 'bg-red-100 text-red-700' : 'bg-gray-100 text-gray-700'}`}>{status}</span>
+            <span className={`px-3 py-1 rounded text-sm ${status === 'paid' ? 'bg-success-100 text-success-700' : status === 'failed' ? 'bg-danger-100 text-danger-700' : 'bg-neutral-100 text-neutral-700'}`}>{status}</span>
           </div>
 
           {status === "verifying" && <p>Verifying payment...</p>}
@@ -141,13 +141,13 @@ export default function PaymentStatus() {
               {qrDataUrl && (
                 <div className="mt-6 flex flex-col items-center">
                   <div className="text-center mb-3">
-                    <p className="text-sm font-semibold text-gray-800 mb-1">🎫 Digital Receipt QR Code</p>
-                    <p className="text-xs text-gray-600 leading-relaxed">
+                    <p className="text-sm font-semibold text-neutral-800 mb-1">🎫 Digital Receipt QR Code</p>
+                    <p className="text-xs text-neutral-600 leading-relaxed">
                       Scan to view complete receipt details<br/>
-                      <span className="text-[#0A7B83] font-medium">✨ JSON format with all booking information</span>
+                      <span className="text-accent font-medium">✨ JSON format with all booking information</span>
                     </p>
                   </div>
-                  <div className="bg-white p-3 rounded-lg border border-gray-200 shadow-sm">
+                  <div className="bg-white p-3 rounded-lg border border-neutral-200 shadow-sm">
                     <img 
                       src={qrDataUrl} 
                       alt="Receipt QR - Contains JSON receipt data" 
@@ -162,8 +162,8 @@ export default function PaymentStatus() {
 
         {status !== 'verifying' && (
           <div className="mt-6 flex gap-3">
-            <button className="px-4 py-2 bg-emerald-600 text-white rounded" onClick={handleDownload}>Download</button>
-            <button className="px-4 py-2 bg-gray-800 text-white rounded" onClick={() => navigate("/profile")}>Go to Profile</button>
+            <button className="px-4 py-2 bg-primary-600 text-white rounded" onClick={handleDownload}>Download</button>
+            <button className="px-4 py-2 bg-neutral-800 text-white rounded" onClick={() => navigate("/profile")}>Go to Profile</button>
           </div>
         )}
       </div>

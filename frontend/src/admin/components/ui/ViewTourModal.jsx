@@ -29,7 +29,7 @@ const ViewTourModal = ({ isOpen, onClose, tour }) => {
       <ModalFooter>
         <button
           onClick={onClose}
-          className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
+          className="px-4 py-2 text-sm font-medium text-neutral-700 bg-white border border-neutral-300 rounded-lg hover:bg-neutral-50"
         >
           Close
         </button>

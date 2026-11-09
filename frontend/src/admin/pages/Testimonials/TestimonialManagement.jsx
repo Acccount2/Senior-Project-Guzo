@@ -21,20 +21,20 @@ const TestimonialListItem = ({ testimonial, onUpdate, onDelete, onView }) => {
 
   const statusStyles = {
     pending: 'bg-yellow-100 text-yellow-800 border-yellow-300',
-    approved: 'bg-green-100 text-green-800 border-green-300',
-    rejected: 'bg-red-100 text-red-800 border-red-300',
+    approved: 'bg-success-100 text-success-800 border-success-300',
+    rejected: 'bg-danger-100 text-danger-800 border-danger-300',
   };
 
   return (
-    <motion.div layout initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="bg-white rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow duration-300">
+    <motion.div layout initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="bg-white rounded-xl shadow-sm border border-neutral-200 hover:shadow-md transition-shadow duration-300">
       <div className="p-5 flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <div className="w-11 h-11 bg-gray-200 rounded-full flex items-center justify-center font-bold text-lg text-gray-600">
+          <div className="w-11 h-11 bg-neutral-200 rounded-full flex items-center justify-center font-bold text-lg text-neutral-600">
             {name.charAt(0)}
           </div>
           <div>
-            <h4 className="font-semibold text-gray-800">{title}</h4>
-            <p className="text-sm text-gray-500">by {name} for "{trip}"</p>
+            <h4 className="font-semibold text-neutral-800">{title}</h4>
+            <p className="text-sm text-neutral-500">by {name} for "{trip}"</p>
           </div>
         </div>
         <div className="flex items-center gap-4">
@@ -42,19 +42,19 @@ const TestimonialListItem = ({ testimonial, onUpdate, onDelete, onView }) => {
             {status}
           </div>
           <div className="flex items-center gap-2">
-            <button onClick={() => onView(testimonial)} className="p-2 text-gray-500 rounded-full hover:bg-gray-100 hover:text-gray-800 transition-colors"><Eye size={16} /></button>
+            <button onClick={() => onView(testimonial)} className="p-2 text-neutral-500 rounded-full hover:bg-neutral-100 hover:text-neutral-800 transition-colors"><Eye size={16} /></button>
             {status === 'pending' && (
               <>
-                <button onClick={() => handleStatusChange('approved')} className="p-2 bg-green-100 text-green-600 rounded-full hover:bg-green-200 transition-colors"><Check size={16} /></button>
-                <button onClick={() => handleStatusChange('rejected')} className="p-2 bg-red-100 text-red-600 rounded-full hover:bg-red-200 transition-colors"><X size={16} /></button>
+                <button onClick={() => handleStatusChange('approved')} className="p-2 bg-success-100 text-success-600 rounded-full hover:bg-success-200 transition-colors"><Check size={16} /></button>
+                <button onClick={() => handleStatusChange('rejected')} className="p-2 bg-danger-100 text-danger-600 rounded-full hover:bg-danger-200 transition-colors"><X size={16} /></button>
               </>
             )}
             {status === 'approved' && (
-              <button onClick={handleToggleFeature} className={`p-2 rounded-full transition-colors ${isFeatured ? 'bg-yellow-400 text-white' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'}`}>
+              <button onClick={handleToggleFeature} className={`p-2 rounded-full transition-colors ${isFeatured ? 'bg-yellow-400 text-white' : 'bg-neutral-100 text-neutral-500 hover:bg-neutral-200'}`}>
                 <Award size={16} />
               </button>
             )}
-            <button onClick={() => onDelete(_id)} className="p-2 text-gray-500 rounded-full hover:bg-red-100 hover:text-red-500 transition-colors">
+            <button onClick={() => onDelete(_id)} className="p-2 text-neutral-500 rounded-full hover:bg-danger-100 hover:text-danger-500 transition-colors">
               <Trash2 size={16} />
             </button>
           </div>
@@ -82,23 +82,23 @@ const TestimonialDetailModal = ({ testimonial, onClose }) => {
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.9, opacity: 0 }}
         transition={{ type: "spring", damping: 20, stiffness: 200 }}
-        className="bg-gray-50 rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col"
+        className="bg-neutral-50 rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="p-6 border-b border-gray-200">
+        <div className="p-6 border-b border-neutral-200">
           <div className="flex items-start justify-between">
             <div>
-              <h2 className="text-2xl font-bold text-gray-900">{title}</h2>
-              <p className="text-gray-600">Feedback for "{trip}"</p>
+              <h2 className="text-2xl font-bold text-neutral-900">{title}</h2>
+              <p className="text-neutral-600">Feedback for "{trip}"</p>
             </div>
-            <button onClick={onClose} className="p-2 text-gray-500 rounded-full hover:bg-gray-200 transition-colors">
+            <button onClick={onClose} className="p-2 text-neutral-500 rounded-full hover:bg-neutral-200 transition-colors">
               <X size={20} />
             </button>
           </div>
-          <div className="flex items-center gap-6 mt-4 text-sm text-gray-600">
+          <div className="flex items-center gap-6 mt-4 text-sm text-neutral-600">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center font-bold text-gray-600">{name.charAt(0)}</div>
+              <div className="w-8 h-8 bg-neutral-200 rounded-full flex items-center justify-center font-bold text-neutral-600">{name.charAt(0)}</div>
               <span>{name} from {location || 'N/A'}</span>
             </div>
             <div className="flex items-center gap-1">
@@ -116,30 +116,30 @@ const TestimonialDetailModal = ({ testimonial, onClose }) => {
         {/* Content */}
         <div className="overflow-y-auto p-6 space-y-6 flex-1">
           <div>
-            <h4 className="font-semibold text-gray-800 mb-2">Summary</h4>
-            <p className="text-gray-700 bg-white p-4 rounded-lg border">{text}</p>
+            <h4 className="font-semibold text-neutral-800 mb-2">Summary</h4>
+            <p className="text-neutral-700 bg-white p-4 rounded-lg border">{text}</p>
           </div>
 
           {fullExperience?.detailedReview && (
             <div>
-              <h4 className="font-semibold text-gray-800 mb-2 flex items-center gap-2"><BookOpen size={16} /> Detailed Experience</h4>
-              <p className="text-gray-700 leading-relaxed bg-white p-4 rounded-lg border">{fullExperience.detailedReview}</p>
+              <h4 className="font-semibold text-neutral-800 mb-2 flex items-center gap-2"><BookOpen size={16} /> Detailed Experience</h4>
+              <p className="text-neutral-700 leading-relaxed bg-white p-4 rounded-lg border">{fullExperience.detailedReview}</p>
             </div>
           )}
 
           {fullExperience?.travelerTips && (
-            <div className="bg-green-50 border border-green-200 rounded-xl p-4">
-              <h4 className="font-semibold text-green-800 mb-2 flex items-center gap-2"><Check size={16} /> Traveler Tips</h4>
-              <p className="text-green-700">{fullExperience.travelerTips}</p>
+            <div className="bg-success-50 border border-success-200 rounded-xl p-4">
+              <h4 className="font-semibold text-success-800 mb-2 flex items-center gap-2"><Check size={16} /> Traveler Tips</h4>
+              <p className="text-success-700">{fullExperience.travelerTips}</p>
             </div>
           )}
 
           {fullExperience?.highlights && fullExperience.highlights.length > 0 && (
             <div>
-              <h4 className="font-semibold text-gray-800 mb-2 flex items-center gap-2"><Sparkles size={16} /> Highlights</h4>
+              <h4 className="font-semibold text-neutral-800 mb-2 flex items-center gap-2"><Sparkles size={16} /> Highlights</h4>
               <div className="flex flex-wrap gap-2">
                 {fullExperience.highlights.map((highlight, index) => (
-                  <span key={index} className="bg-gray-200 text-gray-800 text-xs font-medium px-2.5 py-1 rounded-full">{highlight}</span>
+                  <span key={index} className="bg-neutral-200 text-neutral-800 text-xs font-medium px-2.5 py-1 rounded-full">{highlight}</span>
                 ))}
               </div>
             </div>
@@ -147,7 +147,7 @@ const TestimonialDetailModal = ({ testimonial, onClose }) => {
 
           {fullExperience?.photos && fullExperience.photos.length > 0 && (
             <div>
-              <h4 className="font-semibold text-gray-800 mb-2 flex items-center gap-2"><Camera size={16} /> Photos</h4>
+              <h4 className="font-semibold text-neutral-800 mb-2 flex items-center gap-2"><Camera size={16} /> Photos</h4>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {fullExperience.photos.map((photo, index) => (
                   <img key={index} src={photo.url} alt={photo.alt || title} className="w-full h-28 object-cover rounded-lg border" />
@@ -157,9 +157,9 @@ const TestimonialDetailModal = ({ testimonial, onClose }) => {
           )}
 
           <div className="grid grid-cols-2 gap-4 text-sm">
-            {fullExperience?.duration && <div className="bg-white p-3 rounded-lg border"><strong className="block text-gray-500">Duration</strong> {fullExperience.duration}</div>}
-            {fullExperience?.accommodation && <div className="bg-white p-3 rounded-lg border"><strong className="block text-gray-500">Accommodation</strong> {fullExperience.accommodation}</div>}
-            {fullExperience?.groupSize && <div className="bg-white p-3 rounded-lg border"><strong className="block text-gray-500">Group Size</strong> {fullExperience.groupSize}</div>}
+            {fullExperience?.duration && <div className="bg-white p-3 rounded-lg border"><strong className="block text-neutral-500">Duration</strong> {fullExperience.duration}</div>}
+            {fullExperience?.accommodation && <div className="bg-white p-3 rounded-lg border"><strong className="block text-neutral-500">Accommodation</strong> {fullExperience.accommodation}</div>}
+            {fullExperience?.groupSize && <div className="bg-white p-3 rounded-lg border"><strong className="block text-neutral-500">Group Size</strong> {fullExperience.groupSize}</div>}
           </div>
         </div>
       </motion.div>
@@ -256,14 +256,14 @@ const TestimonialManagement = () => {
   ];
 
   return (
-    <div className="p-6 bg-gray-50 min-h-full">
+    <div className="p-6 bg-neutral-50 min-h-full">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900">Testimonial Management</h1>
-        <p className="text-gray-600 mt-1">Review, approve, and feature traveler feedback.</p>
+        <h1 className="text-3xl font-bold text-neutral-900">Testimonial Management</h1>
+        <p className="text-neutral-600 mt-1">Review, approve, and feature traveler feedback.</p>
       </div>
 
       {/* Tabs */}
-      <div className="border-b border-gray-200 mb-6">
+      <div className="border-b border-neutral-200 mb-6">
         <nav className="-mb-px flex space-x-6" aria-label="Tabs">
           {tabs.map(tab => (
             <button
@@ -271,14 +271,14 @@ const TestimonialManagement = () => {
               onClick={() => setActiveTab(tab.status)}
               className={`whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors ${
                 activeTab === tab.status
-                  ? 'border-green-600 text-green-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                  ? 'border-success-600 text-success-600'
+                  : 'border-transparent text-neutral-500 hover:text-neutral-700 hover:border-neutral-300'
               }`}
             >
               {tab.name}
               {counts[tab.status] > 0 && (
                 <span className={`ml-2 py-0.5 px-2 rounded-full text-xs font-medium ${
-                  activeTab === tab.status ? 'bg-green-100 text-green-600' : 'bg-gray-100 text-gray-600'
+                  activeTab === tab.status ? 'bg-success-100 text-success-600' : 'bg-neutral-100 text-neutral-600'
                 }`}>
                   {counts[tab.status]}
                 </span>
@@ -292,7 +292,7 @@ const TestimonialManagement = () => {
       <div>
         {loading ? (
           <div className="flex justify-center items-center py-20">
-            <Loader className="animate-spin text-green-600" size={32} />
+            <Loader className="animate-spin text-success-600" size={32} />
           </div>
         ) : (
           <AnimatePresence>
@@ -314,9 +314,9 @@ const TestimonialManagement = () => {
                 animate={{ opacity: 1, y: 0 }}
                 className="text-center py-20 bg-white rounded-xl border border-dashed"
               >
-                <MessageSquare className="mx-auto h-12 w-12 text-gray-400" />
-                <h3 className="mt-2 text-lg font-medium text-gray-900">No {activeTab} testimonials</h3>
-                <p className="mt-1 text-sm text-gray-500">There is no feedback in this category right now.</p>
+                <MessageSquare className="mx-auto h-12 w-12 text-neutral-400" />
+                <h3 className="mt-2 text-lg font-medium text-neutral-900">No {activeTab} testimonials</h3>
+                <p className="mt-1 text-sm text-neutral-500">There is no feedback in this category right now.</p>
               </motion.div>
             )}
           </AnimatePresence>

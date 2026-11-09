@@ -168,8 +168,8 @@ const AdminSidebar = () => {
               onClick={() => handleSubmenuToggle(index, menuType)}
               className={`w-full flex items-center px-4 py-3 text-sm font-medium rounded-xl transition-all duration-200 group ${
                 openSubmenu?.type === menuType && openSubmenu?.index === index
-                  ? "bg-emerald-100 text-emerald-700 shadow-sm"
-                  : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+                  ? "bg-primary-100 text-primary-700 shadow-sm"
+                  : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"
               } ${
                 !isExpanded && !isHovered
                   ? "lg:justify-center"
@@ -179,8 +179,8 @@ const AdminSidebar = () => {
               <span
                 className={`flex-shrink-0 ${
                   openSubmenu?.type === menuType && openSubmenu?.index === index
-                    ? "text-emerald-600"
-                    : "text-gray-500 group-hover:text-gray-700"
+                    ? "text-primary-600"
+                    : "text-neutral-500 group-hover:text-neutral-700"
                 }`}
               >
                 {nav.icon}
@@ -193,7 +193,7 @@ const AdminSidebar = () => {
                   className={`ml-auto w-4 h-4 transition-transform duration-200 ${
                     openSubmenu?.type === menuType &&
                     openSubmenu?.index === index
-                      ? "rotate-180 text-emerald-500"
+                      ? "rotate-180 text-primary-500"
                       : ""
                   }`}
                 />
@@ -205,8 +205,8 @@ const AdminSidebar = () => {
                 to={nav.path}
                 className={`flex items-center px-4 py-3 text-sm font-medium rounded-xl transition-all duration-200 group ${
                   isActive(nav.path)
-                    ? "bg-emerald-100 text-emerald-700 shadow-sm"
-                    : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+                    ? "bg-primary-100 text-primary-700 shadow-sm"
+                    : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"
                 } ${
                   !isExpanded && !isHovered
                     ? "lg:justify-center"
@@ -216,8 +216,8 @@ const AdminSidebar = () => {
                 <span
                   className={`flex-shrink-0 ${
                     isActive(nav.path)
-                      ? "text-emerald-600"
-                      : "text-gray-500 group-hover:text-gray-700"
+                      ? "text-primary-600"
+                      : "text-neutral-500 group-hover:text-neutral-700"
                   }`}
                 >
                   {nav.icon}
@@ -248,8 +248,8 @@ const AdminSidebar = () => {
                       to={subItem.path}
                       className={`block px-4 py-2 text-sm rounded-lg transition-all duration-200 ${
                         isActive(subItem.path)
-                          ? "bg-emerald-50 text-emerald-600 font-medium"
-                          : "text-gray-500 hover:bg-gray-50 hover:text-gray-700"
+                          ? "bg-primary-50 text-primary-600 font-medium"
+                          : "text-neutral-500 hover:bg-neutral-50 hover:text-neutral-700"
                       }`}
                     >
                       {subItem.name}
@@ -266,7 +266,7 @@ const AdminSidebar = () => {
 
   return (
     <aside
-      className={`fixed top-0 left-0 z-40 h-screen bg-white border-r border-gray-200 transition-all duration-300 ease-in-out ${
+      className={`fixed top-0 left-0 z-40 h-screen bg-white border-r border-neutral-200 transition-all duration-300 ease-in-out ${
         isExpanded || isMobileOpen
           ? "w-[280px]"
           : isHovered
@@ -279,22 +279,22 @@ const AdminSidebar = () => {
       <div className="flex flex-col h-full">
         {/* Logo */}
         <div
-          className={`flex items-center px-6 py-6 border-b border-gray-200 ${
+          className={`flex items-center px-6 py-6 border-b border-neutral-200 ${
             !isExpanded && !isHovered ? "lg:justify-center" : "justify-start"
           }`}
         >
           <Link to="/admin" className="flex items-center">
             {isExpanded || isHovered || isMobileOpen ? (
               <div className="flex items-center">
-                <div className="w-8 h-8 bg-emerald-500 rounded-lg flex items-center justify-center">
+                <div className="w-8 h-8 bg-primary-500 rounded-lg flex items-center justify-center">
                   <span className="text-white font-bold text-lg">E</span>
                 </div>
-                <span className="ml-3 text-xl font-bold text-gray-900">
+                <span className="ml-3 text-xl font-bold text-neutral-900">
                   Guzo Admin
                 </span>
               </div>
             ) : (
-              <div className="w-8 h-8 bg-emerald-500 rounded-lg flex items-center justify-center">
+              <div className="w-8 h-8 bg-primary-500 rounded-lg flex items-center justify-center">
                 <span className="text-white font-bold text-lg">E</span>
               </div>
             )}
@@ -306,7 +306,7 @@ const AdminSidebar = () => {
           <nav className="space-y-8">
             <div>
               <h3
-                className={`px-4 text-xs font-semibold text-gray-400 uppercase tracking-wider ${
+                className={`px-4 text-xs font-semibold text-neutral-400 uppercase tracking-wider ${
                   !isExpanded && !isHovered
                     ? "lg:flex lg:justify-center"
                     : "block"
@@ -325,7 +325,7 @@ const AdminSidebar = () => {
 
             <div>
               <h3
-                className={`px-4 text-xs font-semibold text-gray-400 uppercase tracking-wider ${
+                className={`px-4 text-xs font-semibold text-neutral-400 uppercase tracking-wider ${
                   !isExpanded && !isHovered
                     ? "lg:flex lg:justify-center"
                     : "block"
@@ -346,18 +346,18 @@ const AdminSidebar = () => {
 
         {/* Admin Info */}
         {(isExpanded || isHovered || isMobileOpen) && (
-          <div className="px-6 py-4 border-t border-gray-200">
+          <div className="px-6 py-4 border-t border-neutral-200">
             <div className="flex items-center">
-              <div className="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center">
-                <span className="text-sm font-medium text-gray-600">
+              <div className="w-8 h-8 bg-neutral-300 rounded-full flex items-center justify-center">
+                <span className="text-sm font-medium text-neutral-600">
                   {user?.firstName?.[0] || "A"}
                 </span>
               </div>
               <div className="ml-3">
-                <p className="text-sm font-medium text-gray-700">
+                <p className="text-sm font-medium text-neutral-700">
                   {user?.firstName} {user?.lastName}
                 </p>
-                <p className="text-xs text-gray-500">Administrator</p>
+                <p className="text-xs text-neutral-500">Administrator</p>
               </div>
             </div>
           </div>

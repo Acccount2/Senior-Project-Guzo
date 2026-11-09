@@ -71,7 +71,7 @@ const CulturalHeritageList = () => {
   }
 
   if (error) {
-    return <div className="text-red-500 text-center p-4">{error}</div>;
+    return <div className="text-danger-500 text-center p-4">{error}</div>;
   }
 
   return (
@@ -92,11 +92,11 @@ const CulturalHeritageList = () => {
               }}
               className="pl-10 pr-4 py-2 border rounded-lg"
             />
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" size={20} />
           </div>
           <button
             onClick={() => navigate('/admin/cultural-heritage/create')}
-            className="bg-green-600 text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-green-700"
+            className="bg-success-600 text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-success-700"
           >
             <Plus size={20} /> Add New
           </button>
@@ -104,8 +104,8 @@ const CulturalHeritageList = () => {
       </div>
 
       <div className="bg-white shadow-md rounded-lg overflow-x-auto">
-        <table className="w-full text-sm text-left text-gray-500">
-          <thead className="text-xs text-gray-700 uppercase bg-gray-50">
+        <table className="w-full text-sm text-left text-neutral-500">
+          <thead className="text-xs text-neutral-700 uppercase bg-neutral-50">
             <tr>
               <th scope="col" className="px-6 py-3">Title</th>
               <th scope="col" className="px-6 py-3">Category</th>
@@ -117,26 +117,26 @@ const CulturalHeritageList = () => {
           </thead>
           <tbody>
             {items.map((item) => (
-              <tr key={item._id} className="bg-white border-b hover:bg-gray-50">
-                <td className="px-6 py-4 font-medium text-gray-900">{item.title}</td>
+              <tr key={item._id} className="bg-white border-b hover:bg-neutral-50">
+                <td className="px-6 py-4 font-medium text-neutral-900">{item.title}</td>
                 <td className="px-6 py-4">{item.category}</td>
                 <td className="px-6 py-4">{item.location}</td>
                 <td className="px-6 py-4">
-                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${item.featured ? 'bg-yellow-100 text-yellow-800' : 'bg-gray-100 text-gray-800'}`}>
+                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${item.featured ? 'bg-yellow-100 text-yellow-800' : 'bg-neutral-100 text-neutral-800'}`}>
                     {item.featured ? 'Yes' : 'No'}
                   </span>
                 </td>
                 <td className="px-6 py-4">
-                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${item.isPublished ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${item.isPublished ? 'bg-success-100 text-success-800' : 'bg-danger-100 text-danger-800'}`}>
                     {item.isPublished ? 'Published' : 'Draft'}
                   </span>
                 </td>
                 <td className="px-6 py-4 text-right flex justify-end items-center gap-1">
-                  <button onClick={() => handleViewDetails(item)} className="p-2 text-blue-600 hover:bg-blue-100 rounded-full"><Eye size={16} /></button>
-                  <button onClick={() => handleToggleFeatured(item._id)} className={`p-2 hover:bg-gray-200 rounded-full ${item.featured ? 'text-yellow-500' : 'text-gray-400'}`}><Star size={16} fill={item.featured ? 'currentColor' : 'none'} /></button>
-                  <button onClick={() => handleTogglePublish(item._id)} className="p-2 hover:bg-gray-200 rounded-full">{item.isPublished ? <EyeOff size={16} /> : <Eye size={16} />}</button>
-                  <button onClick={() => navigate(`/admin/cultural-heritage/${item._id}/edit`)} className="p-2 hover:bg-gray-200 rounded-full"><Edit size={16} /></button>
-                  <button onClick={() => handleDelete(item._id)} className="p-2 text-red-600 hover:bg-red-100 rounded-full"><Trash2 size={16} /></button>
+                  <button onClick={() => handleViewDetails(item)} className="p-2 text-info-600 hover:bg-info-100 rounded-full"><Eye size={16} /></button>
+                  <button onClick={() => handleToggleFeatured(item._id)} className={`p-2 hover:bg-neutral-200 rounded-full ${item.featured ? 'text-yellow-500' : 'text-neutral-400'}`}><Star size={16} fill={item.featured ? 'currentColor' : 'none'} /></button>
+                  <button onClick={() => handleTogglePublish(item._id)} className="p-2 hover:bg-neutral-200 rounded-full">{item.isPublished ? <EyeOff size={16} /> : <Eye size={16} />}</button>
+                  <button onClick={() => navigate(`/admin/cultural-heritage/${item._id}/edit`)} className="p-2 hover:bg-neutral-200 rounded-full"><Edit size={16} /></button>
+                  <button onClick={() => handleDelete(item._id)} className="p-2 text-danger-600 hover:bg-danger-100 rounded-full"><Trash2 size={16} /></button>
                 </td>
               </tr>
             ))}

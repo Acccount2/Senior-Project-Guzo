@@ -338,10 +338,10 @@ const LocationManagement = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 flex items-center justify-between">
+      <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-6 flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Location Management</h1>
-          <p className="text-gray-600 mt-1">Manage geographic locations and regions</p>
+          <h1 className="text-2xl font-bold text-neutral-900">Location Management</h1>
+          <p className="text-neutral-600 mt-1">Manage geographic locations and regions</p>
         </div>
 
         <div className="flex items-center space-x-3">
@@ -367,22 +367,22 @@ const LocationManagement = () => {
       {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div className="bg-white rounded-lg p-6 border">
-          <div className="text-sm text-gray-600">Total Locations</div>
+          <div className="text-sm text-neutral-600">Total Locations</div>
           <div className="text-2xl font-bold">{statsLoading ? "..." : stats.total}</div>
         </div>
 
         <div className="bg-white rounded-lg p-6 border">
-          <div className="text-sm text-gray-600">Regions</div>
+          <div className="text-sm text-neutral-600">Regions</div>
           <div className="text-2xl font-bold">{statsLoading ? "..." : Object.keys(stats.byRegion).length}</div>
         </div>
 
         {/* <div className="bg-white rounded-lg p-6 border">
-          <div className="text-sm text-gray-600">Avg Destinations</div>
+          <div className="text-sm text-neutral-600">Avg Destinations</div>
           <div className="text-2xl font-bold">{statsLoading ? "..." : stats.avgDestinations}</div>
         </div> */}
 
         <div className="bg-white rounded-lg p-6 border">
-          <div className="text-sm text-gray-600">Recently Added (7d)</div>
+          <div className="text-sm text-neutral-600">Recently Added (7d)</div>
           <div className="text-2xl font-bold">
             {statsLoading ? "..." : locations.filter(l => new Date(l.createdAt) > new Date(Date.now() - 7*24*3600*1000)).length}
           </div>
@@ -441,7 +441,7 @@ const LocationManagement = () => {
 
       {/* Bulk actions */}
       {selectedLocations.length > 0 && (
-        <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-4">
+        <div className="bg-primary-50 border border-primary-200 rounded-lg p-4">
           <div className="flex items-center justify-between">
             <div>
               <strong>{selectedLocations.length}</strong> selected
@@ -491,15 +491,15 @@ const LocationManagement = () => {
                 <TableCell>{new Date(loc.createdAt).toLocaleDateString()}</TableCell>
                 <TableActionCell>
                   <div className="flex items-center space-x-2">
-                    <button onClick={() => { setViewLocation(loc); setIsViewOpen(true); }} className="p-1 text-gray-400 hover:text-gray-600 rounded" title="View">
+                    <button onClick={() => { setViewLocation(loc); setIsViewOpen(true); }} className="p-1 text-neutral-400 hover:text-neutral-600 rounded" title="View">
                       <EyeIcon />
                     </button>
 
-                    <button onClick={() => openEditModal(loc)} className="p-1 text-emerald-600 hover:text-emerald-700 rounded" title="Edit">
+                    <button onClick={() => openEditModal(loc)} className="p-1 text-primary-600 hover:text-primary-700 rounded" title="Edit">
                       <EditIcon />
                     </button>
 
-                    <button onClick={() => { setLocationToDelete(loc); setShowDeleteConfirm(true); }} className="p-1 text-red-600 hover:text-red-700 rounded" title="Delete">
+                    <button onClick={() => { setLocationToDelete(loc); setShowDeleteConfirm(true); }} className="p-1 text-danger-600 hover:text-danger-700 rounded" title="Delete">
                       <DeleteIcon />
                     </button>
                   </div>

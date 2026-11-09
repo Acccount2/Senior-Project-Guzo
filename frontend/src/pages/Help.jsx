@@ -4,16 +4,16 @@ import { HelpCircle, Search, ChevronDown, ChevronUp, Shield, CreditCard, Map, Sh
 const FAQItem = ({ question, answer }) => {
   const [open, setOpen] = useState(false);
   return (
-    <div className="border border-gray-200 rounded-xl overflow-hidden">
+    <div className="border border-neutral-200 rounded-xl overflow-hidden">
       <button
         onClick={() => setOpen((o) => !o)}
-        className="w-full flex items-center justify-between p-4 text-left hover:bg-gray-50"
+        className="w-full flex items-center justify-between p-4 text-left hover:bg-neutral-50"
       >
-        <span className="font-medium text-gray-900">{question}</span>
-        {open ? <ChevronUp className="h-4 w-4 text-gray-500" /> : <ChevronDown className="h-4 w-4 text-gray-500" />}
+        <span className="font-medium text-neutral-900">{question}</span>
+        {open ? <ChevronUp className="h-4 w-4 text-neutral-500" /> : <ChevronDown className="h-4 w-4 text-neutral-500" />}
       </button>
       {open && (
-        <div className="px-4 pb-4 text-gray-600 text-sm leading-relaxed bg-white">
+        <div className="px-4 pb-4 text-neutral-600 text-sm leading-relaxed bg-white">
           {typeof answer === 'string' ? (
             <p>{answer}</p>
           ) : (
@@ -30,14 +30,14 @@ const FAQItem = ({ question, answer }) => {
 };
 
 const Section = ({ icon: Icon, title, description, children }) => (
-  <div className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm">
+  <div className="bg-white rounded-2xl border border-neutral-100 p-6 shadow-sm">
     <div className="flex items-start gap-3 mb-4">
-      <div className="p-2 rounded-lg bg-green-100">
-        <Icon className="h-5 w-5 text-green-700" />
+      <div className="p-2 rounded-lg bg-success-100">
+        <Icon className="h-5 w-5 text-success-700" />
       </div>
       <div>
-        <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
-        {description && <p className="text-sm text-gray-600 mt-1">{description}</p>}
+        <h3 className="text-lg font-semibold text-neutral-900">{title}</h3>
+        {description && <p className="text-sm text-neutral-600 mt-1">{description}</p>}
       </div>
     </div>
     <div className="space-y-3">{children}</div>
@@ -135,16 +135,16 @@ export default function Help() {
   const totalMatches = Object.values(filtered).reduce((sum, arr) => sum + arr.length, 0);
 
   return (
-    <section className="pt-24 pb-16 bg-gray-50 min-h-screen">
+    <section className="pt-24 pb-16 bg-neutral-50 min-h-screen">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="text-center mb-10">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-green-100 text-green-800 text-sm font-medium mb-4">
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-success-100 text-success-800 text-sm font-medium mb-4">
             <HelpCircle className="h-4 w-4" />
             Help Center
           </div>
-          <h1 className="text-3xl md:text-4xl font-bold text-gray-900">How can we help?</h1>
-          <p className="text-gray-600 mt-2 max-w-2xl mx-auto">
+          <h1 className="text-3xl md:text-4xl font-bold text-neutral-900">How can we help?</h1>
+          <p className="text-neutral-600 mt-2 max-w-2xl mx-auto">
             Answers to common questions about browsing, booking, payments, itineraries, and policies.
           </p>
         </div>
@@ -152,17 +152,17 @@ export default function Help() {
         {/* Search (static UI) */}
         <div className="max-w-2xl mx-auto mb-10">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400" />
             <input
               type="text"
               placeholder="Search help topics..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-transparent"
+              className="w-full pl-10 pr-4 py-3 bg-white border border-neutral-200 rounded-xl focus:ring-2 focus:ring-success-500 focus:border-transparent"
             />
           </div>
           {query && (
-            <p className="mt-2 text-sm text-gray-500">{totalMatches} result{totalMatches === 1 ? '' : 's'} found</p>
+            <p className="mt-2 text-sm text-neutral-500">{totalMatches} result{totalMatches === 1 ? '' : 's'} found</p>
           )}
         </div>
 
@@ -205,24 +205,24 @@ export default function Help() {
           </Section>
 
           {query && totalMatches === 0 && (
-            <div className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm">
-              <p className="text-gray-600">No results. Try different keywords like “payment”, “refund”, or “itinerary”.</p>
+            <div className="bg-white rounded-2xl border border-neutral-100 p-6 shadow-sm">
+              <p className="text-neutral-600">No results. Try different keywords like “payment”, “refund”, or “itinerary”.</p>
             </div>
           )}
 
-          <div className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm">
+          <div className="bg-white rounded-2xl border border-neutral-100 p-6 shadow-sm">
             <div className="flex items-start gap-3 mb-4">
-              <div className="p-2 rounded-lg bg-green-100">
-                <FileText className="h-5 w-5 text-green-700" />
+              <div className="p-2 rounded-lg bg-success-100">
+                <FileText className="h-5 w-5 text-success-700" />
               </div>
               <div>
-                <h3 className="text-lg font-semibold text-gray-900">Policies & Contact</h3>
-                <p className="text-sm text-gray-600 mt-1">Find our policies or reach out to us directly</p>
+                <h3 className="text-lg font-semibold text-neutral-900">Policies & Contact</h3>
+                <p className="text-sm text-neutral-600 mt-1">Find our policies or reach out to us directly</p>
               </div>
             </div>
-            <div className="space-y-3 text-sm text-gray-700">
+            <div className="space-y-3 text-sm text-neutral-700">
               <p>Privacy Policy, Terms of Service, and Cookie Policy are linked in the footer.</p>
-              <p className="flex items-center gap-2"><Mail className="h-4 w-4 text-green-700" /> Contact: hello@guzo.com</p>
+              <p className="flex items-center gap-2"><Mail className="h-4 w-4 text-success-700" /> Contact: hello@guzo.com</p>
             </div>
           </div>
         </div>

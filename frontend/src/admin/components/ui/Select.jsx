@@ -22,20 +22,20 @@ const Select = ({
 
   const variants = {
     filled: {
-      light: "bg-gray-50 border-gray-200",
-      primary: "bg-blue-500 text-white border-blue-500",
-      success: "bg-green-500 text-white border-green-500",
-      error: "bg-red-500 text-white border-red-500",
+      light: "bg-neutral-50 border-neutral-200",
+      primary: "bg-info-500 text-white border-info-500",
+      success: "bg-success-500 text-white border-success-500",
+      error: "bg-danger-500 text-white border-danger-500",
       warning: "bg-yellow-500 text-white border-yellow-500",
-      dark: "bg-gray-800 text-white border-gray-800",
+      dark: "bg-neutral-800 text-white border-neutral-800",
     },
     outlined: {
-      light: "bg-white border-gray-300",
-      primary: "bg-white border-blue-500 text-blue-500",
-      success: "bg-white border-green-500 text-green-500",
-      error: "bg-white border-red-500 text-red-500",
+      light: "bg-white border-neutral-300",
+      primary: "bg-white border-info-500 text-info-500",
+      success: "bg-white border-success-500 text-success-500",
+      error: "bg-white border-danger-500 text-danger-500",
       warning: "bg-white border-yellow-500 text-yellow-500",
-      dark: "bg-white border-gray-800 text-gray-800",
+      dark: "bg-white border-neutral-800 text-neutral-800",
     },
   };
 

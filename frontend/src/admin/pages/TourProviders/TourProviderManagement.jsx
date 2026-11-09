@@ -143,22 +143,22 @@ const handleVerify = async (providerId) => {
 
   const getStatusBadge = (isVerified) => {
     return isVerified 
-      ? 'bg-green-100 text-green-800 border-green-200' 
+      ? 'bg-success-100 text-success-800 border-success-200' 
       : 'bg-yellow-100 text-yellow-800 border-yellow-200';
   };
 
   const getRatingColor = (rating) => {
-    if (!rating) return 'text-gray-400';
-    if (rating >= 4.5) return 'text-green-600';
-    if (rating >= 4.0) return 'text-blue-600';
+    if (!rating) return 'text-neutral-400';
+    if (rating >= 4.5) return 'text-success-600';
+    if (rating >= 4.0) return 'text-info-600';
     if (rating >= 3.0) return 'text-yellow-600';
-    return 'text-red-600';
+    return 'text-danger-600';
   };
 
   if (loading && !providers.length) {
     return (
       <div className="flex justify-center items-center h-96">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-success-600"></div>
       </div>
     );
   }
@@ -168,8 +168,8 @@ const handleVerify = async (providerId) => {
       {/* Header Section */}
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Tour Provider Management</h1>
-          <p className="text-gray-600 mt-2">Manage and monitor all tour providers in one place</p>
+          <h1 className="text-3xl font-bold text-neutral-900">Tour Provider Management</h1>
+          <p className="text-neutral-600 mt-2">Manage and monitor all tour providers in one place</p>
         </div>
         <div className="flex flex-wrap gap-3">
           <Button
@@ -200,34 +200,34 @@ const handleVerify = async (providerId) => {
       {/* Stats Cards */}
       {stats && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+          <div className="bg-white rounded-xl p-6 shadow-sm border border-neutral-100">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">Total Providers</p>
-                <p className="text-2xl font-bold text-gray-900">{stats.totalProviders || 0}</p>
+                <p className="text-sm font-medium text-neutral-600">Total Providers</p>
+                <p className="text-2xl font-bold text-neutral-900">{stats.totalProviders || 0}</p>
               </div>
-              <div className="p-3 bg-blue-50 rounded-lg">
-                <ChartBarIcon className="w-6 h-6 text-blue-600" />
+              <div className="p-3 bg-info-50 rounded-lg">
+                <ChartBarIcon className="w-6 h-6 text-info-600" />
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+          <div className="bg-white rounded-xl p-6 shadow-sm border border-neutral-100">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">Verified</p>
-                <p className="text-2xl font-bold text-green-600">{stats.verifiedProviders || 0}</p>
+                <p className="text-sm font-medium text-neutral-600">Verified</p>
+                <p className="text-2xl font-bold text-success-600">{stats.verifiedProviders || 0}</p>
               </div>
-              <div className="p-3 bg-green-50 rounded-lg">
-                <CheckCircleIcon className="w-6 h-6 text-green-600" />
+              <div className="p-3 bg-success-50 rounded-lg">
+                <CheckCircleIcon className="w-6 h-6 text-success-600" />
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+          <div className="bg-white rounded-xl p-6 shadow-sm border border-neutral-100">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">Pending</p>
+                <p className="text-sm font-medium text-neutral-600">Pending</p>
                 <p className="text-2xl font-bold text-yellow-600">{stats.totalProviders - stats.verifiedProviders || 0}</p>
               </div>
               <div className="p-3 bg-yellow-50 rounded-lg">
@@ -236,10 +236,10 @@ const handleVerify = async (providerId) => {
             </div>
           </div>
 
-          {/* <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+          {/* <div className="bg-white rounded-xl p-6 shadow-sm border border-neutral-100">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">Avg Rating</p>
+                <p className="text-sm font-medium text-neutral-600">Avg Rating</p>
                 <p className="text-2xl font-bold text-purple-600">{stats.avgRating ? stats.avgRating.toFixed(1) : 'N/A'}</p>
               </div>
               <div className="p-3 bg-purple-50 rounded-lg">
@@ -250,13 +250,13 @@ const handleVerify = async (providerId) => {
         </div>
       )}
 {/* Enhanced Modern Filters Section */}
-<div className="bg-white rounded-2xl p-6 shadow-lg border border-gray-100">
+<div className="bg-white rounded-2xl p-6 shadow-lg border border-neutral-100">
   <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6">
     <div>
-      <h3 className="text-xl font-semibold text-gray-900 bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent">
+      <h3 className="text-xl font-semibold text-neutral-900 bg-gradient-to-r from-neutral-900 to-neutral-700 bg-clip-text text-transparent">
         Advanced Filters
       </h3>
-      <p className="text-sm text-gray-500 mt-1">
+      <p className="text-sm text-neutral-500 mt-1">
         Refine your search with precision filters
       </p>
     </div>
@@ -265,7 +265,7 @@ const handleVerify = async (providerId) => {
       <Button
         variant="ghost"
         size="sm"
-        className="group hover:bg-gray-50 transition-all duration-200"
+        className="group hover:bg-neutral-50 transition-all duration-200"
         onClick={() => {
           setFilters({
             page: 1,
@@ -288,7 +288,7 @@ const handleVerify = async (providerId) => {
           <div className="relative">
             <FilterIcon className="w-4 h-4" />
             {filters.status !== 'all' || filters.country || filters.sort !== 'newest' ? (
-              <span className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+              <span className="absolute -top-1 -right-1 w-2 h-2 bg-danger-500 rounded-full"></span>
             ) : null}
           </div>
         }
@@ -297,7 +297,7 @@ const handleVerify = async (providerId) => {
       >
         {showFilters ? 'Hide Filters' : 'Show Filters'}
         {(filters.status !== 'all' || filters.country || filters.sort !== 'newest') && (
-          <span className="ml-1.5 bg-green-100 text-green-800 text-xs px-2 py-0.5 rounded-full">
+          <span className="ml-1.5 bg-success-100 text-success-800 text-xs px-2 py-0.5 rounded-full">
             Active
           </span>
         )}
@@ -308,15 +308,15 @@ const handleVerify = async (providerId) => {
   {/* Main Search Bar */}
   <div className="relative group">
     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-      <SearchIcon className="h-5 w-5 text-gray-400 group-focus-within:text-green-500 transition-colors duration-200" />
+      <SearchIcon className="h-5 w-5 text-neutral-400 group-focus-within:text-success-500 transition-colors duration-200" />
     </div>
     <input
       type="text"
       value={filters.search}
       onChange={(e) => handleFilterChange('search', e.target.value)}
       placeholder="Search providers, locations, specialties..."
-      className="w-full pl-10 pr-12 py-4 border border-gray-200 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-transparent 
-                 transition-all duration-200 placeholder-gray-400 text-gray-900 bg-gray-50/50
+      className="w-full pl-10 pr-12 py-4 border border-neutral-200 rounded-xl focus:ring-2 focus:ring-success-500 focus:border-transparent 
+                 transition-all duration-200 placeholder-neutral-400 text-neutral-900 bg-neutral-50/50
                  hover:bg-white hover:shadow-sm focus:bg-white focus:shadow-md"
     />
     {filters.search && (
@@ -324,23 +324,23 @@ const handleVerify = async (providerId) => {
         onClick={() => handleFilterChange('search', '')}
         className="absolute inset-y-0 right-0 pr-3 flex items-center"
       >
-        <XIcon className="h-5 w-5 text-gray-400 hover:text-gray-600 transition-colors duration-200" />
+        <XIcon className="h-5 w-5 text-neutral-400 hover:text-neutral-600 transition-colors duration-200" />
       </button>
     )}
   </div>
 
   {/* Advanced Filters Panel */}
   {showFilters && (
-    <div className="mt-6 pt-6 border-t border-gray-200 animate-fadeIn">
+    <div className="mt-6 pt-6 border-t border-neutral-200 animate-fadeIn">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
         
         {/* Status Filter */}
         <div className="space-y-2">
-          <label className=" text-sm font-medium text-gray-700 flex items-center gap-2">
-            <span className="w-2 h-2 bg-green-500 rounded-full"></span>
+          <label className=" text-sm font-medium text-neutral-700 flex items-center gap-2">
+            <span className="w-2 h-2 bg-success-500 rounded-full"></span>
             Verification Status
           </label>
-          <div className="bg-gray-50/50 p-3 rounded-xl border border-gray-200">
+          <div className="bg-neutral-50/50 p-3 rounded-xl border border-neutral-200">
             {['all', 'verified', 'pending'].map((status) => (
               <label key={status} className="flex items-center gap-3 py-2 cursor-pointer group">
                 <div className="relative">
@@ -352,17 +352,17 @@ const handleVerify = async (providerId) => {
                     onChange={(e) => handleFilterChange('status', e.target.value)}
                     className="sr-only"
                   />
-                  <div className={`w-4 h-4 rounded-full border-2 transition-all duration-200 group-hover:border-green-400 ${
+                  <div className={`w-4 h-4 rounded-full border-2 transition-all duration-200 group-hover:border-success-400 ${
                     filters.status === status 
-                      ? 'border-green-500 bg-green-500 ring-2 ring-green-200' 
-                      : 'border-gray-300 bg-white'
+                      ? 'border-success-500 bg-success-500 ring-2 ring-success-200' 
+                      : 'border-neutral-300 bg-white'
                   }`}>
                     {filters.status === status && (
                       <div className="w-1.5 h-1.5 bg-white rounded-full mx-auto mt-0.5"></div>
                     )}
                   </div>
                 </div>
-                <span className="text-sm text-gray-700 capitalize group-hover:text-gray-900 transition-colors duration-200">
+                <span className="text-sm text-neutral-700 capitalize group-hover:text-neutral-900 transition-colors duration-200">
                   {status === 'all' ? 'All Status' : status}
                 </span>
               </label>
@@ -372,7 +372,7 @@ const handleVerify = async (providerId) => {
 
         {/* Sort Filter */}
         <div className="space-y-2">
-          <label className=" text-sm font-medium text-gray-700 flex items-center gap-2">
+          <label className=" text-sm font-medium text-neutral-700 flex items-center gap-2">
             <span className="w-2 h-2 bg-purple-500 rounded-full"></span>
             Sort By
           </label>
@@ -380,7 +380,7 @@ const handleVerify = async (providerId) => {
             <select
               value={filters.sort}
               onChange={(e) => handleFilterChange('sort', e.target.value)}
-              className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 
+              className="w-full px-4 py-3 border border-neutral-200 rounded-xl focus:ring-2 focus:ring-purple-500 
                          focus:border-transparent bg-white appearance-none cursor-pointer
                          transition-all duration-200 hover:shadow-sm focus:shadow-md"
             >
@@ -391,7 +391,7 @@ const handleVerify = async (providerId) => {
               <option value="name_desc">Company Name (Z-A)</option>
             </select>
             <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-              <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-4 h-4 text-neutral-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
               </svg>
             </div>
@@ -402,26 +402,26 @@ const handleVerify = async (providerId) => {
 
       {/* Active Filters Badges */}
       {(filters.status !== 'all' || filters.country || filters.sort !== 'newest' || filters.minRating) && (
-        <div className="mt-6 pt-4 border-t border-gray-200">
+        <div className="mt-6 pt-4 border-t border-neutral-200">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-sm text-gray-500">Active filters:</span>
+            <span className="text-sm text-neutral-500">Active filters:</span>
             {filters.status !== 'all' && (
-              <span className="inline-flex items-center gap-1 px-3 py-1 bg-green-100 text-green-800 text-sm rounded-full">
+              <span className="inline-flex items-center gap-1 px-3 py-1 bg-success-100 text-success-800 text-sm rounded-full">
                 Status: {filters.status}
                 <button
                   onClick={() => handleFilterChange('status', 'all')}
-                  className="hover:text-green-900"
+                  className="hover:text-success-900"
                 >
                   <XIcon className="w-3 h-3" />
                 </button>
               </span>
             )}
             {filters.country && (
-              <span className="inline-flex items-center gap-1 px-3 py-1 bg-blue-100 text-blue-800 text-sm rounded-full">
+              <span className="inline-flex items-center gap-1 px-3 py-1 bg-info-100 text-info-800 text-sm rounded-full">
                 Country: {filters.country}
                 <button
                   onClick={() => handleFilterChange('country', '')}
-                  className="hover:text-blue-900"
+                  className="hover:text-info-900"
                 >
                   <XIcon className="w-3 h-3" />
                 </button>
@@ -456,8 +456,8 @@ const handleVerify = async (providerId) => {
   )}
 
   {/* Quick Stats */}
-  <div className="mt-4 pt-4 border-t border-gray-200">
-    <div className="flex items-center justify-between text-xs text-gray-500">
+  <div className="mt-4 pt-4 border-t border-neutral-200">
+    <div className="flex items-center justify-between text-xs text-neutral-500">
       <span>Showing {providers.length} of {pagination.total} providers</span>
       <span>Last updated: {new Date().toLocaleTimeString()}</span>
     </div>
@@ -466,22 +466,22 @@ const handleVerify = async (providerId) => {
 
 
       {/* Providers Table */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+      <div className="bg-white rounded-xl shadow-sm border border-neutral-100 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full">
-            <thead className="bg-gray-50">
+            <thead className="bg-neutral-50">
               <tr>
-                <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Company</th>
-                <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Contact Info</th>
-                <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Location</th>
-                {/* <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Rating</th> */}
-                <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                <th className="px-6 py-4 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">Company</th>
+                <th className="px-6 py-4 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">Contact Info</th>
+                <th className="px-6 py-4 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">Location</th>
+                {/* <th className="px-6 py-4 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">Rating</th> */}
+                <th className="px-6 py-4 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">Status</th>
+                <th className="px-6 py-4 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
+            <tbody className="divide-y divide-neutral-200">
               {providers.map(provider => (
-                <tr key={provider._id} className="hover:bg-gray-50 transition-colors duration-150">
+                <tr key={provider._id} className="hover:bg-neutral-50 transition-colors duration-150">
                   <td className="px-6 py-4">
                     <div className="flex items-center space-x-4">
                       <div className="flex-shrink-0">
@@ -492,25 +492,25 @@ const handleVerify = async (providerId) => {
                             alt={provider.companyName} 
                           />
                         ) : (
-                          <div className="h-12 w-12 rounded-lg bg-gradient-to-br from-blue-100 to-blue-200 border flex items-center justify-center">
-                            <span className="text-lg font-bold text-blue-600">
+                          <div className="h-12 w-12 rounded-lg bg-gradient-to-br from-info-100 to-info-200 border flex items-center justify-center">
+                            <span className="text-lg font-bold text-info-600">
                               {provider.companyName.charAt(0).toUpperCase()}
                             </span>
                           </div>
                         )}
                       </div>
                       <div>
-                        <div className="text-sm font-semibold text-gray-900">{provider.companyName}</div>
-                        <div className="text-xs text-gray-500">Reg: {provider.businessRegistrationNumber}</div>
+                        <div className="text-sm font-semibold text-neutral-900">{provider.companyName}</div>
+                        <div className="text-xs text-neutral-500">Reg: {provider.businessRegistrationNumber}</div>
                         {provider.specialties && provider.specialties.length > 0 && (
                           <div className="flex flex-wrap gap-1 mt-1">
                             {provider.specialties.slice(0, 2).map((specialty, index) => (
-                              <span key={index} className="px-2 py-1 bg-gray-100 text-xs text-gray-600 rounded-full">
+                              <span key={index} className="px-2 py-1 bg-neutral-100 text-xs text-neutral-600 rounded-full">
                                 {specialty}
                               </span>
                             ))}
                             {provider.specialties.length > 2 && (
-                              <span className="px-2 py-1 bg-gray-100 text-xs text-gray-600 rounded-full">
+                              <span className="px-2 py-1 bg-neutral-100 text-xs text-neutral-600 rounded-full">
                                 +{provider.specialties.length - 2} more
                               </span>
                             )}
@@ -520,23 +520,23 @@ const handleVerify = async (providerId) => {
                     </div>
                   </td>
                   <td className="px-6 py-4">
-                    <div className="text-sm text-gray-900">{provider.contactPerson.firstName} {provider.contactPerson.lastName}</div>
-                    <div className="text-sm text-gray-500">{provider.contactPerson.email}</div>
-                    <div className="text-sm text-gray-500">{provider.contactPerson.phone}</div>
+                    <div className="text-sm text-neutral-900">{provider.contactPerson.firstName} {provider.contactPerson.lastName}</div>
+                    <div className="text-sm text-neutral-500">{provider.contactPerson.email}</div>
+                    <div className="text-sm text-neutral-500">{provider.contactPerson.phone}</div>
                   </td>
                   <td className="px-6 py-4">
-                    <div className="text-sm text-gray-900">
+                    <div className="text-sm text-neutral-900">
                       {provider.businessAddress.city}, {provider.businessAddress.state}
                     </div>
-                    <div className="text-sm text-gray-500">{provider.businessAddress.country}</div>
+                    <div className="text-sm text-neutral-500">{provider.businessAddress.country}</div>
                   </td>
                   {/* <td className="px-6 py-4">
                     <div className={`text-lg font-bold ${getRatingColor(provider.rating)}`}>
                       {provider.rating || 'N/A'}
-                      {provider.rating && <span className="text-xs text-gray-400">/5</span>}
+                      {provider.rating && <span className="text-xs text-neutral-400">/5</span>}
                     </div>
                     {provider.reviewCount > 0 && (
-                      <div className="text-xs text-gray-500">{provider.reviewCount} reviews</div>
+                      <div className="text-xs text-neutral-500">{provider.reviewCount} reviews</div>
                     )}
                   </td> */}
                   <td className="px-6 py-4">
@@ -548,7 +548,7 @@ const handleVerify = async (providerId) => {
                     <div className="flex items-center space-x-2">
                       <button
                         onClick={() => setSelectedProvider(provider)}
-                        className="p-2 text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                        className="p-2 text-neutral-600 hover:text-info-600 hover:bg-info-50 rounded-lg transition-colors"
                         title="View Details"
                       >
                         <EyeIcon className="w-4 h-4" />
@@ -557,7 +557,7 @@ const handleVerify = async (providerId) => {
                       {!provider.isVerified && (
                         <button
                           onClick={() => handleVerify(provider._id)}
-                          className="p-2 text-gray-600 hover:text-green-600 hover:bg-green-50 rounded-lg transition-colors"
+                          className="p-2 text-neutral-600 hover:text-success-600 hover:bg-success-50 rounded-lg transition-colors"
                           title="Verify Provider"
                         >
                           <CheckCircleIcon className="w-4 h-4" />
@@ -566,7 +566,7 @@ const handleVerify = async (providerId) => {
                       
                       <Link
                         to={`/admin/tour-providers/${provider._id}/edit`}
-                        className="p-2 text-gray-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+                        className="p-2 text-neutral-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
                         title="Edit Provider"
                       >
                         <PencilIcon className="w-4 h-4" />
@@ -574,7 +574,7 @@ const handleVerify = async (providerId) => {
                       
                       <Link
                         to={`/admin/tour-providers/${provider._id}/tours`}
-                        className="p-2 text-gray-600 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition-colors"
+                        className="p-2 text-neutral-600 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition-colors"
                         title="View Tours"
                       >
                         <span className="text-sm font-medium">Tours</span>
@@ -582,7 +582,7 @@ const handleVerify = async (providerId) => {
                       
                       <button
                         onClick={() => handleDelete(provider._id)}
-                        className="p-2 text-gray-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                        className="p-2 text-neutral-600 hover:text-danger-600 hover:bg-danger-50 rounded-lg transition-colors"
                         title="Delete Provider"
                       >
                         <TrashIcon className="w-4 h-4" />
@@ -597,7 +597,7 @@ const handleVerify = async (providerId) => {
 
         {providers.length === 0 && !loading && (
           <div className="text-center py-12">
-            <div className="text-gray-400 mb-4">No tour providers found</div>
+            <div className="text-neutral-400 mb-4">No tour providers found</div>
             <Link to="/admin/tour-providers/create">
               <Button startIcon={<PlusIcon />}>Add Your First Provider</Button>
             </Link>
@@ -607,9 +607,9 @@ const handleVerify = async (providerId) => {
 
       {/* Pagination */}
       {pagination.totalPages && pagination.totalPages > 1 && (
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+        <div className="bg-white rounded-xl p-6 shadow-sm border border-neutral-100">
           <div className="flex flex-col sm:flex-row items-center justify-between space-y-4 sm:space-y-0">
-            <div className="text-sm text-gray-700">
+            <div className="text-sm text-neutral-700">
               Showing <span className="font-semibold">{(filters.page - 1) * filters.limit + 1}</span> to{' '}
               <span className="font-semibold">{Math.min(filters.page * filters.limit, pagination.total)}</span> of{' '}
               <span className="font-semibold">{pagination.total}</span> results
@@ -655,11 +655,11 @@ const handleVerify = async (providerId) => {
     <div className="bg-white rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto shadow-xl">
       
       {/* Modal Header */}
-      <div className="sticky top-0 bg-white border-b border-gray-200 p-6 flex justify-between items-center rounded-t-2xl">
-        <h3 className="text-xl font-semibold text-gray-900">Provider Details</h3>
+      <div className="sticky top-0 bg-white border-b border-neutral-200 p-6 flex justify-between items-center rounded-t-2xl">
+        <h3 className="text-xl font-semibold text-neutral-900">Provider Details</h3>
         <button
           onClick={() => setSelectedProvider(null)}
-          className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+          className="p-2 hover:bg-neutral-100 rounded-lg transition-colors"
         >
           <XIcon className="w-5 h-5" />
         </button>
@@ -677,14 +677,14 @@ const handleVerify = async (providerId) => {
             />
           )}
           <div className="flex-1">
-            <h4 className="text-2xl font-bold text-gray-900">{selectedProvider?.companyName || 'N/A'}</h4>
-            <p className="text-gray-600 mt-1">{selectedProvider?.description || 'No description provided'}</p>
+            <h4 className="text-2xl font-bold text-neutral-900">{selectedProvider?.companyName || 'N/A'}</h4>
+            <p className="text-neutral-600 mt-1">{selectedProvider?.description || 'No description provided'}</p>
             <div className="flex flex-wrap gap-2 mt-3">
               <span className={`px-3 py-1 rounded-full text-sm font-medium border ${getStatusBadge(selectedProvider?.isVerified)}`}>
                 {selectedProvider?.isVerified ? 'Verified' : 'Pending Verification'}
               </span>
               {/* {selectedProvider?.rating && (
-                <span className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium">
+                <span className="px-3 py-1 bg-info-100 text-info-800 rounded-full text-sm font-medium">
                   ⭐ {selectedProvider.rating} ({selectedProvider.reviewCount || 0} reviews)
                 </span>
               )} */}
@@ -697,24 +697,24 @@ const handleVerify = async (providerId) => {
 
           {/* Contact Information */}
           <div className="space-y-4">
-            <h5 className="text-lg font-semibold text-gray-900">Contact Information</h5>
+            <h5 className="text-lg font-semibold text-neutral-900">Contact Information</h5>
             <div className="space-y-2">
               <div>
-                <span className="text-sm font-medium text-gray-600">Contact Person:</span>
-                <p className="text-gray-900">{selectedProvider?.contactPerson?.firstName || ''} {selectedProvider?.contactPerson?.lastName || ''}</p>
+                <span className="text-sm font-medium text-neutral-600">Contact Person:</span>
+                <p className="text-neutral-900">{selectedProvider?.contactPerson?.firstName || ''} {selectedProvider?.contactPerson?.lastName || ''}</p>
               </div>
               <div>
-                <span className="text-sm font-medium text-gray-600">Email:</span>
-                <p className="text-gray-900">{selectedProvider?.contactPerson?.email || 'N/A'}</p>
+                <span className="text-sm font-medium text-neutral-600">Email:</span>
+                <p className="text-neutral-900">{selectedProvider?.contactPerson?.email || 'N/A'}</p>
               </div>
               <div>
-                <span className="text-sm font-medium text-gray-600">Phone:</span>
-                <p className="text-gray-900">{selectedProvider?.contactPerson?.phone || 'N/A'}</p>
+                <span className="text-sm font-medium text-neutral-600">Phone:</span>
+                <p className="text-neutral-900">{selectedProvider?.contactPerson?.phone || 'N/A'}</p>
               </div>
               {selectedProvider?.website && (
                 <div>
-                  <span className="text-sm font-medium text-gray-600">Website:</span>
-                  <a href={selectedProvider.website} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
+                  <span className="text-sm font-medium text-neutral-600">Website:</span>
+                  <a href={selectedProvider.website} target="_blank" rel="noopener noreferrer" className="text-info-600 hover:underline">
                     {selectedProvider.website}
                   </a>
                 </div>
@@ -724,22 +724,22 @@ const handleVerify = async (providerId) => {
 
           {/* Business Information */}
           <div className="space-y-4">
-            <h5 className="text-lg font-semibold text-gray-900">Business Information</h5>
+            <h5 className="text-lg font-semibold text-neutral-900">Business Information</h5>
             <div className="space-y-2">
               <div>
-                <span className="text-sm font-medium text-gray-600">Registration Number:</span>
-                <p className="text-gray-900">{selectedProvider?.businessRegistrationNumber || 'N/A'}</p>
+                <span className="text-sm font-medium text-neutral-600">Registration Number:</span>
+                <p className="text-neutral-900">{selectedProvider?.businessRegistrationNumber || 'N/A'}</p>
               </div>
               <div>
-                <span className="text-sm font-medium text-gray-600">Years in Business:</span>
-                <p className="text-gray-900">{selectedProvider?.yearsInBusiness || 'Not specified'}</p>
+                <span className="text-sm font-medium text-neutral-600">Years in Business:</span>
+                <p className="text-neutral-900">{selectedProvider?.yearsInBusiness || 'Not specified'}</p>
               </div>
               {selectedProvider?.specialties?.length > 0 && (
                 <div>
-                  <span className="text-sm font-medium text-gray-600">Specialties:</span>
+                  <span className="text-sm font-medium text-neutral-600">Specialties:</span>
                   <div className="flex flex-wrap gap-1 mt-1">
                     {selectedProvider.specialties.map((spec, i) => (
-                      <span key={i} className="px-2 py-1 bg-gray-100 text-xs text-gray-600 rounded-full">
+                      <span key={i} className="px-2 py-1 bg-neutral-100 text-xs text-neutral-600 rounded-full">
                         {spec}
                       </span>
                     ))}
@@ -751,41 +751,41 @@ const handleVerify = async (providerId) => {
 
           {/* Address Information */}
           <div className="space-y-4">
-            <h5 className="text-lg font-semibold text-gray-900">Business Address</h5>
+            <h5 className="text-lg font-semibold text-neutral-900">Business Address</h5>
             <div className="space-y-2">
               <div>
-                <span className="text-sm font-medium text-gray-600">Street:</span>
-                <p className="text-gray-900">{selectedProvider?.businessAddress?.street || 'N/A'}</p>
+                <span className="text-sm font-medium text-neutral-600">Street:</span>
+                <p className="text-neutral-900">{selectedProvider?.businessAddress?.street || 'N/A'}</p>
               </div>
               <div>
-                <span className="text-sm font-medium text-gray-600">City:</span>
-                <p className="text-gray-900">{selectedProvider?.businessAddress?.city || 'N/A'}</p>
+                <span className="text-sm font-medium text-neutral-600">City:</span>
+                <p className="text-neutral-900">{selectedProvider?.businessAddress?.city || 'N/A'}</p>
               </div>
               <div>
-                <span className="text-sm font-medium text-gray-600">State:</span>
-                <p className="text-gray-900">{selectedProvider?.businessAddress?.state || 'N/A'}</p>
+                <span className="text-sm font-medium text-neutral-600">State:</span>
+                <p className="text-neutral-900">{selectedProvider?.businessAddress?.state || 'N/A'}</p>
               </div>
               <div>
-                <span className="text-sm font-medium text-gray-600">Country:</span>
-                <p className="text-gray-900">{selectedProvider?.businessAddress?.country || 'N/A'}</p>
+                <span className="text-sm font-medium text-neutral-600">Country:</span>
+                <p className="text-neutral-900">{selectedProvider?.businessAddress?.country || 'N/A'}</p>
               </div>
               <div>
-                <span className="text-sm font-medium text-gray-600">ZIP Code:</span>
-                <p className="text-gray-900">{selectedProvider?.businessAddress?.zipCode || 'N/A'}</p>
+                <span className="text-sm font-medium text-neutral-600">ZIP Code:</span>
+                <p className="text-neutral-900">{selectedProvider?.businessAddress?.zipCode || 'N/A'}</p>
               </div>
             </div>
           </div>
 
           {/* Additional Information */}
           <div className="space-y-4">
-            <h5 className="text-lg font-semibold text-gray-900">Additional Details</h5>
+            <h5 className="text-lg font-semibold text-neutral-900">Additional Details</h5>
             <div className="space-y-2">
               {selectedProvider?.certifications?.length > 0 && (
                 <div>
-                  <span className="text-sm font-medium text-gray-600">Certifications:</span>
+                  <span className="text-sm font-medium text-neutral-600">Certifications:</span>
                   <div className="flex flex-wrap gap-1 mt-1">
                     {selectedProvider.certifications.map((cert, i) => (
-                      <span key={i} className="px-2 py-1 bg-green-100 text-xs text-green-800 rounded-full">
+                      <span key={i} className="px-2 py-1 bg-success-100 text-xs text-success-800 rounded-full">
                         {cert}
                       </span>
                     ))}
@@ -793,8 +793,8 @@ const handleVerify = async (providerId) => {
                 </div>
               )}
               <div>
-                <span className="text-sm font-medium text-gray-600">Member Since:</span>
-                <p className="text-gray-900">
+                <span className="text-sm font-medium text-neutral-600">Member Since:</span>
+                <p className="text-neutral-900">
                   {selectedProvider?.createdAt ? new Date(selectedProvider.createdAt).toLocaleDateString() : 'N/A'}
                 </p>
               </div>
@@ -804,7 +804,7 @@ const handleVerify = async (providerId) => {
         </div>
 
         {/* Action Buttons */}
-        <div className="flex flex-wrap gap-3 pt-6 border-t border-gray-200">
+        <div className="flex flex-wrap gap-3 pt-6 border-t border-neutral-200">
           <Button
             onClick={() => handleVerify(selectedProvider?._id)}
             disabled={selectedProvider?.isVerified}

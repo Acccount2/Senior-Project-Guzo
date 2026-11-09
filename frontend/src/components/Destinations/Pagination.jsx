@@ -32,8 +32,8 @@ const Pagination = ({ pagination, onPageChange }) => {
         disabled={!hasPrevPage}
         className={`flex items-center px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
           hasPrevPage
-            ? 'text-gray-700 bg-white border border-gray-300 hover:bg-gray-50'
-            : 'text-gray-400 bg-gray-100 border border-gray-200 cursor-not-allowed'
+            ? 'text-neutral-700 bg-white border border-neutral-300 hover:bg-neutral-50'
+            : 'text-neutral-400 bg-neutral-100 border border-neutral-200 cursor-not-allowed'
         }`}
       >
         <ChevronLeft className="h-4 w-4 mr-1" />
@@ -48,8 +48,8 @@ const Pagination = ({ pagination, onPageChange }) => {
             onClick={() => onPageChange(page)}
             className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
               page === currentPage
-                ? 'bg-emerald-600 text-white'
-                : 'text-gray-700 bg-white border border-gray-300 hover:bg-gray-50'
+                ? 'bg-primary-600 text-white'
+                : 'text-neutral-700 bg-white border border-neutral-300 hover:bg-neutral-50'
             }`}
           >
             {page}
@@ -63,8 +63,8 @@ const Pagination = ({ pagination, onPageChange }) => {
         disabled={!hasNextPage}
         className={`flex items-center px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
           hasNextPage
-            ? 'text-gray-700 bg-white border border-gray-300 hover:bg-gray-50'
-            : 'text-gray-400 bg-gray-100 border border-gray-200 cursor-not-allowed'
+            ? 'text-neutral-700 bg-white border border-neutral-300 hover:bg-neutral-50'
+            : 'text-neutral-400 bg-neutral-100 border border-neutral-200 cursor-not-allowed'
         }`}
       >
         Next

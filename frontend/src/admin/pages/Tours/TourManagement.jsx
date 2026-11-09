@@ -339,10 +339,10 @@ const TourManagement = () => {
 
   const getDifficultyColor = (difficulty) => {
     switch (difficulty) {
-      case 'easy': return 'bg-green-100 text-green-800';
+      case 'easy': return 'bg-success-100 text-success-800';
       case 'moderate': return 'bg-yellow-100 text-yellow-800';
-      case 'challenging': return 'bg-red-100 text-red-800';
-      default: return 'bg-gray-100 text-gray-800';
+      case 'challenging': return 'bg-danger-100 text-danger-800';
+      default: return 'bg-neutral-100 text-neutral-800';
     }
   };
 
@@ -356,10 +356,10 @@ const TourManagement = () => {
   return (
     <div className="space-y-6">
       {/* Header & Stats */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 flex justify-between items-center">
+      <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-6 flex justify-between items-center">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Tour Management</h1>
-          <p className="text-gray-600 mt-1">Manage tour packages, pricing, and scheduling</p>
+          <h1 className="text-2xl font-bold text-neutral-900">Tour Management</h1>
+          <p className="text-neutral-600 mt-1">Manage tour packages, pricing, and scheduling</p>
         </div>
         <div className="flex items-center space-x-3">
           <Button variant="outline" startIcon={<RefreshIcon />} onClick={() => { fetchTours(); fetchStats(); }} disabled={loading}>Refresh</Button>
@@ -389,8 +389,8 @@ const TourManagement = () => {
 
       {/* Bulk Actions */}
       {selectedTours.length > 0 && (
-        <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-4 flex justify-between">
-          <span className="text-sm font-medium text-emerald-800">{selectedTours.length} tour{selectedTours.length > 1 ? 's' : ''} selected</span>
+        <div className="bg-primary-50 border border-primary-200 rounded-lg p-4 flex justify-between">
+          <span className="text-sm font-medium text-primary-800">{selectedTours.length} tour{selectedTours.length > 1 ? 's' : ''} selected</span>
           <div className="flex items-center space-x-2">
             <Button size="sm" variant="outline" onClick={() => handleBulkStatusUpdate(true)} disabled={bulkActionLoading}>Activate</Button>
             <Button size="sm" variant="outline" onClick={() => handleBulkStatusUpdate(false)} disabled={bulkActionLoading}>Deactivate</Button>
@@ -513,7 +513,7 @@ const TourManagement = () => {
 };
 const FiltersSection = ({ searchTerm, setSearchTerm, filters, handleFilterChange, showFilters, setShowFilters, destinations }) => {
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 space-y-3">
+    <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-4 space-y-3">
       <div className="flex items-center justify-between">
         <Input placeholder="Search tours..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
         <Button variant="outline" startIcon={<FilterIcon />} onClick={() => setShowFilters(prev => !prev)}>Filters</Button>

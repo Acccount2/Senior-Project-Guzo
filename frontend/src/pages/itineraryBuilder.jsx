@@ -1,4 +1,5 @@
 import { itineraryApi } from '../api/api.js';
+import { success } from '../colors.js';
 import React, { useState, useEffect } from 'react';
 import { MapContainer, TileLayer, Polyline, CircleMarker, Popup, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -24,8 +25,8 @@ import ItineraryForm from '../components/profile/ItineraryForm';
 // Modern Card Component
 const Card = ({ children, className = '', hover = false, ...props }) => (
   <div 
-    className={`bg-white rounded-xl border border-gray-100 shadow-sm transition-all duration-200  ${
-      hover ? 'hover:shadow-md hover:border-gray-200' : ''
+    className={`bg-white rounded-xl border border-neutral-100 shadow-sm transition-all duration-200  ${
+      hover ? 'hover:shadow-md hover:border-neutral-200' : ''
     } ${className}`}
     {...props}
   >
@@ -38,10 +39,10 @@ const Button = ({ children, variant = 'primary', size = 'md', className = '', ..
   const baseStyles = 'inline-flex items-center justify-center font-medium rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2';
   
   const variants = {
-    primary: 'bg-green-900 text-white hover:bg-gray-800 focus:ring-gray-500 shadow-sm',
-    secondary: 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 focus:ring-gray-400 shadow-sm',
-    ghost: 'bg-transparent text-gray-600 hover:bg-gray-100 focus:ring-gray-400',
-    danger: 'bg-red-600 text-white hover:bg-red-700 focus:ring-red-500'
+    primary: 'bg-success-900 text-white hover:bg-neutral-800 focus:ring-neutral-500 shadow-sm',
+    secondary: 'bg-white text-neutral-700 border border-neutral-300 hover:bg-neutral-50 focus:ring-neutral-400 shadow-sm',
+    ghost: 'bg-transparent text-neutral-600 hover:bg-neutral-100 focus:ring-neutral-400',
+    danger: 'bg-danger-600 text-white hover:bg-danger-700 focus:ring-danger-500'
   };
   
   const sizes = {
@@ -64,12 +65,12 @@ const Button = ({ children, variant = 'primary', size = 'md', className = '', ..
 const Input = ({ className = '', icon, ...props }) => (
   <div className="relative">
     {icon && (
-      <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400">
+      <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-neutral-400">
         {icon}
       </div>
     )}
     <input
-      className={`w-full bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-gray-900 focus:border-transparent transition ${
+      className={`w-full bg-white border border-neutral-200 rounded-lg focus:ring-2 focus:ring-neutral-900 focus:border-transparent transition ${
         icon ? 'pl-10 pr-4' : 'px-4'
       } py-2.5 ${className}`}
       {...props}
@@ -117,7 +118,7 @@ const DestinationSearch = ({ onAddDestination, existingDestinations = [] }) => {
   return (
     <Card className="p-6 mb-6">
       <div className="flex items-center justify-between mb-6">
-        <h3 className="text-lg font-semibold text-gray-900">Add Destinations</h3>
+        <h3 className="text-lg font-semibold text-neutral-900">Add Destinations</h3>
         <Button variant="ghost" size="sm">
           <Filter className="h-4 w-4" />
           Filter
@@ -143,8 +144,8 @@ const DestinationSearch = ({ onAddDestination, existingDestinations = [] }) => {
             onClick={() => setFilterType(category.id)}
             className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
               filterType === category.id
-                ? 'bg-gray-900 text-white shadow-sm'
-                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                ? 'bg-neutral-900 text-white shadow-sm'
+                : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200'
             }`}
           >
             {category.icon}
@@ -165,11 +166,11 @@ const DestinationSearch = ({ onAddDestination, existingDestinations = [] }) => {
         ))}
         {loading && (
           <div className="col-span-full flex justify-center py-8">
-            <div className="animate-spin h-6 w-6 border-2 border-gray-900 border-t-transparent rounded-full"></div>
+            <div className="animate-spin h-6 w-6 border-2 border-neutral-900 border-t-transparent rounded-full"></div>
           </div>
         )}
         {!loading && searchTerm.length >= 2 && destinations.length === 0 && (
-          <div className="col-span-full text-center py-8 text-gray-500">
+          <div className="col-span-full text-center py-8 text-neutral-500">
             <Search className="h-8 w-8 mx-auto mb-2 opacity-50" />
             <p>No destinations found</p>
           </div>
@@ -191,7 +192,7 @@ const DestinationCard = ({ destination, onAdd, isAdded }) => {
 
   return (
     <Card hover className="overflow-hidden group">
-      <div className="h-40 bg-gray-100 relative overflow-hidden">
+      <div className="h-40 bg-neutral-100 relative overflow-hidden">
         {destination.images?.[0]?.url ? (
           <img
             src={destination.images[0].url}
@@ -199,8 +200,8 @@ const DestinationCard = ({ destination, onAdd, isAdded }) => {
             className="w-full h-full object-cover transition-transform group-hover:scale-105"
           />
         ) : (
-          <div className="w-full h-full bg-gradient-to-br from-gray-200 to-gray-300 flex items-center justify-center">
-            <MapPin className="h-8 w-8 text-gray-400" />
+          <div className="w-full h-full bg-gradient-to-br from-neutral-200 to-neutral-300 flex items-center justify-center">
+            <MapPin className="h-8 w-8 text-neutral-400" />
           </div>
         )}
         <div className="absolute top-3 right-3">
@@ -211,8 +212,8 @@ const DestinationCard = ({ destination, onAdd, isAdded }) => {
       </div>
       
       <div className="p-4">
-        <h4 className="font-semibold text-gray-900 mb-2 line-clamp-1">{destination.name}</h4>
-        <p className="text-sm text-gray-600 mb-3 flex items-center gap-1">
+        <h4 className="font-semibold text-neutral-900 mb-2 line-clamp-1">{destination.name}</h4>
+        <p className="text-sm text-neutral-600 mb-3 flex items-center gap-1">
           <MapPin className="h-3 w-3" />
           {destination.city || destination.location}
         </p>
@@ -221,16 +222,16 @@ const DestinationCard = ({ destination, onAdd, isAdded }) => {
           <div className="flex items-center gap-1">
             <Star className="h-4 w-4 text-yellow-400 fill-current" />
             <span className="text-sm font-medium">{destination.rating || '4.5'}</span>
-            <span className="text-xs text-gray-500">({destination.reviewCount || '12'})</span>
+            <span className="text-xs text-neutral-500">({destination.reviewCount || '12'})</span>
           </div>
-          <div className="flex items-center gap-1 text-sm text-gray-600">
+          <div className="flex items-center gap-1 text-sm text-neutral-600">
             <Clock className="h-3 w-3" />
             {getDurationText(destination.duration)}
           </div>
         </div>
 
         <div className="flex items-center justify-between">
-          <div className="text-lg font-bold text-gray-900">
+          <div className="text-lg font-bold text-neutral-900">
             {destination.price ? `${destination.price.toLocaleString()} ETB` : 'Free'}
           </div>
           <button
@@ -238,8 +239,8 @@ const DestinationCard = ({ destination, onAdd, isAdded }) => {
             disabled={isAdded}
             className={`px-3 py-2 rounded-lg text-sm font-medium transition-all ${
               isAdded
-                ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                : 'bg-gray-900 text-white hover:bg-gray-800 shadow-sm'
+                ? 'bg-neutral-100 text-neutral-400 cursor-not-allowed'
+                : 'bg-neutral-900 text-white hover:bg-neutral-800 shadow-sm'
             }`}
           >
             {isAdded ? 'Added' : 'Add'}
@@ -306,9 +307,9 @@ const MapView = ({ itinerary, isVisible, onClose }) => {
   return (
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
       <div className="bg-white rounded-2xl w-full max-w-6xl h-5/6 flex flex-col shadow-xl">
-        <div className="flex items-center justify-between p-6 border-b border-gray-100">
-          <h3 className="text-xl font-semibold text-gray-900">Itinerary Map</h3>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 transition">
+        <div className="flex items-center justify-between p-6 border-b border-neutral-100">
+          <h3 className="text-xl font-semibold text-neutral-900">Itinerary Map</h3>
+          <button onClick={onClose} className="text-neutral-400 hover:text-neutral-600 transition">
             <X className="h-6 w-6" />
           </button>
         </div>
@@ -316,11 +317,11 @@ const MapView = ({ itinerary, isVisible, onClose }) => {
         <div className="flex-1 p-6">
           <div className="rounded-xl w-full h-full overflow-hidden">
             {loading ? (
-              <div className="w-full h-full bg-gray-100 flex items-center justify-center">
-                <div className="animate-spin h-8 w-8 border-2 border-gray-400 border-t-transparent rounded-full"></div>
+              <div className="w-full h-full bg-neutral-100 flex items-center justify-center">
+                <div className="animate-spin h-8 w-8 border-2 border-neutral-400 border-t-transparent rounded-full"></div>
               </div>
             ) : positions.length === 0 ? (
-              <div className="w-full h-full bg-gray-100 flex items-center justify-center text-gray-600">
+              <div className="w-full h-full bg-neutral-100 flex items-center justify-center text-neutral-600">
                 {error || 'No mappable destinations yet. Add destinations to view the map.'}
               </div>
             ) : (
@@ -330,12 +331,12 @@ const MapView = ({ itinerary, isVisible, onClose }) => {
                   url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                 />
                 {positions.map((p, idx) => (
-                  <CircleMarker key={`${p.lat}-${p.lng}-${idx}`} center={[p.lat, p.lng]} radius={8} pathOptions={{ color: '#16a34a' }}>
+                  <CircleMarker key={`${p.lat}-${p.lng}-${idx}`} center={[p.lat, p.lng]} radius={8} pathOptions={{ color: success[600] }}>
                     <Popup>{p.label}</Popup>
                   </CircleMarker>
                 ))}
                 {positions.length >= 2 && (
-                  <Polyline positions={positions.map(p => [p.lat, p.lng])} pathOptions={{ color: '#16a34a', weight: 4 }} />
+                  <Polyline positions={positions.map(p => [p.lat, p.lng])} pathOptions={{ color: success[600], weight: 4 }} />
                 )}
                 <FitBounds points={positions} />
               </MapContainer>
@@ -369,11 +370,11 @@ const BudgetEstimator = ({ itinerary }) => {
 
   return (
     <Card className="p-6">
-      <h3 className="text-lg font-semibold text-gray-900 mb-6">Budget Overview</h3>
+      <h3 className="text-lg font-semibold text-neutral-900 mb-6">Budget Overview</h3>
       
       {/* Budget Cap Setting */}
       <div className="mb-6">
-        <label className="block text-sm font-medium text-gray-700 mb-3">
+        <label className="block text-sm font-medium text-neutral-700 mb-3">
           Set Budget Limit
         </label>
         <div className="flex gap-3">
@@ -384,7 +385,7 @@ const BudgetEstimator = ({ itinerary }) => {
             placeholder="Enter your budget limit"
             className="flex-1"
           />
-          <span className="flex items-center px-4 bg-gray-100 border border-gray-200 rounded-lg text-gray-600">
+          <span className="flex items-center px-4 bg-neutral-100 border border-neutral-200 rounded-lg text-neutral-600">
             ETB
           </span>
         </div>
@@ -393,21 +394,21 @@ const BudgetEstimator = ({ itinerary }) => {
       {/* Budget Progress */}
       <div className="mb-6">
         <div className="flex justify-between items-center mb-3">
-          <span className="text-sm font-medium text-gray-700">Budget Usage</span>
-          <span className={`text-sm font-semibold ${isOverBudget ? 'text-red-600' : 'text-gray-900'}`}>
+          <span className="text-sm font-medium text-neutral-700">Budget Usage</span>
+          <span className={`text-sm font-semibold ${isOverBudget ? 'text-danger-600' : 'text-neutral-900'}`}>
             {totalCost.toLocaleString()} / {budgetCap.toLocaleString()} ETB
           </span>
         </div>
-        <div className="w-full bg-gray-100 rounded-full h-2">
+        <div className="w-full bg-neutral-100 rounded-full h-2">
           <div
             className={`h-2 rounded-full transition-all ${
-              isOverBudget ? 'bg-red-500' : 'bg-green-700'
+              isOverBudget ? 'bg-danger-500' : 'bg-success-700'
             }`}
             style={{ width: `${Math.min(budgetPercentage, 100)}%` }}
           ></div>
         </div>
         {isOverBudget && (
-          <p className="text-red-600 text-sm mt-2 flex items-center gap-2">
+          <p className="text-danger-600 text-sm mt-2 flex items-center gap-2">
             <TrendingUp className="h-4 w-4" />
             {((totalCost - budgetCap) / budgetCap * 100).toFixed(1)}% over budget
           </p>
@@ -416,16 +417,16 @@ const BudgetEstimator = ({ itinerary }) => {
 
       {/* Cost Breakdown */}
       <div className="space-y-4">
-        <h4 className="font-medium text-gray-900">Cost Breakdown</h4>
+        <h4 className="font-medium text-neutral-900">Cost Breakdown</h4>
         {Object.entries(costBreakdown).map(([category, cost]) => (
           <div key={category} className="flex justify-between items-center">
-            <span className="text-sm text-gray-600 capitalize">{category}</span>
-            <span className="font-medium text-gray-900">{cost.toLocaleString()} ETB</span>
+            <span className="text-sm text-neutral-600 capitalize">{category}</span>
+            <span className="font-medium text-neutral-900">{cost.toLocaleString()} ETB</span>
           </div>
         ))}
-        <div className="border-t border-gray-200 pt-3 flex justify-between items-center font-semibold">
-          <span className="text-gray-900">Total Cost</span>
-          <span className="text-gray-900">{totalCost.toLocaleString()} ETB</span>
+        <div className="border-t border-neutral-200 pt-3 flex justify-between items-center font-semibold">
+          <span className="text-neutral-900">Total Cost</span>
+          <span className="text-neutral-900">{totalCost.toLocaleString()} ETB</span>
         </div>
       </div>
     </Card>
@@ -440,13 +441,13 @@ const ExportPanel = ({ itinerary, onExport }) => {
     {
       format: 'pdf',
       name: 'Download PDF',
-      icon: <FileText className="h-4 w-4 text-green-700" />,
+      icon: <FileText className="h-4 w-4 text-success-700" />,
       description: 'Professional document'
     },
     {
       format: 'share',
       name: 'Share Link',
-      icon: <Share2 className="h-4 w-4 text-green-700" />,
+      icon: <Share2 className="h-4 w-4 text-success-700" />,
       description: 'Generate shareable link'
     }
   ];
@@ -455,17 +456,17 @@ const ExportPanel = ({ itinerary, onExport }) => {
     <Card>
       {/* Summary Header */}
       <div 
-        className="p-4 cursor-pointer hover:bg-gray-50 transition rounded-xl"
+        className="p-4 cursor-pointer hover:bg-neutral-50 transition rounded-xl"
         onClick={() => setIsExpanded(!isExpanded)}
       >
         <div className="flex items-center justify-between">
-          <h3 className="font-semibold text-gray-900">Itinerary Summary</h3>
-          <ChevronDown className={`h-5 w-5 text-gray-400 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
+          <h3 className="font-semibold text-neutral-900">Itinerary Summary</h3>
+          <ChevronDown className={`h-5 w-5 text-neutral-400 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
         </div>
-        <div className="flex items-center gap-4 mt-2 text-sm text-gray-600">
+        <div className="flex items-center gap-4 mt-2 text-sm text-neutral-600">
           <span>{itinerary?.days?.length || 0} days</span>
           <span>{itinerary?.destinations?.length || 0} destinations</span>
-          <span className="font-semibold text-gray-900">
+          <span className="font-semibold text-neutral-900">
             {(itinerary?.totalCost || 0).toLocaleString()} ETB
           </span>
         </div>
@@ -473,15 +474,15 @@ const ExportPanel = ({ itinerary, onExport }) => {
 
       {/* Expanded Content */}
       {isExpanded && (
-        <div className="border-t border-gray-100 p-4 space-y-4">
+        <div className="border-t border-neutral-100 p-4 space-y-4">
           {/* Quick Destinations List */}
           <div>
-            <h4 className="font-medium text-gray-900 mb-3">Destinations</h4>
+            <h4 className="font-medium text-neutral-900 mb-3">Destinations</h4>
             <div className="space-y-2">
               {itinerary?.destinations?.map(dest => (
                 <div key={dest._id} className="flex items-center gap-3 text-sm">
-                  <div className="w-2 h-2 bg-gray-900 rounded-full"></div>
-                  <span className="text-gray-700">{dest.name}</span>
+                  <div className="w-2 h-2 bg-neutral-900 rounded-full"></div>
+                  <span className="text-neutral-700">{dest.name}</span>
                 </div>
               ))}
             </div>
@@ -489,18 +490,18 @@ const ExportPanel = ({ itinerary, onExport }) => {
 
           {/* Export Options */}
           <div>
-            <h4 className="font-medium text-gray-900 mb-3">Export Options</h4>
+            <h4 className="font-medium text-neutral-900 mb-3">Export Options</h4>
             <div className="space-y-2">
               {exportOptions.map(option => (
                 <button
                   key={option.format}
                   onClick={() => onExport(option.format)}
-                  className="flex items-center gap-3 p-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition text-left w-full"
+                  className="flex items-center gap-3 p-3 border border-neutral-200 rounded-lg hover:bg-neutral-50 transition text-left w-full"
                 >
                   {option.icon}
                   <div className="flex-1">
-                    <div className="font-medium text-gray-900 text-sm">{option.name}</div>
-                    <div className="text-xs text-gray-500">{option.description}</div>
+                    <div className="font-medium text-neutral-900 text-sm">{option.name}</div>
+                    <div className="text-xs text-neutral-500">{option.description}</div>
                   </div>
                 </button>
               ))}
@@ -526,7 +527,7 @@ const EditActivityForm = ({ activity, onSave, onCancel }) => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="p-4 mb-3 bg-white rounded-xl border-2 border-gray-900 shadow-sm space-y-4">
+    <form onSubmit={handleSubmit} className="p-4 mb-3 bg-white rounded-xl border-2 border-neutral-900 shadow-sm space-y-4">
       <Input
         value={editedActivity.name}
         onChange={(e) => handleChange('name', e.target.value)}
@@ -551,13 +552,13 @@ const EditActivityForm = ({ activity, onSave, onCancel }) => {
         value={editedActivity.description || ''}
         onChange={(e) => handleChange('description', e.target.value)}
         rows={2}
-        className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-gray-900 focus:border-transparent text-sm resize-none"
+        className="w-full px-3 py-2 border border-neutral-200 rounded-lg focus:ring-2 focus:ring-neutral-900 focus:border-transparent text-sm resize-none"
       />
       <div className="flex justify-end gap-2">
         <Button variant="ghost" size="sm" onClick={onCancel}>
           Cancel
         </Button>
-        <Button size="sm" type="submit" className="bg-green-700">
+        <Button size="sm" type="submit" className="bg-success-700">
           Save
         </Button>
       </div>
@@ -594,7 +595,7 @@ const QuickAddActivityForm = ({ dayNumber, timeSlot, onCreate, onCancel }) => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="p-4 mb-4 bg-white rounded-xl border-2 border-gray-900 shadow-sm space-y-7">
+    <form onSubmit={handleSubmit} className="p-4 mb-4 bg-white rounded-xl border-2 border-neutral-900 shadow-sm space-y-7">
       <Input
         placeholder="Activity name (e.g., Museum visit)"
         value={name}
@@ -618,7 +619,7 @@ const QuickAddActivityForm = ({ dayNumber, timeSlot, onCreate, onCancel }) => {
         value={description} 
         onChange={(e) => setDescription(e.target.value)} 
         rows={2}
-        className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-gray-900 focus:border-transparent text-sm resize-none"
+        className="w-full px-3 py-2 border border-neutral-200 rounded-lg focus:ring-2 focus:ring-neutral-900 focus:border-transparent text-sm resize-none"
       />
       <Input
         type="number"
@@ -628,7 +629,7 @@ const QuickAddActivityForm = ({ dayNumber, timeSlot, onCreate, onCancel }) => {
       />
       <div className="flex justify-end gap-2">
         <Button variant="ghost" size="sm" onClick={onCancel}>Cancel</Button>
-        <Button size="sm" type="submit" className="bg-green-700">Add Activity</Button>
+        <Button size="sm" type="submit" className="bg-success-700">Add Activity</Button>
       </div>
     </form>
   );
@@ -674,7 +675,7 @@ const CreateActivityForm = ({ dayNumber, destinationId, onCreate, onCancel }) =>
 
   return (
     <Card className="mt-4 p-6">
-      <h4 className="font-semibold text-gray-900 mb-4">Create New Activity for Day {dayNumber}</h4>
+      <h4 className="font-semibold text-neutral-900 mb-4">Create New Activity for Day {dayNumber}</h4>
       <form onSubmit={handleSubmit} className="space-y-4">
         <Input 
           type="text" 
@@ -703,7 +704,7 @@ const CreateActivityForm = ({ dayNumber, destinationId, onCreate, onCancel }) =>
             <select
               value={timeComponents.hour}
               onChange={(e) => setTimeComponents(p => ({ ...p, hour: e.target.value }))}
-              className="w-full px-3 py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+              className="w-full px-3 py-2.5 border border-neutral-200 rounded-lg focus:ring-2 focus:ring-neutral-900 focus:border-transparent"
             >
               {Array.from({ length: 12 }, (_, i) => i + 1).map(h => (
                 <option key={h} value={String(h).padStart(2, '0')}>
@@ -711,11 +712,11 @@ const CreateActivityForm = ({ dayNumber, destinationId, onCreate, onCancel }) =>
                 </option>
               ))}
             </select>
-            <span className="font-bold text-gray-600">:</span>
+            <span className="font-bold text-neutral-600">:</span>
             <select
               value={timeComponents.minute}
               onChange={(e) => setTimeComponents(p => ({ ...p, minute: e.target.value }))}
-              className="w-full px-3 py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+              className="w-full px-3 py-2.5 border border-neutral-200 rounded-lg focus:ring-2 focus:ring-neutral-900 focus:border-transparent"
             >
               {Array.from({ length: 60 }, (_, i) => i).map(m => (
                 <option key={m} value={String(m).padStart(2, '0')}>
@@ -726,7 +727,7 @@ const CreateActivityForm = ({ dayNumber, destinationId, onCreate, onCancel }) =>
             <select
               value={timeComponents.period}
               onChange={(e) => setTimeComponents(p => ({ ...p, period: e.target.value }))}
-              className="w-full px-3 py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+              className="w-full px-3 py-2.5 border border-neutral-200 rounded-lg focus:ring-2 focus:ring-neutral-900 focus:border-transparent"
             >
               <option value="AM">AM</option>
               <option value="PM">PM</option>
@@ -736,7 +737,7 @@ const CreateActivityForm = ({ dayNumber, destinationId, onCreate, onCancel }) =>
           <select 
             value={formData.type} 
             onChange={(e) => handleChange('type', e.target.value)}
-            className="px-3 py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+            className="px-3 py-2.5 border border-neutral-200 rounded-lg focus:ring-2 focus:ring-neutral-900 focus:border-transparent"
           >
             {activityTypes.map(type => (
               <option key={type.value} value={type.value}>
@@ -797,8 +798,8 @@ const ActivityCard = ({ activity, isFirstInSlot, onUpdateActivity }) => {
     ref={setNodeRef} 
     style={style} 
     {...attributes} 
-    className={`p-4 rounded-xl bg-white border border-gray-100 shadow-sm mb-3 group transition-all ${
-      isDragging ? 'opacity-50 border-gray-900 shadow-md' : 'hover:shadow-md hover:border-gray-200'
+    className={`p-4 rounded-xl bg-white border border-neutral-100 shadow-sm mb-3 group transition-all ${
+      isDragging ? 'opacity-50 border-neutral-900 shadow-md' : 'hover:shadow-md hover:border-neutral-200'
     }`}
   >
     <div className="flex gap-4 items-start">
@@ -806,7 +807,7 @@ const ActivityCard = ({ activity, isFirstInSlot, onUpdateActivity }) => {
       <div className="flex-shrink-0 pt-1">
         <div
           {...listeners} 
-          className="cursor-grab text-gray-400 hover:text-gray-600"
+          className="cursor-grab text-neutral-400 hover:text-neutral-600"
         >
           <GripVertical className="h-4 w-4" />
         </div>
@@ -816,17 +817,17 @@ const ActivityCard = ({ activity, isFirstInSlot, onUpdateActivity }) => {
       <div className="flex-1 min-w-0 -mt-1">
         <div className="flex justify-between items-start gap-4">
           <div className="flex-1 flex items-start gap-3 min-w-0">
-            <div className="bg-gray-100 text-gray-600 rounded-lg w-8 h-8 flex items-center justify-center border border-gray-200 flex-shrink-0">
+            <div className="bg-neutral-100 text-neutral-600 rounded-lg w-8 h-8 flex items-center justify-center border border-neutral-200 flex-shrink-0">
               {React.cloneElement(ICONS[activity.type] || ICONS.activity, { className: "h-4 w-4" })}
             </div>
-            <h5 className="font-semibold text-gray-800 text-sm leading-snug">{activity.name}</h5>
+            <h5 className="font-semibold text-neutral-800 text-sm leading-snug">{activity.name}</h5>
           </div>
           <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
             <Button 
               variant="ghost" 
               size="sm" 
               onClick={() => setIsEditing(true)}
-              className="!p-1.5 !h-7 !w-7 hover:bg-gray-100"
+              className="!p-1.5 !h-7 !w-7 hover:bg-neutral-100"
             >
               <Edit2 className="h-3.5 w-3.5" />
             </Button>
@@ -834,7 +835,7 @@ const ActivityCard = ({ activity, isFirstInSlot, onUpdateActivity }) => {
               variant="ghost" 
               size="sm" 
               onClick={() => removeActivity(activity.day, activity._id)}
-              className="!p-1.5 !h-7 !w-7 text-red-500 hover:text-red-600 hover:bg-red-50"
+              className="!p-1.5 !h-7 !w-7 text-danger-500 hover:text-danger-600 hover:bg-danger-50"
             >
               <Trash2 className="h-3.5 w-3.5" />
             </Button>
@@ -842,7 +843,7 @@ const ActivityCard = ({ activity, isFirstInSlot, onUpdateActivity }) => {
         </div>
 
         <div className="pl-11 mt-2 space-y-2">
-          <div className="flex items-center gap-4 text-xs text-gray-500">
+          <div className="flex items-center gap-4 text-xs text-neutral-500">
             <div className="flex items-center gap-1.5">
               <Clock className="h-3.5 w-3.5" />
               <span>{activity.time}</span>
@@ -853,7 +854,7 @@ const ActivityCard = ({ activity, isFirstInSlot, onUpdateActivity }) => {
             </div>
           </div>
           {activity.description && (
-            <p className="text-xs text-gray-600 pt-1 leading-relaxed">
+            <p className="text-xs text-neutral-600 pt-1 leading-relaxed">
               {activity.description}
             </p>
           )}
@@ -869,15 +870,15 @@ const TimeSlotColumn = ({ day, slotName, activities, icon, isAdding, onAddClick,
   const { setNodeRef } = useDroppable({ id: `slot-${day.day}_${slotName}` });
   
   const slotConfig = {
-    morning: { label: 'Morning', color: 'text-green-700', bg: 'bg-gray-50' },
-    afternoon: { label: 'Afternoon', color: 'text-green-700', bg: 'bg-gray-50' },
-    evening: { label: 'Evening', color: 'text-green-700', bg: 'bg-gray-50' }
+    morning: { label: 'Morning', color: 'text-success-700', bg: 'bg-neutral-50' },
+    afternoon: { label: 'Afternoon', color: 'text-success-700', bg: 'bg-neutral-50' },
+    evening: { label: 'Evening', color: 'text-success-700', bg: 'bg-neutral-50' }
   };
   
   const config = slotConfig[slotName] || slotConfig.morning;
   
   return (
-    <div ref={setNodeRef} className="flex-1 bg-gray-50 p-4 rounded-xl min-h-[200px]">
+    <div ref={setNodeRef} className="flex-1 bg-neutral-50 p-4 rounded-xl min-h-[200px]">
       <h5 className={`font-semibold mb-4 flex items-center gap-2 ${config.color}`}>
         <div className={`p-2 rounded-lg ${config.bg}`}>
           {icon}
@@ -1451,7 +1452,7 @@ const ItineraryBuilder = () => {
     if (loading) {
       return (
         <div className="flex justify-center items-center py-20">
-          <div className="animate-spin h-8 w-8 border-2 border-gray-900 border-t-transparent rounded-full"></div>
+          <div className="animate-spin h-8 w-8 border-2 border-neutral-900 border-t-transparent rounded-full"></div>
         </div>
       );
     }
@@ -1460,8 +1461,8 @@ const ItineraryBuilder = () => {
       <div className="space-y-8">
         {/* Header */}
         <div className="text-center max-w-2xl mx-auto">
-          <h2 className="text-4xl font-bold text-gray-900 mb-2">Travel Itineraries</h2>
-          <p className="text-md text-gray-600">
+          <h2 className="text-4xl font-bold text-neutral-900 mb-2">Travel Itineraries</h2>
+          <p className="text-md text-neutral-600">
             Plan and organize your perfect trip with our intuitive itinerary builder
           </p>
         </div>
@@ -1470,12 +1471,12 @@ const ItineraryBuilder = () => {
         <Card className="p-8">
           <div className="flex items-center justify-between mb-6">
             <div>
-              <h2 className="text-2xl font-bold text-gray-900 mb-2">Create New Itinerary</h2>
-              <p className="text-gray-600">Start planning your next adventure</p>
+              <h2 className="text-2xl font-bold text-neutral-900 mb-2">Create New Itinerary</h2>
+              <p className="text-neutral-600">Start planning your next adventure</p>
             </div>
             <Button 
               onClick={() => setShowCreateForm(!showCreateForm)}
-              className="shadow-sm bg-green-700"
+              className="shadow-sm bg-success-700"
             >
             
               <Plus className="h-5 w-5 " />
@@ -1484,7 +1485,7 @@ const ItineraryBuilder = () => {
           </div>
 
           {showCreateForm && (
-            <div className="p-6 bg-gray-50 rounded-xl border border-gray-200">
+            <div className="p-6 bg-neutral-50 rounded-xl border border-neutral-200">
               <div className="flex gap-4">
                 <Input
                   value={newItineraryName}
@@ -1505,8 +1506,8 @@ const ItineraryBuilder = () => {
         <Card className="p-8">
           <div className="flex items-center justify-between mb-8">
             <div>
-              <h2 className="text-2xl font-bold text-gray-900 mb-2">Your Itineraries</h2>
-              <p className="text-gray-600">Manage and edit your travel plans</p>
+              <h2 className="text-2xl font-bold text-neutral-900 mb-2">Your Itineraries</h2>
+              <p className="text-neutral-600">Manage and edit your travel plans</p>
             </div>
             <div className="flex gap-2 ">
               <Button
@@ -1521,16 +1522,16 @@ const ItineraryBuilder = () => {
                 size="sm"
                 onClick={() => setViewMode('list')}
               >
-                <List className="h-4 w-4 text-green-700" />
+                <List className="h-4 w-4 text-success-700" />
               </Button>
             </div>
           </div>
           
           {itineraries.length === 0 ? (
             <div className="text-center py-16">
-              <Map className="h-20 w-20 text-gray-300 mx-auto mb-4" />
-              <p className="text-gray-500 text-lg font-medium mb-2">No itineraries yet</p>
-              <p className="text-gray-400">Create your first itinerary to get started!</p>
+              <Map className="h-20 w-20 text-neutral-300 mx-auto mb-4" />
+              <p className="text-neutral-500 text-lg font-medium mb-2">No itineraries yet</p>
+              <p className="text-neutral-400">Create your first itinerary to get started!</p>
             </div>
           ) : viewMode === 'grid' ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -1545,17 +1546,17 @@ const ItineraryBuilder = () => {
                     onClick={() => navigate(`/itinerary-builder/${itin._id}`)}
                   >
                     <div className="flex justify-between items-start">
-                      <h3 className="font-semibold text-gray-900 text-lg">{itin.name}</h3>
+                      <h3 className="font-semibold text-neutral-900 text-lg">{itin.name}</h3>
                       <span className={`px-3 py-1 text-xs rounded-full font-medium ${
-                        itin.status === 'planned' ? 'bg-green-100 text-green-800' :
-                        itin.status === 'booked' ? 'bg-blue-100 text-blue-800' :
-                        'bg-gray-100 text-gray-800'
+                        itin.status === 'planned' ? 'bg-success-100 text-success-800' :
+                        itin.status === 'booked' ? 'bg-info-100 text-info-800' :
+                        'bg-neutral-100 text-neutral-800'
                       }`}>
                         {itin.status}
                       </span>
                     </div>
                     
-                    <div className="space-y-3 text-sm text-gray-600 my-6">
+                    <div className="space-y-3 text-sm text-neutral-600 my-6">
                       <div className="flex items-center gap-3">
                         <Calendar className="h-4 w-4" />
                         <span>
@@ -1574,14 +1575,14 @@ const ItineraryBuilder = () => {
                     
                     <Button 
                       variant="secondary"
-                      className="w-full border-2 border-gray-300 text-green-700 hover:border-gray-400 hover:bg-gray-50"
+                      className="w-full border-2 border-neutral-300 text-success-700 hover:border-neutral-400 hover:bg-neutral-50"
                     >
                       Open Itinerary
                     </Button>
                   </div>
                   <button
                     onClick={(e) => { e.stopPropagation(); handleDeleteItinerary(itin); }}
-                    className="absolute top-10 right-5 p-2 rounded-full text-gray-400 hover:text-red-600 hover:bg-red-50 transition-all z-10 opacity-0 group-hover:opacity-100"
+                    className="absolute top-10 right-5 p-2 rounded-full text-neutral-400 hover:text-danger-600 hover:bg-danger-50 transition-all z-10 opacity-0 group-hover:opacity-100"
                     title="Delete Itinerary"
                   >
                     <Trash2 className="h-5 w-5" />
@@ -1602,18 +1603,18 @@ const ItineraryBuilder = () => {
                     onClick={() => navigate(`/itinerary-builder/${itin._id}`)}
                   >
                     <div className="flex-grow flex items-center gap-4">
-                      <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center">
-                        <MapIcon className="h-6 w-6 text-gray-600" />
+                      <div className="w-12 h-12 bg-neutral-100 rounded-lg flex items-center justify-center">
+                        <MapIcon className="h-6 w-6 text-neutral-600" />
                       </div>
                       <div>
-                        <h3 className="font-semibold text-gray-900">{itin.name}</h3>
-                        <p className="text-sm text-gray-600">
+                        <h3 className="font-semibold text-neutral-900">{itin.name}</h3>
+                        <p className="text-sm text-neutral-600">
                           {itin.destinations?.length || 0} destinations &bull; {itin.days?.length || 0} days
                         </p>
                       </div>
                       <div className="text-right hidden sm:block ml-auto mr-6">
-                        <p className="font-semibold text-gray-900">{itin.totalCost?.toLocaleString() || '0'} ETB</p>
-                        <p className="text-sm text-gray-600">
+                        <p className="font-semibold text-neutral-900">{itin.totalCost?.toLocaleString() || '0'} ETB</p>
+                        <p className="text-sm text-neutral-600">
                           {itin.startDate ? new Date(itin.startDate).toLocaleDateString() : 'No date'}
                         </p>
                       </div>
@@ -1621,7 +1622,7 @@ const ItineraryBuilder = () => {
                     </div>
                   <button
                     onClick={(e) => { e.stopPropagation(); handleDeleteItinerary(itin); }}
-                    className="p-2 rounded-full text-gray-400 hover:text-red-600 hover:bg-red-50 transition-all flex-shrink-0 opacity-0 group-hover:opacity-100"
+                    className="p-2 rounded-full text-neutral-400 hover:text-danger-600 hover:bg-danger-50 transition-all flex-shrink-0 opacity-0 group-hover:opacity-100"
                     title="Delete Itinerary"
                   >
                     <Trash2 className="h-5 w-5" />
@@ -1639,7 +1640,7 @@ const ItineraryBuilder = () => {
     if (loading) {
       return (
         <div className="flex justify-center py-20">
-          <div className="animate-spin h-8 w-8 border-2 border-gray-900 border-t-transparent rounded-full"></div>
+          <div className="animate-spin h-8 w-8 border-2 border-neutral-900 border-t-transparent rounded-full"></div>
         </div>
       );
     }
@@ -1647,7 +1648,7 @@ const ItineraryBuilder = () => {
     if (!itinerary) {
       return (
         <div className="text-center py-20">
-          <p className="text-red-600 text-lg">{error || 'Itinerary not found'}</p>
+          <p className="text-danger-600 text-lg">{error || 'Itinerary not found'}</p>
           <Button
             onClick={() => navigate('/itinerary-builder')}
             className="mt-4 "
@@ -1672,8 +1673,8 @@ const ItineraryBuilder = () => {
               <ArrowLeft className="h-5 w-5" />
             </Button>
             <div>
-              <h2 className="text-2xl font-bold text-green-700">{itinerary.name}</h2>
-              <p className="text-gray-600">
+              <h2 className="text-2xl font-bold text-success-700">{itinerary.name}</h2>
+              <p className="text-neutral-600">
                 {itinerary.startDate ? new Date(itinerary.startDate).toLocaleDateString() : 'No start date'} - 
                 {itinerary.endDate ? new Date(itinerary.endDate).toLocaleDateString() : 'No end date'} 
                 • {itinerary.days?.length || 0} days • {itinerary.travelers} traveler{itinerary.travelers > 1 ? 's' : ''}
@@ -1685,7 +1686,7 @@ const ItineraryBuilder = () => {
               variant="secondary"
               onClick={() => setShowMap(true)}
             >
-              <MapIcon className="h-4 w-4 text-green-700" />
+              <MapIcon className="h-4 w-4 text-success-700" />
               View Map
             </Button>
             {/* <Button 
@@ -1699,7 +1700,7 @@ const ItineraryBuilder = () => {
               variant="secondary"
               onClick={() => handleExport('pdf')}
             >
-              <Download className="h-4 w-4 text-green-700" />
+              <Download className="h-4 w-4 text-success-700" />
               Export
             </Button>
           </div>
@@ -1717,55 +1718,55 @@ const ItineraryBuilder = () => {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
           <Card className="p-4">
             <div className="flex items-center gap-3">
-              <DollarSign className="h-8 w-8 text-green-700" />
+              <DollarSign className="h-8 w-8 text-success-700" />
               <div>
-                <p className="text-sm text-gray-600">Total Cost</p>
-                <p className="text-xl font-bold text-gray-900">{itinerary.totalCost?.toLocaleString() || '0'} ETB</p>
+                <p className="text-sm text-neutral-600">Total Cost</p>
+                <p className="text-xl font-bold text-neutral-900">{itinerary.totalCost?.toLocaleString() || '0'} ETB</p>
               </div>
             </div>
           </Card>
           <Card className="p-4">
             <div className="flex items-center gap-3">
-              <Calendar className="h-8 w-8 text-green-700" />
+              <Calendar className="h-8 w-8 text-success-700" />
               <div>
-                <p className="text-sm text-gray-600">Duration</p>
-                <p className="text-xl font-bold text-gray-900">{itinerary.days?.length || 0} days</p>
+                <p className="text-sm text-neutral-600">Duration</p>
+                <p className="text-xl font-bold text-neutral-900">{itinerary.days?.length || 0} days</p>
               </div>
             </div>
           </Card>
           {itinerary.budget > 0 && (
             <Card className="p-4">
-              <h4 className="text-sm text-gray-600 mb-2">Budget vs. Cost</h4>
+              <h4 className="text-sm text-neutral-600 mb-2">Budget vs. Cost</h4>
               <div className="text-xl font-bold">
-                <span className="text-green-900">{itinerary.totalCost?.toLocaleString() || '0'}</span> / 
-                <span className="text-green-700">{itinerary.budget?.toLocaleString()} ETB</span>
+                <span className="text-success-900">{itinerary.totalCost?.toLocaleString() || '0'}</span> / 
+                <span className="text-success-700">{itinerary.budget?.toLocaleString()} ETB</span>
               </div>
-              <div className="w-full bg-gray-100 rounded-full h-2.5 mt-2">
-                <div className="bg-gray-900 h-2.5 rounded-full" style={{ width: `${Math.min((itinerary.totalCost / itinerary.budget) * 100, 100)}%` }}></div>
+              <div className="w-full bg-neutral-100 rounded-full h-2.5 mt-2">
+                <div className="bg-neutral-900 h-2.5 rounded-full" style={{ width: `${Math.min((itinerary.totalCost / itinerary.budget) * 100, 100)}%` }}></div>
               </div>
-              <p className="text-xs text-gray-500 mt-1">{Math.round((itinerary.totalCost / itinerary.budget) * 100)}% of budget used</p>
+              <p className="text-xs text-neutral-500 mt-1">{Math.round((itinerary.totalCost / itinerary.budget) * 100)}% of budget used</p>
             </Card>
           )}
           <Card className="p-4">
             <div className="flex items-center gap-3">
-              <Users className="h-8 w-8 text-green-700" />
+              <Users className="h-8 w-8 text-success-700" />
               <div>
-                <p className="text-sm text-gray-600">Travelers</p>
-                <p className="text-xl font-bold text-gray-900">{itinerary.travelers}</p>
+                <p className="text-sm text-neutral-600">Travelers</p>
+                <p className="text-xl font-bold text-neutral-900">{itinerary.travelers}</p>
               </div>
             </div>
           </Card>
         </div>
 
         {/* Enhanced Navigation Tabs */}
-        <div className="flex border-b border-gray-200 mb-6">
+        <div className="flex border-b border-neutral-200 mb-6">
           {['schedule', 'budget', 'edit'].map(tab => (
             <button
               key={tab}
               className={`px-4 py-3 font-medium border-b-2 transition ${
                 activeTab === tab
-                  ? 'border-gray-900 text-gray-900' 
-                  : 'border-transparent text-gray-500 hover:text-gray-700'
+                  ? 'border-neutral-900 text-neutral-900' 
+                  : 'border-transparent text-neutral-500 hover:text-neutral-700'
               }`}
               onClick={() => setActiveTab(tab)}
             >
@@ -1795,7 +1796,7 @@ const ItineraryBuilder = () => {
                       const { morning, afternoon, evening } = categorizeActivitiesByTime(day.activities || []);
                       return (
                       <Card key={`day-${day.day}`} className="overflow-hidden">
-                        <div className="bg-gradient-to-r from-green-700 to-gray-700 p-6 text-white">
+                        <div className="bg-gradient-to-r from-success-700 to-neutral-700 p-6 text-white">
                           <div className="flex justify-between items-center">
                           <h3 className="text-xl font-bold">Day {day.day}</h3>
                           <div className="text-right">
@@ -1816,7 +1817,7 @@ const ItineraryBuilder = () => {
                         <div className="p-6">
                           {/* Packages Section */}
                           <div className="mb-6">
-                          <h4 className="font-semibold text-lg mb-4 text-green-700">Tour Packages</h4>
+                          <h4 className="font-semibold text-lg mb-4 text-success-700">Tour Packages</h4>
                           {day.packages && day.packages.length > 0 ? (
                             day.packages.map((pkg) => {
                               const firstDayForPackage = itinerary.days.find(d => d.packages.some(p => p._id === pkg._id))?.day;
@@ -1831,12 +1832,12 @@ const ItineraryBuilder = () => {
                                 >
                                   <div className="flex gap-4 items-start">
                                     <div className="flex-shrink-0 w-12 text-center cursor-pointer" onClick={() => navigate(`/destinations/tours/${pkg.tour}`)}>
-                                      <Package className={`h-6 w-6 mx-auto ${isFirstDay ? 'text-green-700' : 'text-gray-400'}`} />
+                                      <Package className={`h-6 w-6 mx-auto ${isFirstDay ? 'text-success-700' : 'text-neutral-400'}`} />
                                     </div>
                                     <div className="flex-1">
-                                      <h5 className={`font-semibold ${isFirstDay ? 'text-gray-900' : 'text-gray-500'}`}>{pkg.name}</h5>
-                                      <p className="text-sm text-gray-500">{pkg.provider?.companyName}</p>
-                                      <button onClick={() => navigate(`/destinations/tours/${pkg.tour}`)} className="text-xs text-green-700 hover:text-gray-900 mt-1 transition">
+                                      <h5 className={`font-semibold ${isFirstDay ? 'text-neutral-900' : 'text-neutral-500'}`}>{pkg.name}</h5>
+                                      <p className="text-sm text-neutral-500">{pkg.provider?.companyName}</p>
+                                      <button onClick={() => navigate(`/destinations/tours/${pkg.tour}`)} className="text-xs text-success-700 hover:text-neutral-900 mt-1 transition">
                                         View Details
                                       </button>
                                     </div>
@@ -1844,13 +1845,13 @@ const ItineraryBuilder = () => {
                                       <>
                                         <button 
                                           onClick={() => removePackageFromDay(day.day, pkg._id)}
-                                          className="absolute top-3 right-3 text-red-500 hover:text-red-700 opacity-0 group-hover:opacity-100 transition-opacity"
+                                          className="absolute top-3 right-3 text-danger-500 hover:text-danger-700 opacity-0 group-hover:opacity-100 transition-opacity"
                                           title="Remove Package"
                                         >
                                           <Trash2 className="h-4 w-4" />
                                         </button>
                                         <div className="text-right">
-                                          <p className="font-semibold text-gray-900">{pkg.price?.toLocaleString()} ETB</p>
+                                          <p className="font-semibold text-neutral-900">{pkg.price?.toLocaleString()} ETB</p>
                                         </div>
                                       </>
                                     )}
@@ -1859,20 +1860,20 @@ const ItineraryBuilder = () => {
                               );
                             })
                           ) : (
-                              <p className="text-gray-500 text-center py-4">No tour packages added for this day.</p>
+                              <p className="text-neutral-500 text-center py-4">No tour packages added for this day.</p>
                             )}
                           <div className="mt-4">
                             <Button 
                               variant="secondary"
                               onClick={() => setShowPackageSearch(day.day)}
-                              className="w-full text-green-700"
+                              className="w-full text-success-700"
                             >
                               <Plus className="h-5 w-5" />
                               Add a Tour Package
                             </Button>
                             {showPackageSearch === day.day && (
                               <Card className="mt-4 p-4">
-                                <h5 className="font-semibold mb-3 text-gray-900">Available Packages</h5>
+                                <h5 className="font-semibold mb-3 text-neutral-900">Available Packages</h5>
                                 <div className="max-h-60 overflow-y-auto space-y-2">
                                   {availablePackages
                                     .filter(p => p.destination?._id === day.destination?._id)
@@ -1881,12 +1882,12 @@ const ItineraryBuilder = () => {
                                     <div 
                                       key={`available-pkg-${pkg._id}`} 
                                       onClick={() => pkg.cheapestPackageId && addPackageToDay(day.day, pkg.cheapestPackageId)} 
-                                      className={`p-3 border border-gray-200 rounded-lg flex justify-between cursor-pointer transition ${
-                                        pkg.cheapestPackageId ? 'hover:bg-gray-50' : 'opacity-50 cursor-not-allowed'
+                                      className={`p-3 border border-neutral-200 rounded-lg flex justify-between cursor-pointer transition ${
+                                        pkg.cheapestPackageId ? 'hover:bg-neutral-50' : 'opacity-50 cursor-not-allowed'
                                       }`}
                                     >
-                                      <span className="text-gray-900">{pkg.title} - <span className="text-sm text-gray-600">{pkg.category?.name}</span></span>
-                                      <span className="font-semibold text-gray-900">{pkg.price?.toLocaleString()} ETB</span>
+                                      <span className="text-neutral-900">{pkg.title} - <span className="text-sm text-neutral-600">{pkg.category?.name}</span></span>
+                                      <span className="font-semibold text-neutral-900">{pkg.price?.toLocaleString()} ETB</span>
                                     </div>
                                   ))}
                                 </div>
@@ -1897,7 +1898,7 @@ const ItineraryBuilder = () => {
 
                           {/* Activities Timeline */}
                           <div className="space-y-4">
-                            <h4 className="font-semibold text-lg mb-4 text-gray-900">Daily Activities Timeline</h4>
+                            <h4 className="font-semibold text-lg mb-4 text-neutral-900">Daily Activities Timeline</h4>
                             <Swiper
                               modules={[SwiperNavigation]}
                               spaceBetween={16}
@@ -1955,9 +1956,9 @@ const ItineraryBuilder = () => {
                   })
                   ) : (
                   <Card className="p-8 text-center">
-                    <Calendar className="h-16 w-16 text-gray-300 mx-auto mb-4" />
-                    <h3 className="text-xl font-bold text-green-900 mb-2">No Days Planned</h3>
-                    <p className="text-gray-600 mb-4">This itinerary doesn't have any days planned yet.</p>
+                    <Calendar className="h-16 w-16 text-neutral-300 mx-auto mb-4" />
+                    <h3 className="text-xl font-bold text-success-900 mb-2">No Days Planned</h3>
+                    <p className="text-neutral-600 mb-4">This itinerary doesn't have any days planned yet.</p>
                     <div className="flex justify-center gap-4">
                       <Button 
                         onClick={() => handleGeneratePlan(false)}
@@ -1979,56 +1980,56 @@ const ItineraryBuilder = () => {
             {/* Budget Breakdown */}
             {activeTab === 'budget' && (
               <Card className="p-6">
-                <h3 className="text-xl font-bold mb-6 text-gray-900">Budget Breakdown</h3>
+                <h3 className="text-xl font-bold mb-6 text-neutral-900">Budget Breakdown</h3>
                 <div className="grid grid-cols-1 lg:grid-cols-1 gap-8">
                   <div>
-                    <h4 className="font-semibold mb-4 text-gray-900">Cost Summary</h4>
+                    <h4 className="font-semibold mb-4 text-neutral-900">Cost Summary</h4>
                     <div className="space-y-3">
                       {itinerary.days && itinerary.days.map(day => {
                         const dailyCost = calculateDailyCost(day, itinerary.days);
                         return (
-                          <div key={`cost-day-${day.day}`} className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-                            <span className="text-gray-700">Day {day.day}</span>
-                            <span className="font-semibold text-gray-900">{dailyCost.toLocaleString()} ETB</span>
+                          <div key={`cost-day-${day.day}`} className="flex justify-between items-center p-3 bg-neutral-50 rounded-lg">
+                            <span className="text-neutral-700">Day {day.day}</span>
+                            <span className="font-semibold text-neutral-900">{dailyCost.toLocaleString()} ETB</span>
                           </div>
                         );
                       })}
-                      <div className="flex justify-between items-center p-3 bg-gray-100 border-t border-gray-200 font-bold rounded-lg">
-                        <span className="text-gray-900">Total ({itinerary.travelers} travelers)</span>
-                        <span className="text-gray-900">{itinerary.totalCost?.toLocaleString() || '0'} ETB</span>
+                      <div className="flex justify-between items-center p-3 bg-neutral-100 border-t border-neutral-200 font-bold rounded-lg">
+                        <span className="text-neutral-900">Total ({itinerary.travelers} travelers)</span>
+                        <span className="text-neutral-900">{itinerary.totalCost?.toLocaleString() || '0'} ETB</span>
                       </div>
                     </div>
                   </div>
                   <div>
-                    {/* <h4 className="font-semibold mb-4 text-gray-900">Cost Distribution</h4>
+                    {/* <h4 className="font-semibold mb-4 text-neutral-900">Cost Distribution</h4>
                     <div className="space-y-4">
                       <div>
                         <div className="flex justify-between mb-1">
-                          <span className="text-sm text-gray-700">Activities</span>
-                          <span className="text-sm font-medium text-gray-900">{costDistribution.activities}%</span>
+                          <span className="text-sm text-neutral-700">Activities</span>
+                          <span className="text-sm font-medium text-neutral-900">{costDistribution.activities}%</span>
                         </div>
-                        <div className="w-full bg-gray-100 rounded-full h-2">
-                          <div className="bg-gray-900 h-2 rounded-full" style={{ width: `${costDistribution.activities}%` }}></div>
-                        </div>
-                      </div> 
-                      
-                       <div>
-                        <div className="flex justify-between mb-1">
-                          <span className="text-sm text-gray-700">Accommodation</span>
-                          <span className="text-sm font-medium text-gray-900">{costDistribution.accommodation}%</span>
-                        </div>
-                        <div className="w-full bg-gray-100 rounded-full h-2">
-                          <div className="bg-gray-700 h-2 rounded-full" style={{ width: `${costDistribution.accommodation}%` }}></div>
+                        <div className="w-full bg-neutral-100 rounded-full h-2">
+                          <div className="bg-neutral-900 h-2 rounded-full" style={{ width: `${costDistribution.activities}%` }}></div>
                         </div>
                       </div> 
                       
                        <div>
                         <div className="flex justify-between mb-1">
-                          <span className="text-sm text-gray-700">Transportation</span>
-                          <span className="text-sm font-medium text-gray-900">{costDistribution.transportation}%</span>
+                          <span className="text-sm text-neutral-700">Accommodation</span>
+                          <span className="text-sm font-medium text-neutral-900">{costDistribution.accommodation}%</span>
                         </div>
-                        <div className="w-full bg-gray-100 rounded-full h-2">
-                          <div className="bg-gray-600 h-2 rounded-full" style={{ width: `${costDistribution.transportation}%` }}></div>
+                        <div className="w-full bg-neutral-100 rounded-full h-2">
+                          <div className="bg-neutral-700 h-2 rounded-full" style={{ width: `${costDistribution.accommodation}%` }}></div>
+                        </div>
+                      </div> 
+                      
+                       <div>
+                        <div className="flex justify-between mb-1">
+                          <span className="text-sm text-neutral-700">Transportation</span>
+                          <span className="text-sm font-medium text-neutral-900">{costDistribution.transportation}%</span>
+                        </div>
+                        <div className="w-full bg-neutral-100 rounded-full h-2">
+                          <div className="bg-neutral-600 h-2 rounded-full" style={{ width: `${costDistribution.transportation}%` }}></div>
                         </div>
                       </div> 
                      </div> */}
@@ -2052,7 +2053,7 @@ const ItineraryBuilder = () => {
             
             {/* Quick Actions */}
             <Card className="p-4">
-              <h4 className="font-semibold mb-3 text-gray-900">Quick Actions</h4>
+              <h4 className="font-semibold mb-3 text-neutral-900">Quick Actions</h4>
               <div className="space-y-2">
                 <Button 
                   onClick={() => handleGeneratePlan(true)}
@@ -2093,10 +2094,10 @@ const ItineraryBuilder = () => {
   };
 
   return (
-    <section className="pt-24 pb-8 bg-gray-50 min-h-screen">
+    <section className="pt-24 pb-8 bg-neutral-50 min-h-screen">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {error && (
-          <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-6">
+          <div className="bg-danger-50 border border-danger-200 text-danger-700 px-4 py-3 rounded-xl mb-6">
             {error}
           </div>
         )}
@@ -2130,11 +2131,11 @@ const ConfirmationDialog = ({ isOpen, onClose, onConfirm, title, message }) => {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
       <div className="bg-white rounded-xl shadow-2xl max-w-md w-full overflow-hidden">
-        <div className="p-6 border-b border-gray-100">
-          <h3 className="text-xl font-bold text-gray-900">{title}</h3>
+        <div className="p-6 border-b border-neutral-100">
+          <h3 className="text-xl font-bold text-neutral-900">{title}</h3>
         </div>
         <div className="p-6">
-          <p className="text-gray-700 mb-6">{message}</p>
+          <p className="text-neutral-700 mb-6">{message}</p>
           <div className="flex justify-end gap-3">
             <Button variant="secondary" onClick={onClose}>
               Cancel
@@ -2188,22 +2189,22 @@ const ShareDialog = ({ isOpen, onClose, shareData }) => {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm" onClick={onClose}>
       <div className="relative w-full max-w-md transform rounded-2xl bg-white shadow-2xl transition-all" onClick={e => e.stopPropagation()}>
-        <div className="flex items-center justify-between border-b border-gray-100 px-6 py-4">
+        <div className="flex items-center justify-between border-b border-neutral-100 px-6 py-4">
           <div className="flex items-center">
-            <div className="rounded-full bg-emerald-100 p-2 mr-3">
-              <Share2 className="h-5 w-5 text-emerald-600" />
+            <div className="rounded-full bg-primary-100 p-2 mr-3">
+              <Share2 className="h-5 w-5 text-primary-600" />
             </div>
-            <h3 className="text-lg font-semibold text-gray-900">{shareData.title}</h3>
+            <h3 className="text-lg font-semibold text-neutral-900">{shareData.title}</h3>
           </div>
-          <button onClick={onClose} className="rounded-full p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors">
+          <button onClick={onClose} className="rounded-full p-2 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-600 transition-colors">
             <X className="h-5 w-5" />
           </button>
         </div>
         <div className="px-6 py-6">
-          <p className="text-sm text-gray-600 mb-4">{shareData.text}</p>
-          <div className="flex items-center space-x-2 bg-gray-100 rounded-lg p-3">
-            <input type="text" readOnly value={shareData.url} className="flex-1 bg-transparent text-sm text-gray-700 outline-none" />
-            <button onClick={handleCopy} className={`px-3 py-1 text-sm rounded-md transition-colors ${copied ? 'bg-green-100 text-green-700' : 'bg-gray-200 hover:bg-gray-300'}`}>{copied ? 'Copied!' : 'Copy'}</button>
+          <p className="text-sm text-neutral-600 mb-4">{shareData.text}</p>
+          <div className="flex items-center space-x-2 bg-neutral-100 rounded-lg p-3">
+            <input type="text" readOnly value={shareData.url} className="flex-1 bg-transparent text-sm text-neutral-700 outline-none" />
+            <button onClick={handleCopy} className={`px-3 py-1 text-sm rounded-md transition-colors ${copied ? 'bg-success-100 text-success-700' : 'bg-neutral-200 hover:bg-neutral-300'}`}>{copied ? 'Copied!' : 'Copy'}</button>
           </div>
         </div>
       </div>

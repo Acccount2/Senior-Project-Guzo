@@ -10,8 +10,8 @@ const LoadingSpinner = ({ size = 'md', text }) => {
 
   return (
     <div className="flex flex-col items-center justify-center p-8">
-      <Loader2 className={`${sizeClasses[size]} animate-spin text-emerald-600`} />
-      {text && <p className="mt-2 text-gray-600">{text}</p>}
+      <Loader2 className={`${sizeClasses[size]} animate-spin text-primary-600`} />
+      {text && <p className="mt-2 text-neutral-600">{text}</p>}
     </div>
   );
 };

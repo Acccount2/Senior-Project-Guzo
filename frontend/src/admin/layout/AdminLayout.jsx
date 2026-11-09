@@ -7,7 +7,7 @@ const LayoutShell = ({ children }) => {
   const { isExpanded, isHovered } = useSidebar();
   const marginClass = (isExpanded || isHovered) ? 'lg:ml-[290px]' : 'lg:ml-[70px]';
   return (
-    <div className="min-h-screen xl:flex bg-gray-50 dark:bg-[#f6f9fd]">
+    <div className="min-h-screen xl:flex bg-neutral-50 dark:bg-surfaceBlue">
       <div>
         <AdminSidebar />
       </div>

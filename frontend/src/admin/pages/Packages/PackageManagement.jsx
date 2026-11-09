@@ -137,10 +137,10 @@ const PackageManagement = () => {
   return (
     <div className="space-y-6">
       {/* Header & Stats */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 flex justify-between items-center">
+      <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-6 flex justify-between items-center">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Package Management</h1>
-          <p className="text-gray-600 mt-1">Oversee all available tour packages</p>
+          <h1 className="text-2xl font-bold text-neutral-900">Package Management</h1>
+          <p className="text-neutral-600 mt-1">Oversee all available tour packages</p>
         </div>
         <div className="flex items-center space-x-3">
           <Button variant="outline" startIcon={<RefreshIcon />} onClick={() => { fetchPackages(); fetchStats(); }} disabled={loading}>Refresh</Button>
@@ -159,7 +159,7 @@ const PackageManagement = () => {
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 space-y-3">
+      <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-4 space-y-3">
         <div className="flex items-center justify-between">
           <Input placeholder="Search packages..." value={filters.search} onChange={(e) => handleFilterChange({ ...filters, search: e.target.value })} />
           <Button variant="outline" startIcon={<FilterIcon />} onClick={() => setShowFilters(prev => !prev)}>Filters</Button>
@@ -167,12 +167,12 @@ const PackageManagement = () => {
         {showFilters && (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-3 border-t">
             <Input type="text" placeholder="Tour" value={filters.tour} onChange={e => handleFilterChange({ ...filters, tour: e.target.value })} />
-            <select className="w-full px-3 py-2 border border-gray-300 rounded-lg" value={filters.isActive} onChange={e => handleFilterChange({ ...filters, isActive: e.target.value })}>
+            <select className="w-full px-3 py-2 border border-neutral-300 rounded-lg" value={filters.isActive} onChange={e => handleFilterChange({ ...filters, isActive: e.target.value })}>
               <option value="">All Status</option>
               <option value="true">Active</option>
               <option value="false">Inactive</option>
             </select>
-            {/* <select className="w-full px-3 py-2 border border-gray-300 rounded-lg" value={filters.isFeatured} onChange={e => handleFilterChange({ ...filters, isFeatured: e.target.value })}>
+            {/* <select className="w-full px-3 py-2 border border-neutral-300 rounded-lg" value={filters.isFeatured} onChange={e => handleFilterChange({ ...filters, isFeatured: e.target.value })}>
               <option value="">All Featured</option>
               <option value="true">Featured</option>
               <option value="false">Not Featured</option>
@@ -183,8 +183,8 @@ const PackageManagement = () => {
 
       {/* Bulk Actions */}
       {selectedPackages.length > 0 && (
-        <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-4 flex justify-between">
-          <span className="text-sm font-medium text-emerald-800">{selectedPackages.length} package{selectedPackages.length > 1 ? 's' : ''} selected</span>
+        <div className="bg-primary-50 border border-primary-200 rounded-lg p-4 flex justify-between">
+          <span className="text-sm font-medium text-primary-800">{selectedPackages.length} package{selectedPackages.length > 1 ? 's' : ''} selected</span>
           <div className="flex items-center space-x-3">
             <Button size="sm" variant="outline" onClick={() => handleBulkStatusUpdate(true)}>Activate</Button>
             <Button size="sm" variant="outline" onClick={() => handleBulkStatusUpdate(false)}>Deactivate</Button>
@@ -196,7 +196,7 @@ const PackageManagement = () => {
       )}
 
       {/* Packages Table */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-xl shadow-sm border border-neutral-200 overflow-hidden">
         <Table>
           <TableHeader>
             <TableRow>
@@ -227,13 +227,13 @@ const PackageManagement = () => {
                   <TableCell>
                     {pkg.departures && pkg.departures.length > 0 ? (
                       <>
-                        <button className="font-semibold text-emerald-700 underline" onClick={() => { setDepartureModalPkg(pkg); setShowDepartureModal(true); }}>
+                        <button className="font-semibold text-primary-700 underline" onClick={() => { setDepartureModalPkg(pkg); setShowDepartureModal(true); }}>
                           {pkg.departures.length} total
                         </button><br />
-                        <span className="text-xs text-gray-600">Next: {pkg.departures[0].date ? new Date(pkg.departures[0].date).toLocaleDateString() : 'N/A'}</span>
+                        <span className="text-xs text-neutral-600">Next: {pkg.departures[0].date ? new Date(pkg.departures[0].date).toLocaleDateString() : 'N/A'}</span>
                       </>
                     ) : (
-                      <span className="text-gray-400">None</span>
+                      <span className="text-neutral-400">None</span>
                     )}
                   </TableCell>
   {/* Departure Details Modal */}
@@ -259,20 +259,20 @@ const PackageManagement = () => {
     />
   )}
                   <TableCell>
-                    <span className={`px-2 py-1 rounded-full text-xs font-semibold ${pkg.isActive ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+                    <span className={`px-2 py-1 rounded-full text-xs font-semibold ${pkg.isActive ? 'bg-success-100 text-success-800' : 'bg-danger-100 text-danger-800'}`}>
                       {pkg.isActive ? 'Active' : 'Inactive'}
                     </span>
                   </TableCell>
                   {/* <TableCell>
-                    <span className={`px-2 py-1 rounded-full text-xs font-semibold ${pkg.isFeatured ? 'bg-yellow-100 text-yellow-800' : 'bg-gray-100 text-gray-800'}`}>
+                    <span className={`px-2 py-1 rounded-full text-xs font-semibold ${pkg.isFeatured ? 'bg-yellow-100 text-yellow-800' : 'bg-neutral-100 text-neutral-800'}`}>
                       {pkg.isFeatured ? 'Featured' : 'No'}
                     </span>
                   </TableCell> */}
                   <TableActionCell>
-                    <Link to={`/admin/packages/${pkg._id}/edit`} className="p-1.5 text-emerald-600 hover:bg-emerald-50 rounded-lg">
+                    <Link to={`/admin/packages/${pkg._id}/edit`} className="p-1.5 text-primary-600 hover:bg-primary-50 rounded-lg">
                       <EditIcon className="w-4 h-4" />
                     </Link>
-                    <button onClick={() => { setPackageToDelete(pkg._id); setShowDeleteConfirm(true); }} className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg">
+                    <button onClick={() => { setPackageToDelete(pkg._id); setShowDeleteConfirm(true); }} className="p-1.5 text-danger-600 hover:bg-danger-50 rounded-lg">
                       <DeleteIcon className="w-4 h-4" />
                     </button>
                   </TableActionCell>

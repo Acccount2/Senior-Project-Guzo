@@ -81,22 +81,22 @@ const FeaturedDestinations = () => {
   }
 
   return (
-    <section className="py-[65px] bg-gradient-to-br from-white via-gray-50 to-blue-50">
+    <section className="py-[65px] bg-gradient-to-br from-white via-neutral-50 to-info-50">
       {/* Header */}
       <div className="max-w-7xl mx-auto px-6 lg:px-8">
         <div className="text-center mb-16">
-          <div className="inline-flex items-center gap-2 px-4 py-2 bg-green-100 text-green-600 rounded-full text-sm font-medium mb-6">
+          <div className="inline-flex items-center gap-2 px-4 py-2 bg-success-100 text-success-600 rounded-full text-sm font-medium mb-6">
             <Star size={16} className="fill-current" />
             Featured Tours
           </div>
-          <h3 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+          <h3 className="text-3xl md:text-4xl font-bold text-neutral-900 mb-4">
             Discover Ethiopia's
-            <span className="bg-gradient-to-r from-green-600 to-black bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-success-600 to-black bg-clip-text text-transparent">
               {" "}
               Wonders
             </span>
           </h3>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+          <p className="text-xl text-neutral-600 max-w-3xl mx-auto">
             Experience the most breathtaking tours handpicked for unforgettable adventures
           </p>
         </div>
@@ -109,7 +109,7 @@ const FeaturedDestinations = () => {
           {showLeftArrow && (
             <button
               onClick={scrollLeft}
-              className="absolute left-4 top-1/2 transform -translate-y-1/2 z-10 bg-white/90 hover:bg-white text-green-600 rounded-full p-3 shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-110"
+              className="absolute left-4 top-1/2 transform -translate-y-1/2 z-10 bg-white/90 hover:bg-white text-success-600 rounded-full p-3 shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-110"
             >
               <ChevronLeft size={24} />
             </button>
@@ -118,7 +118,7 @@ const FeaturedDestinations = () => {
           {showRightArrow && (
             <button
               onClick={scrollRight}
-              className="absolute right-4 top-1/2 transform -translate-y-1/2 z-10 bg-white/90 hover:bg-white text-green-600 rounded-full p-3 shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-110"
+              className="absolute right-4 top-1/2 transform -translate-y-1/2 z-10 bg-white/90 hover:bg-white text-success-600 rounded-full p-3 shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-110"
             >
               <ChevronRight size={24} />
             </button>
@@ -165,7 +165,7 @@ const FeaturedDestinations = () => {
                             : "Ethiopia"}
                         </span>
                       </div>
-                      <h3 className="text-xl mb-3 group-hover:text-green-300 transition-colors">
+                      <h3 className="text-xl mb-3 group-hover:text-success-300 transition-colors">
                         {tour.title}
                       </h3>
                       <p className="text-white/80 text-sm mb-4 line-clamp-2">
@@ -182,7 +182,7 @@ const FeaturedDestinations = () => {
           <div className="text-center mt-10">
             <Link
               to="/destinations/tours"
-              className="group inline-flex items-center gap-3 px-8 py-4 bg-transparent text-green-800 font-semibold rounded-full transform hover:scale-105 transition-all duration-200 shadow-lg hover:shadow-xl"
+              className="group inline-flex items-center gap-3 px-8 py-4 bg-transparent text-success-800 font-semibold rounded-full transform hover:scale-105 transition-all duration-200 shadow-lg hover:shadow-xl"
             >
               View All Tours
               <ArrowRight

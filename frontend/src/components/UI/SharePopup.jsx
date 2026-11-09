@@ -73,16 +73,16 @@ const SharePopup = ({ isOpen, onClose, shareData }) => {
       <div className="flex min-h-full items-center justify-center p-4">
         <div className="relative w-full max-w-md transform rounded-2xl bg-white shadow-2xl transition-all">
           {/* Header */}
-          <div className="flex items-center justify-between border-b border-gray-100 px-6 py-4">
+          <div className="flex items-center justify-between border-b border-neutral-100 px-6 py-4">
             <div className="flex items-center">
-              <div className="rounded-full bg-emerald-100 p-2 mr-3">
-                <Share2 className="h-5 w-5 text-emerald-600" />
+              <div className="rounded-full bg-primary-100 p-2 mr-3">
+                <Share2 className="h-5 w-5 text-primary-600" />
               </div>
-              <h3 className="text-lg font-semibold text-gray-900">Share</h3>
+              <h3 className="text-lg font-semibold text-neutral-900">Share</h3>
             </div>
             <button
               onClick={onClose}
-              className="rounded-full p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors"
+              className="rounded-full p-2 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-600 transition-colors"
             >
               <X className="h-5 w-5" />
             </button>
@@ -91,12 +91,12 @@ const SharePopup = ({ isOpen, onClose, shareData }) => {
           {/* Content */}
           <div className="px-6 py-6">
             {/* Preview Card */}
-            <div className="rounded-xl border-2 border-gray-100 bg-gradient-to-br from-gray-50 to-white p-4 mb-6">
-              <p className="text-sm text-gray-600 mb-3 leading-relaxed">
+            <div className="rounded-xl border-2 border-neutral-100 bg-gradient-to-br from-neutral-50 to-white p-4 mb-6">
+              <p className="text-sm text-neutral-600 mb-3 leading-relaxed">
                 {shareData.text}
               </p>
-              <div className="flex items-center text-xs text-gray-500 bg-gray-100 rounded-lg px-3 py-2">
-                <div className="w-2 h-2 bg-emerald-400 rounded-full mr-2 animate-pulse"></div>
+              <div className="flex items-center text-xs text-neutral-500 bg-neutral-100 rounded-lg px-3 py-2">
+                <div className="w-2 h-2 bg-primary-400 rounded-full mr-2 animate-pulse"></div>
                 <span className="font-mono truncate">{shareData.url}</span>
               </div>
             </div>
@@ -106,7 +106,7 @@ const SharePopup = ({ isOpen, onClose, shareData }) => {
               {navigator.share && (
                 <button
                   onClick={handleNativeShare}
-                  className="w-full flex items-center justify-center px-4 py-3 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white font-medium rounded-xl transition-all duration-200 hover:scale-105 active:scale-95 shadow-lg"
+                  className="w-full flex items-center justify-center px-4 py-3 bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white font-medium rounded-xl transition-all duration-200 hover:scale-105 active:scale-95 shadow-lg"
                 >
                   <Share2 className="w-4 h-4 mr-2" />
                   Share via Apps
@@ -118,8 +118,8 @@ const SharePopup = ({ isOpen, onClose, shareData }) => {
                 disabled={copied}
                 className={`w-full flex items-center justify-center px-4 py-3 font-medium rounded-xl transition-all duration-200 ${
                   copied
-                    ? 'bg-green-100 text-green-700 cursor-default'
-                    : 'bg-gray-100 hover:bg-gray-200 text-gray-700 hover:scale-105 active:scale-95'
+                    ? 'bg-success-100 text-success-700 cursor-default'
+                    : 'bg-neutral-100 hover:bg-neutral-200 text-neutral-700 hover:scale-105 active:scale-95'
                 }`}
               >
                 {copied ? (
@@ -138,8 +138,8 @@ const SharePopup = ({ isOpen, onClose, shareData }) => {
           </div>
 
           {/* Footer */}
-          <div className="border-t border-gray-100 px-6 py-4">
-            <p className="text-xs text-gray-500 text-center">
+          <div className="border-t border-neutral-100 px-6 py-4">
+            <p className="text-xs text-neutral-500 text-center">
               Share this amazing destination with your friends and family! ✈️
             </p>
           </div>

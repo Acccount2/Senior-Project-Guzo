@@ -276,9 +276,9 @@ const Tours = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-neutral-50">
       {/* Enhanced Header */}
-      <div className="relative h-96 bg-gradient-to-br from-green-900 via-green-700 to-green-300">
+      <div className="relative h-96 bg-gradient-to-br from-success-900 via-success-700 to-success-300">
         <div 
           className="absolute inset-0 bg-cover bg-center opacity-20"
           style={{ backgroundImage: "url('https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=2070&q=80')" }}
@@ -288,7 +288,7 @@ const Tours = () => {
             <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">
               Discover Extraordinary Tours
             </h2>
-            <p className="text-xl text-gray-200 mb-8">
+            <p className="text-xl text-neutral-200 mb-8">
               Explore breathtaking destinations with curated experiences tailored for unforgettable adventures
             </p>
           </div>
@@ -300,13 +300,13 @@ const Tours = () => {
         <div className="bg-white rounded-2xl shadow-2xl p-6 mb-8">
           {/* Main Search */}
           <div className="relative mb-6">
-            <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+            <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-neutral-400 w-5 h-5" />
             <input
               type="text"
               placeholder="Search tours..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-12 pr-4 py-4 border-0 bg-gray-50 rounded-xl text-lg focus:ring-2 focus:ring-green-500 focus:bg-white transition-all duration-300"
+              className="w-full pl-12 pr-4 py-4 border-0 bg-neutral-50 rounded-xl text-lg focus:ring-2 focus:ring-success-500 focus:bg-white transition-all duration-300"
             />
           </div>
 
@@ -314,12 +314,12 @@ const Tours = () => {
           <div className="flex flex-wrap items-center gap-4">
             <button
               onClick={() => setShowFilters(!showFilters)}
-              className="flex items-center space-x-2 px-4 py-2 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
+              className="flex items-center space-x-2 px-4 py-2 bg-neutral-100 rounded-lg hover:bg-neutral-200 transition-colors"
             >
               <Filter className="w-4 h-4" />
               <span>Filters</span>
               {hasActiveFilters && (
-                <span className="bg-green-500 text-white rounded-full w-5 h-5 text-xs flex items-center justify-center">
+                <span className="bg-success-500 text-white rounded-full w-5 h-5 text-xs flex items-center justify-center">
                   !
                 </span>
               )}
@@ -328,7 +328,7 @@ const Tours = () => {
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="px-4 py-2 border border-neutral-200 rounded-lg focus:ring-2 focus:ring-info-500 focus:border-transparent"
             >
               {sortOptions.map(option => (
                 <option key={option.value} value={option.value}>
@@ -340,7 +340,7 @@ const Tours = () => {
             {hasActiveFilters && (
               <button
                 onClick={clearFilters}
-                className="flex items-center space-x-2 px-4 py-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                className="flex items-center space-x-2 px-4 py-2 text-danger-600 hover:bg-danger-50 rounded-lg transition-colors"
               >
                 <X className="w-4 h-4" />
                 <span>Clear Filters</span>
@@ -350,16 +350,16 @@ const Tours = () => {
 
           {/* Expandable Filters */}
           {showFilters && (
-            <div className="mt-6 p-4 bg-gray-50 rounded-xl border border-gray-200">
+            <div className="mt-6 p-4 bg-neutral-50 rounded-xl border border-neutral-200">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-neutral-700 mb-2">
                     Destination
                   </label>
                   <select
                     value={selectedDestination}
                     onChange={(e) => setSelectedDestination(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-info-500 focus:border-transparent"
                   >
                     <option value="">All Destinations</option>
                     {destinations.map(dest => (
@@ -371,13 +371,13 @@ const Tours = () => {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-neutral-700 mb-2">
                     Provider
                   </label>
                   <select
                     value={selectedProvider}
                     onChange={(e) => setSelectedProvider(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-info-500 focus:border-transparent"
                   >
                     <option value="">All Providers</option>
                     {providerOptions.map(provider => (
@@ -389,13 +389,13 @@ const Tours = () => {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-neutral-700 mb-2">
                     Duration
                   </label>
                   <select
                     value={duration}
                     onChange={(e) => setDuration(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-info-500 focus:border-transparent"
                   >
                     {durationOptions.map(option => (
                       <option key={option.value} value={option.value}>
@@ -406,33 +406,33 @@ const Tours = () => {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-neutral-700 mb-2">
                     Min Price
                   </label>
                   <div className="relative">
-                    <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                    <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 text-neutral-400 w-4 h-4" />
                     <input
                       type="number"
                       placeholder="Min"
                       value={minPrice}
                       onChange={(e) => setMinPrice(e.target.value)}
-                      className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className="w-full pl-10 pr-3 py-2 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-info-500 focus:border-transparent"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-neutral-700 mb-2">
                     Max Price
                   </label>
                   <div className="relative">
-                    <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                    <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 text-neutral-400 w-4 h-4" />
                     <input
                       type="number"
                       placeholder="Max"
                       value={maxPrice}
                       onChange={(e) => setMaxPrice(e.target.value)}
-                      className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className="w-full pl-10 pr-3 py-2 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-info-500 focus:border-transparent"
                     />
                   </div>
                 </div>
@@ -445,11 +445,11 @@ const Tours = () => {
       {/* Results Summary */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center">
-          <p className="text-gray-600 mb-4 sm:mb-0">
+          <p className="text-neutral-600 mb-4 sm:mb-0">
             Showing {paginatedTours.length} of {processedTours.length} tours
           </p>
           <div className="flex items-center space-x-4">
-            <span className="text-sm text-gray-600">Sort by:</span>
+            <span className="text-sm text-neutral-600">Sort by:</span>
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
@@ -471,9 +471,9 @@ const Tours = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {[...Array(6)].map((_, i) => (
               <div key={i} className="animate-pulse">
-                <div className="bg-gray-300 h-64 rounded-2xl mb-4"></div>
-                <div className="h-4 bg-gray-300 rounded mb-2"></div>
-                <div className="h-4 bg-gray-300 rounded w-3/4"></div>
+                <div className="bg-neutral-300 h-64 rounded-2xl mb-4"></div>
+                <div className="h-4 bg-neutral-300 rounded mb-2"></div>
+                <div className="h-4 bg-neutral-300 rounded w-3/4"></div>
               </div>
             ))}
           </div>
@@ -482,13 +482,13 @@ const Tours = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {paginatedTours.length === 0 ? (
                 <div className="col-span-full text-center py-16">
-                  <div className="text-gray-400 mb-4">
+                  <div className="text-neutral-400 mb-4">
                     <Search className="w-16 h-16 mx-auto" />
                   </div>
-                  <h3 className="text-xl font-semibold text-gray-600 mb-2">
+                  <h3 className="text-xl font-semibold text-neutral-600 mb-2">
                     No tours found
                   </h3>
-                  <p className="text-gray-500">
+                  <p className="text-neutral-500">
                     Try adjusting your filters or search terms
                   </p>
                 </div>
@@ -500,7 +500,7 @@ const Tours = () => {
                   return (
                     <div
                     key={pkg._id}
-                    className="group bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-100"
+                    className="group bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden border border-neutral-100"
                   >
                     {/* Image Section */}
                     <div className="relative h-48 overflow-hidden">
@@ -511,7 +511,7 @@ const Tours = () => {
                       />
                       <div className="absolute top-3 left-3">
                         {tour.destination && (
-                          <span className="bg-white/90 backdrop-blur-sm text-gray-900 px-2 py-1 rounded-md text-xs font-medium flex items-center">
+                          <span className="bg-white/90 backdrop-blur-sm text-neutral-900 px-2 py-1 rounded-md text-xs font-medium flex items-center">
                             <MapPin className="w-3 h-3 mr-1" />
                             {tour.destination.name}
                           </span>
@@ -523,26 +523,26 @@ const Tours = () => {
                     <div className="p-6">
                       <div className="mb-3">
                         {tour.subtitle && (
-                          <p className="text-xs text-blue-600 font-semibold uppercase tracking-wide mb-1">
+                          <p className="text-xs text-info-600 font-semibold uppercase tracking-wide mb-1">
                             {tour.subtitle}
                           </p>
                         )}
-                        <h3 className="text-lg font-bold text-gray-900 mb-1">
+                        <h3 className="text-lg font-bold text-neutral-900 mb-1">
                           {pkg.name}
                         </h3>
                         {(tour?.provider?.name || pkg?.provider?.name || tour?.providerName || pkg?.providerName) && (
-                          <p className="text-xs text-gray-500 mb-2">
+                          <p className="text-xs text-neutral-500 mb-2">
                             By {tour?.provider?.name || pkg?.provider?.name || tour?.providerName || pkg?.providerName}
                           </p>
                         )}
-                        <p className="text-gray-600 text-sm leading-relaxed line-clamp-2">
+                        <p className="text-neutral-600 text-sm leading-relaxed line-clamp-2">
                           {tour.description || "We offer more than just a journey that promises to help find future dreams and relationships."}
                         </p>
                       </div>
 
                       {/* Meta Information */}
                       <div className="flex items-center justify-between mb-4">
-                        <div className="flex items-center space-x-3 text-xs text-gray-500">
+                        <div className="flex items-center space-x-3 text-xs text-neutral-500">
                           {pkg.duration && (
                             <span className="flex items-center">
                               <Clock className="w-3 h-3 mr-1" />
@@ -560,20 +560,20 @@ const Tours = () => {
                       </div>
 
                       {/* Price and CTA */}
-                      <div className="flex items-center justify-between border-t border-gray-100 pt-4">
+                      <div className="flex items-center justify-between border-t border-neutral-100 pt-4">
                         <div>
-                          <span className="text-xl font-bold text-gray-900">
+                          <span className="text-xl font-bold text-neutral-900">
                             {formatPrice(pkg.price)}
                           </span>
                           {pkg.originalPrice && pkg.originalPrice > pkg.price && (
-                            <span className="text-sm text-gray-500 line-through ml-2">
+                            <span className="text-sm text-neutral-500 line-through ml-2">
                               {formatPrice(pkg.originalPrice)}
                             </span>
                           )}
                         </div>
                         <button
                           onClick={() => navigate(`/destinations/tours/${tour._id}?packageId=${pkg._id}`)}
-                          className="flex items-center space-x-1 text-green-600 hover:text-green-900 font-semibold text-sm group/btn"
+                          className="flex items-center space-x-1 text-success-600 hover:text-success-900 font-semibold text-sm group/btn"
                         >
                           <span>Learn More</span>
                           <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-0.5 transition-transform" />
@@ -592,7 +592,7 @@ const Tours = () => {
                 <button
                   onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
                   disabled={currentPage === 1}
-                  className="px-4 py-2 rounded-lg border border-gray-300 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50"
+                  className="px-4 py-2 rounded-lg border border-neutral-300 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-neutral-50"
                 >
                   Previous
                 </button>
@@ -603,8 +603,8 @@ const Tours = () => {
                     onClick={() => setCurrentPage(i + 1)}
                     className={`px-4 py-2 rounded-lg ${
                       currentPage === i + 1
-                        ? 'bg-green-600 text-white'
-                        : 'border border-gray-300 hover:bg-gray-50'
+                        ? 'bg-success-600 text-white'
+                        : 'border border-neutral-300 hover:bg-neutral-50'
                     }`}
                   >
                     {i + 1}
@@ -614,7 +614,7 @@ const Tours = () => {
                 <button
                   onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
                   disabled={currentPage === totalPages}
-                  className="px-4 py-2 rounded-lg border border-gray-300 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50"
+                  className="px-4 py-2 rounded-lg border border-neutral-300 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-neutral-50"
                 >
                   Next
                 </button>

@@ -287,11 +287,11 @@ const DestinationManagement = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+      <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Destination Management</h1>
-            <p className="text-gray-600 mt-1">
+            <h1 className="text-2xl font-bold text-neutral-900">Destination Management</h1>
+            <p className="text-neutral-600 mt-1">
               Manage your travel destinations, tours, and experiences
             </p>
           </div>
@@ -327,65 +327,65 @@ const DestinationManagement = () => {
 
       {/* Statistics */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+        <div className="bg-white rounded-lg shadow-sm border border-neutral-200 p-4">
           <div className="flex items-center">
-            <div className="p-2 rounded-lg bg-emerald-50 text-emerald-600">
+            <div className="p-2 rounded-lg bg-primary-50 text-primary-600">
               <MapPinIcon className="w-5 h-5" />
             </div>
             <div className="ml-3">
-              <p className="text-sm font-medium text-gray-600">Total Destinations</p>
+              <p className="text-sm font-medium text-neutral-600">Total Destinations</p>
               {statsLoading ? (
-                <div className="bg-gray-200 rounded h-6 w-12 animate-pulse mt-1"></div>
+                <div className="bg-neutral-200 rounded h-6 w-12 animate-pulse mt-1"></div>
               ) : (
-                <p className="text-xl font-bold text-gray-900">{stats.total}</p>
+                <p className="text-xl font-bold text-neutral-900">{stats.total}</p>
               )}
             </div>
           </div>
         </div>
         
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+        <div className="bg-white rounded-lg shadow-sm border border-neutral-200 p-4">
           <div className="flex items-center">
-            <div className="p-2 rounded-lg bg-green-50 text-green-600">
+            <div className="p-2 rounded-lg bg-success-50 text-success-600">
               <CheckIcon className="w-5 h-5" />
             </div>
             <div className="ml-3">
-              <p className="text-sm font-medium text-gray-600">Active</p>
+              <p className="text-sm font-medium text-neutral-600">Active</p>
               {statsLoading ? (
-                <div className="bg-gray-200 rounded h-6 w-12 animate-pulse mt-1"></div>
+                <div className="bg-neutral-200 rounded h-6 w-12 animate-pulse mt-1"></div>
               ) : (
-                <p className="text-xl font-bold text-gray-900">{stats.active}</p>
+                <p className="text-xl font-bold text-neutral-900">{stats.active}</p>
               )}
             </div>
           </div>
         </div>
         
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+        <div className="bg-white rounded-lg shadow-sm border border-neutral-200 p-4">
           <div className="flex items-center">
             <div className="p-2 rounded-lg bg-yellow-50 text-yellow-600">
               <StarIcon className="w-5 h-5" />
             </div>
             <div className="ml-3">
-              <p className="text-sm font-medium text-gray-600">Featured</p>
+              <p className="text-sm font-medium text-neutral-600">Featured</p>
               {statsLoading ? (
-                <div className="bg-gray-200 rounded h-6 w-12 animate-pulse mt-1"></div>
+                <div className="bg-neutral-200 rounded h-6 w-12 animate-pulse mt-1"></div>
               ) : (
-                <p className="text-xl font-bold text-gray-900">{stats.featured}</p>
+                <p className="text-xl font-bold text-neutral-900">{stats.featured}</p>
               )}
             </div>
           </div>
         </div>
         
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+        <div className="bg-white rounded-lg shadow-sm border border-neutral-200 p-4">
           <div className="flex items-center">
-            <div className="p-2 rounded-lg bg-blue-50 text-blue-600">
+            <div className="p-2 rounded-lg bg-info-50 text-info-600">
               <TagIcon className="w-5 h-5" />
             </div>
             <div className="ml-3">
-              <p className="text-sm font-medium text-gray-600">Categories</p>
+              <p className="text-sm font-medium text-neutral-600">Categories</p>
               {statsLoading ? (
-                <div className="bg-gray-200 rounded h-6 w-12 animate-pulse mt-1"></div>
+                <div className="bg-neutral-200 rounded h-6 w-12 animate-pulse mt-1"></div>
               ) : (
-                <p className="text-xl font-bold text-gray-900">{Object.keys(stats.byCategory).length}</p>
+                <p className="text-xl font-bold text-neutral-900">{Object.keys(stats.byCategory).length}</p>
               )}
             </div>
           </div>
@@ -393,9 +393,9 @@ const DestinationManagement = () => {
       </div>
 
       {/* Filters and Search */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 md:p-6">
+      <div className="bg-white rounded-lg shadow-sm border border-neutral-200 p-4 md:p-6">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4">
-          <h3 className="text-lg font-medium text-gray-900">Search & Filters</h3>
+          <h3 className="text-lg font-medium text-neutral-900">Search & Filters</h3>
           <Button
             variant="outline"
             size="sm"
@@ -418,7 +418,7 @@ const DestinationManagement = () => {
           </div>
           <div>
             <select
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500 text-sm"
+              className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:ring-primary-500 focus:border-primary-500 text-sm"
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
             >
@@ -432,7 +432,7 @@ const DestinationManagement = () => {
           </div>
           <div>
             <select
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500 text-sm"
+              className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:ring-primary-500 focus:border-primary-500 text-sm"
               value={filters.isActive}
               onChange={(e) => handleFilterChange({...filters, isActive: e.target.value})}
             >
@@ -444,7 +444,7 @@ const DestinationManagement = () => {
         </div>
 
         {showFilters && (
-          <div className="mt-4 pt-4 border-t border-gray-200">
+          <div className="mt-4 pt-4 border-t border-neutral-200">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
               <div>
                 <Input
@@ -457,7 +457,7 @@ const DestinationManagement = () => {
               </div>
               <div>
                 <select
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500 text-sm"
+                  className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:ring-primary-500 focus:border-primary-500 text-sm"
                   value={filters.isFeatured}
                   onChange={(e) => handleFilterChange({...filters, isFeatured: e.target.value})}
                 >
@@ -468,7 +468,7 @@ const DestinationManagement = () => {
               </div>
               <div>
                 <select
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500 text-sm"
+                  className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:ring-primary-500 focus:border-primary-500 text-sm"
                   value={filters.sortBy}
                   onChange={(e) => handleFilterChange({...filters, sortBy: e.target.value})}
                 >
@@ -479,7 +479,7 @@ const DestinationManagement = () => {
               </div>
               <div>
                 <select
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500 text-sm"
+                  className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:ring-primary-500 focus:border-primary-500 text-sm"
                   value={filters.sortOrder}
                   onChange={(e) => handleFilterChange({...filters, sortOrder: e.target.value})}
                 >
@@ -494,9 +494,9 @@ const DestinationManagement = () => {
 
       {/* Bulk Actions */}
       {selectedDestinations.length > 0 && (
-        <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-4">
+        <div className="bg-primary-50 border border-primary-200 rounded-lg p-4">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-            <span className="text-sm font-medium text-emerald-800">
+            <span className="text-sm font-medium text-primary-800">
               {selectedDestinations.length} destination{selectedDestinations.length > 1 ? 's' : ''} selected
             </span>
             <div className="flex flex-wrap items-center gap-2">
@@ -530,7 +530,7 @@ const DestinationManagement = () => {
       )}
 
       {/* Table Container */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-lg shadow-sm border border-neutral-200 overflow-hidden">
         <div className="overflow-x-auto">
           <Table className="min-w-full">
             <TableHeader>
@@ -540,7 +540,7 @@ const DestinationManagement = () => {
                     type="checkbox"
                     checked={selectedDestinations.length === destinations.length && destinations.length > 0}
                     onChange={handleSelectAll}
-                    className="rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
+                    className="rounded border-neutral-300 text-primary-600 focus:ring-primary-500"
                   />
                 </TableCell>
                 <TableCell isHeader className="min-w-[200px]">Destination</TableCell>
@@ -565,7 +565,7 @@ const DestinationManagement = () => {
                         type="checkbox"
                         checked={selectedDestinations.includes(destination._id)}
                         onChange={() => handleSelectDestination(destination._id)}
-                        className="rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
+                        className="rounded border-neutral-300 text-primary-600 focus:ring-primary-500"
                       />
                     </TableCell>
                     <TableCell>
@@ -582,7 +582,7 @@ const DestinationManagement = () => {
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center space-x-2">
-                            <div className="text-sm font-medium text-gray-900 truncate">
+                            <div className="text-sm font-medium text-neutral-900 truncate">
                               {destination.name}
                             </div>
                             {destination.isFeatured && (
@@ -593,31 +593,31 @@ const DestinationManagement = () => {
                       </div>
                     </TableCell>
                     <TableCell>
-                      <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                      <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-info-100 text-info-800">
                         {destination.categories?.name || 'Uncategorized'}
                       </span>
                     </TableCell>
                     <TableCell>
-                      <span className="text-sm text-gray-900">
+                      <span className="text-sm text-neutral-900">
                         {destination.location?.city || destination.location?.name || 'No location'}
                       </span>
                     </TableCell>
                     <TableCell>
-                      <span className="text-sm text-gray-900">
+                      <span className="text-sm text-neutral-900">
                         {destination.region || 'No region'}
                       </span>
                     </TableCell>
                     <TableCell>
                       <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
                         destination.isActive
-                          ? 'bg-green-100 text-green-800'
-                          : 'bg-red-100 text-red-800'
+                          ? 'bg-success-100 text-success-800'
+                          : 'bg-danger-100 text-danger-800'
                       }`}>
                         {destination.isActive ? 'Active' : 'Inactive'}
                       </span>
                     </TableCell>
                     <TableCell>
-                      <span className="text-xs text-gray-500">
+                      <span className="text-xs text-neutral-500">
                         {new Date(destination.createdAt).toLocaleDateString()}
                       </span>
                     </TableCell>
@@ -626,7 +626,7 @@ const DestinationManagement = () => {
                         <button
                           onClick={() => handleViewDestination(destination._id)}
                           disabled={updatingFeatured === destination._id}
-                          className="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                          className="p-1.5 text-neutral-400 hover:text-neutral-600 hover:bg-neutral-100 rounded-lg transition-colors"
                           title="View details"
                         >
                           <EyeIcon className="w-4 h-4" />
@@ -635,8 +635,8 @@ const DestinationManagement = () => {
                           onClick={() => handleToggleActive(destination)}
                           className={`p-1.5 rounded-lg transition-colors ${
                             destination.isActive 
-                              ? 'text-green-600 hover:text-green-700 hover:bg-green-50' 
-                              : 'text-gray-400 hover:text-green-600 hover:bg-green-50'
+                              ? 'text-success-600 hover:text-success-700 hover:bg-success-50' 
+                              : 'text-neutral-400 hover:text-success-600 hover:bg-success-50'
                           }`}
                           title={destination.isActive ? 'Deactivate' : 'Activate'}
                         >
@@ -645,7 +645,7 @@ const DestinationManagement = () => {
                         <button
                           onClick={() => handleToggleFeatured(destination)}
                           disabled={updatingFeatured === destination._id}
-                          className={`p-1.5 rounded-lg transition-colors ${destination.isFeatured ? 'text-yellow-600 hover:text-yellow-700 bg-yellow-50' : 'text-gray-400 hover:text-yellow-600 hover:bg-yellow-50'} ${updatingFeatured === destination._id ? 'opacity-50 cursor-not-allowed' : ''}`}
+                          className={`p-1.5 rounded-lg transition-colors ${destination.isFeatured ? 'text-yellow-600 hover:text-yellow-700 bg-yellow-50' : 'text-neutral-400 hover:text-yellow-600 hover:bg-yellow-50'} ${updatingFeatured === destination._id ? 'opacity-50 cursor-not-allowed' : ''}`}
                           title={destination.isFeatured ? 'Remove from featured' : 'Add to featured'}
                         >
                           {updatingFeatured === destination._id ? (
@@ -656,7 +656,7 @@ const DestinationManagement = () => {
                         </button>
                         <Link
                           to={`/admin/destinations/${destination._id}/edit`}
-                          className="p-1.5 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-colors"
+                          className="p-1.5 text-primary-600 hover:text-primary-700 hover:bg-primary-50 rounded-lg transition-colors"
                           title="Edit destination"
                         >
                           <EditIcon className="w-4 h-4" />
@@ -666,7 +666,7 @@ const DestinationManagement = () => {
                             setDestinationToDelete(destination);
                             setShowDeleteConfirm(true);
                           }}
-                          className="p-1.5 text-red-600 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors"
+                          className="p-1.5 text-danger-600 hover:text-danger-700 hover:bg-danger-50 rounded-lg transition-colors"
                           title="Delete destination"
                         >
                           <DeleteIcon className="w-4 h-4" />
@@ -739,7 +739,7 @@ const ViewDestinationModal = ({ destination, onClose }) => {
       <div className="bg-white rounded-lg p-6 max-w-2xl w-full max-h-[80vh] overflow-y-auto">
         <div className="flex justify-between items-center mb-4">
           <h2 className="text-xl font-bold">{destination.name}</h2>
-          <button onClick={onClose} className="text-gray-500 hover:text-gray-700">
+          <button onClick={onClose} className="text-neutral-500 hover:text-neutral-700">
             <XMarkIcon className="w-6 h-6" />
           </button>
         </div>

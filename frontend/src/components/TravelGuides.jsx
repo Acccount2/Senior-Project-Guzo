@@ -27,13 +27,13 @@ const TravelGuides = () => {
   ];
 
   return (
-    <section className="py-20 bg-gray-50">
+    <section className="py-20 bg-neutral-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold text-gray-900">
+          <h2 className="text-3xl md:text-4xl font-bold text-neutral-900">
             Travel Guides & Tips
           </h2>
-          <button className="hidden md:flex items-center text-blue-600 hover:text-blue-700 font-semibold">
+          <button className="hidden md:flex items-center text-info-600 hover:text-info-700 font-semibold">
             View all <ArrowRight className="w-5 h-5 ml-2" />
           </button>
         </div>
@@ -49,18 +49,18 @@ const TravelGuides = () => {
                 />
               </div>
               <div className="p-6">
-                <div className="flex items-center text-sm text-gray-500 mb-3">
+                <div className="flex items-center text-sm text-neutral-500 mb-3">
                   <Calendar className="w-4 h-4 mr-2" />
                   {guide.date}
                 </div>
-                <h3 className="text-xl font-semibold text-gray-900 mb-3 group-hover:text-blue-600 transition-colors duration-200">
+                <h3 className="text-xl font-semibold text-neutral-900 mb-3 group-hover:text-info-600 transition-colors duration-200">
                   {guide.title}
                 </h3>
-                <p className="text-gray-600 mb-4 leading-relaxed">
+                <p className="text-neutral-600 mb-4 leading-relaxed">
                   {guide.excerpt}
                 </p>
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-gray-500">{guide.author}</span>
+                  <span className="text-sm text-neutral-500">{guide.author}</span>
                   <button className="bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-200">
                     See More
                   </button>

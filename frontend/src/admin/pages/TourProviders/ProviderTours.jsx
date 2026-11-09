@@ -87,18 +87,18 @@ const ProviderPackages = () => {
 
   const totalPages = Math.max(1, Math.ceil(totalItems / itemsPerPage));
 
-  if (loading && !provider) return <div className="flex justify-center items-center h-96"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-600"></div></div>;
-  if (!provider) return <div className="text-center py-10 text-gray-500">Provider not found.</div>;
+  if (loading && !provider) return <div className="flex justify-center items-center h-96"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div></div>;
+  if (!provider) return <div className="text-center py-10 text-neutral-500">Provider not found.</div>;
 
   return (
     <div className="space-y-6">
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+      <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">
+            <h1 className="text-2xl font-bold text-neutral-900">
               Packages by {provider.companyName}
             </h1>
-            <p className="text-gray-600 mt-1">
+            <p className="text-neutral-600 mt-1">
               Manage packages offered by {provider.companyName}
             </p>
           </div>
@@ -121,7 +121,7 @@ const ProviderPackages = () => {
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-lg shadow-sm border border-neutral-200 overflow-hidden">
         <div className="overflow-x-auto">
           <Table className="min-w-full">
             <TableHeader>
@@ -148,7 +148,7 @@ const ProviderPackages = () => {
                     <TableActionCell>
                       <Link
                         to={`/admin/packages/${pkg._id}/edit`}
-                        className="p-1.5 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-colors"
+                        className="p-1.5 text-primary-600 hover:text-primary-700 hover:bg-primary-50 rounded-lg transition-colors"
                         title="Edit package"
                       >
                         <EditIcon className="w-4 h-4" />
@@ -158,7 +158,7 @@ const ProviderPackages = () => {
                           setPackageToDelete(pkg._id);
                           setShowDeleteConfirm(true);
                         }}
-                        className="p-1.5 text-red-600 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors"
+                        className="p-1.5 text-danger-600 hover:text-danger-700 hover:bg-danger-50 rounded-lg transition-colors"
                         title="Delete package"
                       >
                         <DeleteIcon className="w-4 h-4" />

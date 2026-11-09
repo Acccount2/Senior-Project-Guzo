@@ -6,44 +6,44 @@ import { dashboardApi, adminDestinationsApi, toursApi, adminUsersApi, analyticsA
 import { useAuth } from '../../components/contexts/AuthContext';
 
 // Stat Card Component
-const StatCard = ({ title, value, icon, trend, trendValue, color = 'emerald', loading = false }) => {
+const StatCard = ({ title, value, icon, trend, trendValue, color = 'primary', loading = false }) => {
   const colorClasses = {
-    emerald: 'bg-emerald-50 text-emerald-600',
-    blue: 'bg-blue-50 text-blue-600',
+    emerald: 'bg-primary-50 text-primary-600',
+    blue: 'bg-info-50 text-info-600',
     purple: 'bg-purple-50 text-purple-600',
     orange: 'bg-orange-50 text-orange-600',
-    red: 'bg-red-50 text-red-600',
+    red: 'bg-danger-50 text-danger-600',
     yellow: 'bg-yellow-50 text-yellow-600',
   };
 
   if (loading) {
     return (
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+      <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
         <div className="flex items-center justify-between">
           <div className="flex-1">
-            <div className="h-4 bg-gray-200 rounded animate-pulse mb-2"></div>
-            <div className="h-8 bg-gray-200 rounded animate-pulse mb-2"></div>
-            <div className="h-3 bg-gray-200 rounded animate-pulse w-1/2"></div>
+            <div className="h-4 bg-neutral-200 rounded animate-pulse mb-2"></div>
+            <div className="h-8 bg-neutral-200 rounded animate-pulse mb-2"></div>
+            <div className="h-3 bg-neutral-200 rounded animate-pulse w-1/2"></div>
           </div>
-          <div className="p-3 rounded-lg bg-gray-100 animate-pulse w-12 h-12"></div>
+          <div className="p-3 rounded-lg bg-neutral-100 animate-pulse w-12 h-12"></div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow duration-200">
+    <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-6 hover:shadow-md transition-shadow duration-200">
       <div className="flex items-center justify-between">
         <div className="flex-1">
-          <p className="text-sm font-medium text-gray-600">{title}</p>
-          <p className="text-3xl font-bold text-gray-900 mt-2">{value}</p>
+          <p className="text-sm font-medium text-neutral-600">{title}</p>
+          <p className="text-3xl font-bold text-neutral-900 mt-2">{value}</p>
           {trend && trendValue && (
             <div className="flex items-center mt-2">
-              <div className={`flex items-center text-sm ${trend === 'up' ? 'text-green-600' : trend === 'down' ? 'text-red-600' : 'text-gray-600'}`}>
+              <div className={`flex items-center text-sm ${trend === 'up' ? 'text-success-600' : trend === 'down' ? 'text-danger-600' : 'text-neutral-600'}`}>
                 {trend === 'up' ? <ArrowUpIcon className="w-4 h-4 mr-1" /> : trend === 'down' ? <ArrowDownIcon className="w-4 h-4 mr-1" /> : null}
                 {trendValue}
               </div>
-              <span className="text-xs text-gray-500 ml-2">vs last month</span>
+              <span className="text-xs text-neutral-500 ml-2">vs last month</span>
             </div>
           )}
         </div>
@@ -63,14 +63,14 @@ const QuickActions = () => {
       description: 'Create a new travel destination',
       link: '/admin/destinations/create',
       icon: <MapPinIcon />,
-      color: 'bg-emerald-500 hover:bg-emerald-600',
+      color: 'bg-primary-500 hover:bg-primary-600',
     },
     {
       title: 'Add Tour',
       description: 'Create a new tour package',
       link: '/admin/tours/create',
       icon: <RouteIcon />,
-      color: 'bg-blue-500 hover:bg-[#10b981]',
+      color: 'bg-info-500 hover:bg-primary-500',
     },
     {
       title: 'View Analytics',
@@ -89,21 +89,21 @@ const QuickActions = () => {
   ];
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-      <h3 className="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h3>
+    <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
+      <h3 className="text-lg font-semibold text-neutral-900 mb-4">Quick Actions</h3>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {actions.map((action, index) => (
           <Link
             key={index}
             to={action.link}
-            className="flex items-center p-4 border border-gray-200 rounded-lg hover:shadow-md transition-shadow duration-200"
+            className="flex items-center p-4 border border-neutral-200 rounded-lg hover:shadow-md transition-shadow duration-200"
           >
             <div className={`p-2 rounded-lg text-white ${action.color} mr-4`}>
               {action.icon}
             </div>
             <div>
-              <h4 className="font-medium text-gray-900">{action.title}</h4>
-              <p className="text-sm text-gray-600">{action.description}</p>
+              <h4 className="font-medium text-neutral-900">{action.title}</h4>
+              <p className="text-sm text-neutral-600">{action.description}</p>
             </div>
           </Link>
         ))}
@@ -157,15 +157,15 @@ const RecentActivities = () => {
 
   if (loading) {
     return (
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">Recent Activities</h3>
+      <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
+        <h3 className="text-lg font-semibold text-neutral-900 mb-4">Recent Activities</h3>
         <div className="space-y-4">
           {[1, 2, 3, 4].map((i) => (
             <div key={i} className="flex items-start space-x-3">
-              <div className="flex-shrink-0 p-2 bg-gray-100 rounded-lg animate-pulse w-8 h-8"></div>
+              <div className="flex-shrink-0 p-2 bg-neutral-100 rounded-lg animate-pulse w-8 h-8"></div>
               <div className="min-w-0 flex-1 space-y-2">
-                <div className="bg-gray-200 rounded h-4 w-3/4 animate-pulse"></div>
-                <div className="bg-gray-100 rounded h-3 w-1/2 animate-pulse"></div>
+                <div className="bg-neutral-200 rounded h-4 w-3/4 animate-pulse"></div>
+                <div className="bg-neutral-100 rounded h-3 w-1/2 animate-pulse"></div>
               </div>
             </div>
           ))}
@@ -175,17 +175,17 @@ const RecentActivities = () => {
   }
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-      <h3 className="text-lg font-semibold text-gray-900 mb-4">Recent Activities</h3>
+    <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
+      <h3 className="text-lg font-semibold text-neutral-900 mb-4">Recent Activities</h3>
       <div className="space-y-4">
         {activities.length > 0 ? activities.map((activity, index) => (
           <div key={index} className="flex items-start space-x-3">
-            <div className="flex-shrink-0 p-2 bg-gray-100 rounded-lg">
+            <div className="flex-shrink-0 p-2 bg-neutral-100 rounded-lg">
               {getActivityIcon(activity.type)}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-sm text-gray-900">{activity.message}</p>
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-sm text-neutral-900">{activity.message}</p>
+              <p className="text-xs text-neutral-500 mt-1">
                 {activity.timeAgo || ''}
                 {(() => {
                   const actor = activity.userName || activity.user?.name || activity.user?.fullName || activity.actor?.name || activity.actorName || activity.performedBy?.name;
@@ -199,15 +199,15 @@ const RecentActivities = () => {
             </div>
           </div>
         )) : (
-          <div className="text-center text-gray-500 py-8">
+          <div className="text-center text-neutral-500 py-8">
             <p>No recent activities</p>
           </div>
         )}
       </div>
-      <div className="mt-4 pt-4 border-t border-gray-200">
+      <div className="mt-4 pt-4 border-t border-neutral-200">
         <Link
           to="/admin/activities"
-          className="text-sm text-emerald-600 hover:text-emerald-700 font-medium"
+          className="text-sm text-primary-600 hover:text-primary-700 font-medium"
         >
           View all activities →
         </Link>
@@ -377,7 +377,7 @@ const Dashboard = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-emerald-500"></div>
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-500"></div>
       </div>
     );
   }
@@ -385,20 +385,20 @@ const Dashboard = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+      <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">
+            <h1 className="text-2xl font-bold text-neutral-900">
               Welcome back, {user?.firstName}! 👋
             </h1>
-            <p className="text-gray-600 mt-1">
+            <p className="text-neutral-600 mt-1">
               Here's what's happening with your travel platform today.
             </p>
           </div>
           <div className="flex items-center space-x-3">
             <Link
               to="/admin/destinations/create"
-              className="inline-flex items-center px-4 py-2 bg-emerald-500 text-white text-sm font-medium rounded-lg hover:bg-emerald-600 transition-colors"
+              className="inline-flex items-center px-4 py-2 bg-primary-500 text-white text-sm font-medium rounded-lg hover:bg-primary-600 transition-colors"
             >
               <PlusIcon />
               <span className="ml-2">Add Destination</span>
@@ -415,7 +415,7 @@ const Dashboard = () => {
           icon={<MapPinIcon />}
           trend={stats.destinations.trend.direction}
           trendValue={`${stats.destinations.trend.percentage}%`}
-          color="emerald"
+          color="primary"
           loading={loading}
         />
         <StatCard
@@ -424,7 +424,7 @@ const Dashboard = () => {
           icon={<RouteIcon />}
           trend={stats.tours.trend.direction}
           trendValue={`${stats.tours.trend.percentage}%`}
-          color="blue"
+          color="info"
           loading={loading}
         />
         <StatCard
@@ -456,16 +456,16 @@ const Dashboard = () => {
       {/* Recent Content */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Recent Destinations */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+        <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold text-gray-900">Recent Destinations</h3>
-            <Link to="/admin/destinations" className="text-sm text-emerald-600 hover:text-emerald-700 font-medium">
+            <h3 className="text-lg font-semibold text-neutral-900">Recent Destinations</h3>
+            <Link to="/admin/destinations" className="text-sm text-primary-600 hover:text-primary-700 font-medium">
               View all →
             </Link>
           </div>
           <div className="space-y-3">
             {recentDestinations.length > 0 ? recentDestinations.slice(0, 5).map((destination) => (
-              <div key={destination._id} className="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-50 transition-colors">
+              <div key={destination._id} className="flex items-center space-x-3 p-3 rounded-lg hover:bg-neutral-50 transition-colors">
                 <div className="flex-shrink-0 h-10 w-10">
                   <img
                     className="h-10 w-10 rounded-lg object-cover"
@@ -477,25 +477,25 @@ const Dashboard = () => {
                   />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-gray-900 truncate">{destination.name}</p>
-                  <p className="text-xs text-gray-500">{destination.region}</p>
+                  <p className="text-sm font-medium text-neutral-900 truncate">{destination.name}</p>
+                  <p className="text-xs text-neutral-500">{destination.region}</p>
                 </div>
                 <div className="flex items-center space-x-2">
                   <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                    destination.isActive ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+                    destination.isActive ? 'bg-success-100 text-success-800' : 'bg-danger-100 text-danger-800'
                   }`}>
                     {destination.isActive ? 'Active' : 'Inactive'}
                   </span>
-                  <Link to={`/admin/destinations/${destination._id}/edit`} className="text-emerald-600 hover:text-emerald-700">
+                  <Link to={`/admin/destinations/${destination._id}/edit`} className="text-primary-600 hover:text-primary-700">
                     <EditIcon />
                   </Link>
                 </div>
               </div>
             )) : (
-              <div className="text-center text-gray-500 py-8">
-                <MapPinIcon className="w-8 h-8 mx-auto mb-2 text-gray-400" />
+              <div className="text-center text-neutral-500 py-8">
+                <MapPinIcon className="w-8 h-8 mx-auto mb-2 text-neutral-400" />
                 <p>No destinations yet</p>
-                <Link to="/admin/destinations/create" className="text-emerald-600 hover:text-emerald-700 text-sm">
+                <Link to="/admin/destinations/create" className="text-primary-600 hover:text-primary-700 text-sm">
                   Create your first destination
                 </Link>
               </div>
@@ -504,25 +504,25 @@ const Dashboard = () => {
         </div>
 
         {/* Recent Tours (modernized, robust, improved UI) */}
-        <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-8">
+        <div className="bg-white rounded-2xl shadow-lg border border-neutral-100 p-8">
           <div className="flex items-center justify-between mb-6">
-            <h3 className="text-xl font-bold text-gray-900">Recent Tours</h3>
-            <Link to="/admin/tours" className="text-sm text-emerald-600 hover:text-emerald-700 font-semibold transition">View all →</Link>
+            <h3 className="text-xl font-bold text-neutral-900">Recent Tours</h3>
+            <Link to="/admin/tours" className="text-sm text-primary-600 hover:text-primary-700 font-semibold transition">View all →</Link>
           </div>
           <div className="space-y-4">
             {recentTours && recentTours.length > 0 ? recentTours.slice(0, 5).map((tour) => (
-              <div key={tour._id} className="flex items-center space-x-4 p-4 rounded-xl hover:bg-gray-50 transition">
+              <div key={tour._id} className="flex items-center space-x-4 p-4 rounded-xl hover:bg-neutral-50 transition">
                 <div className="flex-shrink-0 h-12 w-12">
                   <img
-                    className="h-12 w-12 rounded-lg object-cover border border-gray-200 shadow-sm"
+                    className="h-12 w-12 rounded-lg object-cover border border-neutral-200 shadow-sm"
                     src={(tour?.images?.[0]?.url?.startsWith?.('http') ? tour.images[0].url : (tour?.images?.[0]?.url ? `${API_BASE}${tour.images[0].url}` : (typeof tour?.images?.[0] === 'string' ? tour.images[0] : (tour?.imageUrl ? (tour.imageUrl.startsWith('http') ? tour.imageUrl : `${API_BASE}${tour.imageUrl}`) : '/placeholder-tour.jpg'))))}
                     alt={tour.title || tour.name}
                     onError={e => { e.target.src = '/placeholder-tour.jpg'; }}
                   />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-base font-semibold text-gray-900 truncate">{tour.title || tour.name}</p>
-                  <p className="text-xs text-gray-500">
+                  <p className="text-base font-semibold text-neutral-900 truncate">{tour.title || tour.name}</p>
+                  <p className="text-xs text-neutral-500">
                     {(() => {
                       const firstPkg = Array.isArray(tour.packages) && tour.packages.length > 0 ? tour.packages[0] : null;
                       const d = firstPkg?.duration || tour.duration;
@@ -534,17 +534,17 @@ const Dashboard = () => {
                   </p>
                 </div>
                 <div className="flex items-center space-x-2">
-                  <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${tour.isActive ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>{tour.isActive ? 'Active' : 'Inactive'}</span>
-                  <Link to={`/admin/tours/${tour._id}/edit`} className="text-emerald-600 hover:text-emerald-700">
+                  <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${tour.isActive ? 'bg-success-100 text-success-800' : 'bg-danger-100 text-danger-800'}`}>{tour.isActive ? 'Active' : 'Inactive'}</span>
+                  <Link to={`/admin/tours/${tour._id}/edit`} className="text-primary-600 hover:text-primary-700">
                     <EditIcon />
                   </Link>
                 </div>
               </div>
             )) : (
-              <div className="text-center text-gray-500 py-8">
-                <RouteIcon className="w-8 h-8 mx-auto mb-2 text-gray-400" />
+              <div className="text-center text-neutral-500 py-8">
+                <RouteIcon className="w-8 h-8 mx-auto mb-2 text-neutral-400" />
                 <p>No tours yet</p>
-                <Link to="/admin/tours/create" className="text-emerald-600 hover:text-emerald-700 text-sm font-semibold">Create your first tour</Link>
+                <Link to="/admin/tours/create" className="text-primary-600 hover:text-primary-700 text-sm font-semibold">Create your first tour</Link>
               </div>
             )}
           </div>
@@ -552,25 +552,25 @@ const Dashboard = () => {
       </div>
 
       {/* Performance Chart Placeholder */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+      <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-semibold text-gray-900">Platform Analytics</h3>
-          <Link to="/admin/analytics" className="text-sm text-emerald-600 hover:text-emerald-700 font-medium">
+          <h3 className="text-lg font-semibold text-neutral-900">Platform Analytics</h3>
+          <Link to="/admin/analytics" className="text-sm text-primary-600 hover:text-primary-700 font-medium">
             View detailed analytics →
           </Link>
         </div>
-        <div className="h-64 bg-gradient-to-br from-emerald-50 to-blue-50 rounded-lg flex items-center justify-center">
+        <div className="h-64 bg-gradient-to-br from-primary-50 to-info-50 rounded-lg flex items-center justify-center">
           <div className="text-center">
-            <div className="text-emerald-400 mb-4">
+            <div className="text-primary-400 mb-4">
               <AnalyticsIcon />
             </div>
-            <p className="text-gray-600 font-medium">Analytics Dashboard</p>
-            <p className="text-sm text-gray-500 mt-1">
+            <p className="text-neutral-600 font-medium">Analytics Dashboard</p>
+            <p className="text-sm text-neutral-500 mt-1">
               View detailed metrics, user behavior, and performance insights
             </p>
             <Link 
               to="/admin/analytics" 
-              className="inline-flex items-center px-4 py-2 mt-4 bg-emerald-500 text-white text-sm font-medium rounded-lg hover:bg-emerald-600 transition-colors"
+              className="inline-flex items-center px-4 py-2 mt-4 bg-primary-500 text-white text-sm font-medium rounded-lg hover:bg-primary-600 transition-colors"
             >
               <AnalyticsIcon />
               <span className="ml-2">Open Analytics</span>

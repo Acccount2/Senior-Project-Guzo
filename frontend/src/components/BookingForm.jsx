@@ -22,8 +22,8 @@ export function BookingForm({ bookingData, updateBookingData, departure, selecte
 
   return (
     <Card className="shadow-lg">
-      <CardHeader className="bg-gradient-to-r from-green-50 to-yellow-50">
-        <CardTitle className="text-2xl text-gray-900">Booking Details</CardTitle>
+      <CardHeader className="bg-gradient-to-r from-success-50 to-yellow-50">
+        <CardTitle className="text-2xl text-neutral-900">Booking Details</CardTitle>
       </CardHeader>
       <CardContent className="p-6 space-y-6">
         <div className="grid md:grid-cols-2 gap-6">
@@ -35,7 +35,7 @@ export function BookingForm({ bookingData, updateBookingData, departure, selecte
               type="text"
               value={tour.title}
               disabled
-              className="bg-gray-50"
+              className="bg-neutral-50"
             />
           </div>
 
@@ -47,7 +47,7 @@ export function BookingForm({ bookingData, updateBookingData, departure, selecte
               type="text"
               value={selectedPackage.name}
               disabled
-              className="bg-gray-50"
+              className="bg-neutral-50"
             />
           </div>
 
@@ -59,9 +59,9 @@ export function BookingForm({ bookingData, updateBookingData, departure, selecte
                 type="text"
                 disabled
                 value={new Date(departure.date).toLocaleDateString()}
-                className="pl-10 bg-gray-50"
+                className="pl-10 bg-neutral-50"
               />
-              <CalendarIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <CalendarIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-neutral-400" />
             </div>
           </div>
 
@@ -72,7 +72,7 @@ export function BookingForm({ bookingData, updateBookingData, departure, selecte
               type="text"
               disabled
               value={selectedPackage.duration || "N/A"}
-              className="bg-gray-50"
+              className="bg-neutral-50"
             />
           </div>
 
@@ -101,7 +101,7 @@ export function BookingForm({ bookingData, updateBookingData, departure, selecte
               </Button>
             </div>
             {departure.slots_available < selectedPackage.maxGroupSize && (
-              <p className="text-sm text-red-500">Only {departure.slots_available} slots remaining!</p>
+              <p className="text-sm text-danger-500">Only {departure.slots_available} slots remaining!</p>
             )}
           </div>
 

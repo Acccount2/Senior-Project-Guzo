@@ -234,11 +234,11 @@ const CategoryManagement = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+      <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Category Management</h1>
-            <p className="text-gray-600 mt-1">
+            <h1 className="text-2xl font-bold text-neutral-900">Category Management</h1>
+            <p className="text-neutral-600 mt-1">
               Manage destination categories with hierarchical organization
             </p>
           </div>
@@ -297,13 +297,13 @@ const CategoryManagement = () => {
           <TableCell>{category.description || '-'}</TableCell>
           <TableActionCell className="w-32 text-center">
             <div className="flex items-center justify-center space-x-2">
-              <button onClick={() => { setViewCategory(category); setShowViewModal(true); }} className="text-blue-600">
+              <button onClick={() => { setViewCategory(category); setShowViewModal(true); }} className="text-info-600">
                 <EyeIcon />
               </button>
-              <button onClick={() => handleOpenForm(category)} className="text-emerald-600">
+              <button onClick={() => handleOpenForm(category)} className="text-primary-600">
                 <EditIcon />
               </button>
-              <button onClick={() => { setCategoryToDelete(category); setShowDeleteConfirm(true); }} className="text-red-600">
+              <button onClick={() => { setCategoryToDelete(category); setShowDeleteConfirm(true); }} className="text-danger-600">
                 <DeleteIcon />
               </button>
             </div>

@@ -16,7 +16,7 @@ export default function ForgotPassword() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
+    <div className="min-h-screen flex items-center justify-center bg-neutral-50">
       <div className="bg-white p-8 rounded-xl shadow-md w-full max-w-md">
         <h2 className="text-2xl font-bold mb-4 text-center">Forgot Password</h2>
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -26,16 +26,16 @@ export default function ForgotPassword() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
-            className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-emerald-500"
+            className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary-500"
           />
           <button
             type="submit"
-            className="w-full py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700"
+            className="w-full py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700"
           >
             Send Reset Link
           </button>
         </form>
-        {message && <p className="mt-4 text-center text-sm text-gray-700">{message}</p>}
+        {message && <p className="mt-4 text-center text-sm text-neutral-700">{message}</p>}
       </div>
     </div>
   );

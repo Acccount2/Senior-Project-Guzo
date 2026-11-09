@@ -370,7 +370,7 @@ export const RegisterForm = ({ onSwitchToLogin }) => {
     <div className="min-h-screen flex pt-18 md:pt-16">
       {/* Left side - Hero Image */}
       <div className="hidden lg:block lg:flex-1 relative">
-        <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/20 to-teal-600/20 z-10" />
+        <div className="absolute inset-0 bg-gradient-to-br from-primary-500/20 to-teal-600/20 z-10" />
         <img
           src="/ethiopia.jpg"
           alt="Ethiopian landscape"
@@ -389,127 +389,127 @@ export const RegisterForm = ({ onSwitchToLogin }) => {
         <div className="max-w-md w-full space-y-8">
           <div className="text-center">
             <div className="flex items-center justify-center mb-6">
-              <div className="bg-gradient-to-r from-emerald-500 to-teal-600 p-3 rounded-2xl">
+              <div className="bg-gradient-to-r from-primary-500 to-teal-600 p-3 rounded-2xl">
                 <MapPin className="w-8 h-8 text-white" />
               </div>
             </div>
-            <h2 className="text-3xl font-bold text-gray-900 mb-2">Create your account</h2>
-            <p className="text-gray-600">Join thousands exploring Ethiopia</p>
+            <h2 className="text-3xl font-bold text-neutral-900 mb-2">Create your account</h2>
+            <p className="text-neutral-600">Join thousands exploring Ethiopia</p>
           </div>
 
           {!verificationStep ? (
             <form className="space-y-6" onSubmit={handleSubmit(onSubmit)}>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="firstName" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label htmlFor="firstName" className="block text-sm font-medium text-neutral-700 mb-2">
                     First Name
                   </label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <User className="h-5 w-5 text-gray-400" />
+                      <User className="h-5 w-5 text-neutral-400" />
                     </div>
                     <input
                       {...register("firstName")}
                       type="text"
                       autoComplete="given-name"
                       className={`block w-full pl-10 pr-3 py-3 border rounded-xl focus:outline-none focus:ring-2 transition-all duration-200 ${
-                        errors.firstName ? "border-red-500 focus:ring-red-500" : "border-gray-300 focus:ring-emerald-500 focus:border-transparent"
+                        errors.firstName ? "border-danger-500 focus:ring-danger-500" : "border-neutral-300 focus:ring-primary-500 focus:border-transparent"
                       }`}
                       placeholder="First name"
                     />
                   </div>
                   {errors.firstName && (
-                    <p className="mt-1 text-sm text-red-600">{errors.firstName.message}</p>
+                    <p className="mt-1 text-sm text-danger-600">{errors.firstName.message}</p>
                   )}
                 </div>
 
                 <div>
-                  <label htmlFor="lastName" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label htmlFor="lastName" className="block text-sm font-medium text-neutral-700 mb-2">
                     Last Name
                   </label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <User className="h-5 w-5 text-gray-400" />
+                      <User className="h-5 w-5 text-neutral-400" />
                     </div>
                     <input
                       {...register("lastName")}
                       type="text"
                       autoComplete="family-name"
                       className={`block w-full pl-10 pr-3 py-3 border rounded-xl focus:outline-none focus:ring-2 transition-all duration-200 ${
-                        errors.lastName ? "border-red-500 focus:ring-red-500" : "border-gray-300 focus:ring-emerald-500 focus:border-transparent"
+                        errors.lastName ? "border-danger-500 focus:ring-danger-500" : "border-neutral-300 focus:ring-primary-500 focus:border-transparent"
                       }`}
                       placeholder="Last name"
                     />
                   </div>
                   {errors.lastName && (
-                    <p className="mt-1 text-sm text-red-600">{errors.lastName.message}</p>
+                    <p className="mt-1 text-sm text-danger-600">{errors.lastName.message}</p>
                   )}
                 </div>
               </div>
 
               <div>
-                <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="email" className="block text-sm font-medium text-neutral-700 mb-2">
                   Email address
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <Mail className="h-5 w-5 text-gray-400" />
+                    <Mail className="h-5 w-5 text-neutral-400" />
                   </div>
                   <input
                     {...register("email")}
                     type="email"
                     autoComplete="email"
                     className={`block w-full pl-10 pr-3 py-3 border rounded-xl focus:outline-none focus:ring-2 transition-all duration-200 ${
-                      errors.email ? "border-red-500 focus:ring-red-500" : "border-gray-300 focus:ring-emerald-500 focus:border-transparent"
+                      errors.email ? "border-danger-500 focus:ring-danger-500" : "border-neutral-300 focus:ring-primary-500 focus:border-transparent"
                     }`}
                     placeholder="Enter your email"
                   />
                 </div>
                 {errors.email && (
-                  <p className="mt-1 text-sm text-red-600">{errors.email.message}</p>
+                  <p className="mt-1 text-sm text-danger-600">{errors.email.message}</p>
                 )}
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label htmlFor="phone" className="block text-sm font-medium text-neutral-700 mb-2">
                     Phone (Optional)
                   </label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <Phone className="h-5 w-5 text-gray-400" />
+                      <Phone className="h-5 w-5 text-neutral-400" />
                     </div>
                     <input
                       {...register("phone")}
                       type="tel"
                       inputMode="tel"
                       className={`block w-full pl-10 pr-3 py-3 border rounded-xl focus:outline-none focus:ring-2 transition-all duration-200 ${
-                        errors.phone ? "border-red-500 focus:ring-red-500" : "border-gray-300 focus:ring-emerald-500 focus:border-transparent"
+                        errors.phone ? "border-danger-500 focus:ring-danger-500" : "border-neutral-300 focus:ring-primary-500 focus:border-transparent"
                       }`}
                       placeholder="Phone number"
                     />
                   </div>
                   {errors.phone && (
-                    <p className="mt-1 text-sm text-red-600">{errors.phone.message}</p>
+                    <p className="mt-1 text-sm text-danger-600">{errors.phone.message}</p>
                   )}
                   {!errors.phone && nationalityValue && COUNTRY_CODE_BY_NATIONALITY[nationalityValue] && (
-                    <p className="mt-1 text-xs text-gray-500">Country code: {COUNTRY_CODE_BY_NATIONALITY[nationalityValue]}</p>
+                    <p className="mt-1 text-xs text-neutral-500">Country code: {COUNTRY_CODE_BY_NATIONALITY[nationalityValue]}</p>
                   )}
                 </div>
 
                 <div>
-                  <label htmlFor="nationality" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label htmlFor="nationality" className="block text-sm font-medium text-neutral-700 mb-2">
                     Nationality (Optional)
                   </label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <Globe className="h-5 w-5 text-gray-400" />
+                      <Globe className="h-5 w-5 text-neutral-400" />
                     </div>
                     <select
                       {...register("nationality")}
                       autoComplete="country-name"
                       className={`block w-full pl-10 pr-3 py-3 border bg-white rounded-xl focus:outline-none focus:ring-2 transition-all duration-200 ${
-                        errors.nationality ? "border-red-500 focus:ring-red-500" : "border-gray-300 focus:ring-emerald-500 focus:border-transparent"
+                        errors.nationality ? "border-danger-500 focus:ring-danger-500" : "border-neutral-300 focus:ring-primary-500 focus:border-transparent"
                       }`}
                       defaultValue=""
                     >
@@ -520,25 +520,25 @@ export const RegisterForm = ({ onSwitchToLogin }) => {
                     </select>
                   </div>
                   {errors.nationality && (
-                    <p className="mt-1 text-sm text-red-600">{errors.nationality.message}</p>
+                    <p className="mt-1 text-sm text-danger-600">{errors.nationality.message}</p>
                   )}
                 </div>
               </div>
 
               <div>
-                <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="password" className="block text-sm font-medium text-neutral-700 mb-2">
                   Password
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <Lock className="h-5 w-5 text-gray-400" />
+                    <Lock className="h-5 w-5 text-neutral-400" />
                   </div>
                   <input
                     {...register("password")}
                     type={showPassword ? "text" : "password"}
                     autoComplete="new-password"
                     className={`block w-full pl-10 pr-10 py-3 border rounded-xl focus:outline-none focus:ring-2 transition-all duration-200 ${
-                      errors.password ? "border-red-500 focus:ring-red-500" : "border-gray-300 focus:ring-emerald-500 focus:border-transparent"
+                      errors.password ? "border-danger-500 focus:ring-danger-500" : "border-neutral-300 focus:ring-primary-500 focus:border-transparent"
                     }`}
                     placeholder="Create a password"
                   />
@@ -548,33 +548,33 @@ export const RegisterForm = ({ onSwitchToLogin }) => {
                     onClick={() => setShowPassword(!showPassword)}
                   >
                     {showPassword ? (
-                      <EyeOff className="h-5 w-5 text-gray-400 hover:text-gray-600" />
+                      <EyeOff className="h-5 w-5 text-neutral-400 hover:text-neutral-600" />
                     ) : (
-                      <Eye className="h-5 w-5 text-gray-400 hover:text-gray-600" />
+                      <Eye className="h-5 w-5 text-neutral-400 hover:text-neutral-600" />
                     )}
                   </button>
                 </div>
                 {errors.password ? (
-                  <p className="mt-1 text-sm text-red-600">{errors.password.message}</p>
+                  <p className="mt-1 text-sm text-danger-600">{errors.password.message}</p>
                 ) : (
-                  <p className="mt-1 text-xs text-gray-500">Use 8+ chars with upper, lower, number, and symbol.</p>
+                  <p className="mt-1 text-xs text-neutral-500">Use 8+ chars with upper, lower, number, and symbol.</p>
                 )}
               </div>
 
               <div>
-                <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="confirmPassword" className="block text-sm font-medium text-neutral-700 mb-2">
                   Confirm Password
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <Lock className="h-5 w-5 text-gray-400" />
+                    <Lock className="h-5 w-5 text-neutral-400" />
                   </div>
                   <input
                     {...register("confirmPassword")}
                     type={showConfirmPassword ? "text" : "password"}
                     autoComplete="new-password"
                     className={`block w-full pl-10 pr-10 py-3 border rounded-xl focus:outline-none focus:ring-2 transition-all duration-200 ${
-                      errors.confirmPassword ? "border-red-500 focus:ring-red-500" : "border-gray-300 focus:ring-emerald-500 focus:border-transparent"
+                      errors.confirmPassword ? "border-danger-500 focus:ring-danger-500" : "border-neutral-300 focus:ring-primary-500 focus:border-transparent"
                     }`}
                     placeholder="Confirm your password"
                   />
@@ -584,14 +584,14 @@ export const RegisterForm = ({ onSwitchToLogin }) => {
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                   >
                     {showConfirmPassword ? (
-                      <EyeOff className="h-5 w-5 text-gray-400 hover:text-gray-600" />
+                      <EyeOff className="h-5 w-5 text-neutral-400 hover:text-neutral-600" />
                     ) : (
-                      <Eye className="h-5 w-5 text-gray-400 hover:text-gray-600" />
+                      <Eye className="h-5 w-5 text-neutral-400 hover:text-neutral-600" />
                     )}
                   </button>
                 </div>
                 {errors.confirmPassword && (
-                  <p className="mt-1 text-sm text-red-600">{errors.confirmPassword.message}</p>
+                  <p className="mt-1 text-sm text-danger-600">{errors.confirmPassword.message}</p>
                 )}
               </div>
 
@@ -601,28 +601,28 @@ export const RegisterForm = ({ onSwitchToLogin }) => {
                     id="terms"
                     type="checkbox"
                     {...register("terms")}
-                    className="h-4 w-4 text-emerald-600 focus:ring-emerald-500 border-gray-300 rounded"
+                    className="h-4 w-4 text-primary-600 focus:ring-primary-500 border-neutral-300 rounded"
                   />
                 </div>
-                <label htmlFor="terms" className="ml-2 block text-sm text-gray-700">
+                <label htmlFor="terms" className="ml-2 block text-sm text-neutral-700">
                   I agree to the{" "}
-                  <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-emerald-600 hover:text-emerald-500 font-medium">
+                  <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-primary-600 hover:text-primary-500 font-medium">
                     Terms of Service
                   </a>{" "}
                   and{" "}
-                  <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-emerald-600 hover:text-emerald-500 font-medium">
+                  <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-primary-600 hover:text-primary-500 font-medium">
                     Privacy Policy
                   </a>
                 </label>
               </div>
               {errors.terms && (
-                <p className="mt-1 text-sm text-red-600">{errors.terms.message}</p>
+                <p className="mt-1 text-sm text-danger-600">{errors.terms.message}</p>
               )}
 
               <button
                 type="submit"
                 disabled={isLoading}
-                className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-xl text-white bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
+                className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-xl text-white bg-gradient-to-r from-primary-500 to-teal-600 hover:from-primary-600 hover:to-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
               >
                 {isLoading ? (
                   <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -632,12 +632,12 @@ export const RegisterForm = ({ onSwitchToLogin }) => {
               </button>
 
               <div className="text-center">
-                <p className="text-sm text-gray-600">
+                <p className="text-sm text-neutral-600">
                   Already have an account?{" "}
                   <button
                     type="button"
                     onClick={onSwitchToLogin}
-                    className="font-medium text-emerald-600 hover:text-emerald-500 transition-colors"
+                    className="font-medium text-primary-600 hover:text-primary-500 transition-colors"
                   >
                     Sign in
                   </button>
@@ -648,17 +648,17 @@ export const RegisterForm = ({ onSwitchToLogin }) => {
 
             // Verification Step
             <div className="mt-4">
-              <label className="block text-sm font-medium text-gray-700 mb-2">Enter Verification Code</label>
+              <label className="block text-sm font-medium text-neutral-700 mb-2">Enter Verification Code</label>
               <input
                 type="text"
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
-                className="block w-full px-3 py-3 border rounded-xl focus:ring-2 focus:ring-emerald-500"
+                className="block w-full px-3 py-3 border rounded-xl focus:ring-2 focus:ring-primary-500"
               />
-              {verificationError && <p className="text-red-600 mt-1 text-sm">{verificationError}</p>}
+              {verificationError && <p className="text-danger-600 mt-1 text-sm">{verificationError}</p>}
               <button
                 onClick={handleVerifyCode}
-                className="mt-2 w-full bg-emerald-500 text-white py-3 rounded-xl"
+                className="mt-2 w-full bg-primary-500 text-white py-3 rounded-xl"
               >
                 Verify
               </button>

@@ -23,7 +23,7 @@ export default function ResetPassword() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
+    <div className="min-h-screen flex items-center justify-center bg-neutral-50">
       <div className="bg-white p-8 rounded-xl shadow-md w-full max-w-md">
         <h2 className="text-2xl font-bold mb-4 text-center">Reset Password</h2>
         <form onSubmit={handleSubmit} className="space-y-4 relative">
@@ -34,25 +34,25 @@ export default function ResetPassword() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-emerald-500"
+              className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary-500"
             />
             
             <span
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 transform -translate-y-1/2 cursor-pointer text-gray-500"
+              className="absolute right-3 top-1/2 transform -translate-y-1/2 cursor-pointer text-neutral-500"
             >
               {showPassword ? <EyeOff /> : <Eye />}
             </span>
           </div>
           <button
             type="submit"
-            className="w-full py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700"
+            className="w-full py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700"
           >
             Reset Password
           </button>
         </form>
         {message && (
-          <p className="mt-4 text-center text-sm text-gray-700">{message}</p>
+          <p className="mt-4 text-center text-sm text-neutral-700">{message}</p>
         )}
       </div>
     </div>

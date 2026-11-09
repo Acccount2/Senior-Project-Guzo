@@ -1,11 +1,12 @@
 import React from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Area, Legend, Brush, ReferenceLine } from 'recharts';
+import { primary, info, neutral } from '../../../colors.js';
 
 const CustomLineChart = ({
   data,
   xKey,
   yKey,
-  color = '#10b981',
+  color = primary[500],
   height = 300,
   period = 'month',
   showArea = false,
@@ -14,12 +15,12 @@ const CustomLineChart = ({
   showLegend = false,
   strokeWidth = 3,
   numberFormat,
-  secondary = { key: 'bookings', color: '#3b82f6', dashed: true },
+  secondary = { key: 'bookings', color: info[500], dashed: true },
 }) => {
   if (!data || data.length === 0) {
     return (
-      <div className="flex items-center justify-center h-64 bg-gray-50 rounded-lg">
-        <p className="text-gray-500">No data available</p>
+      <div className="flex items-center justify-center h-64 bg-neutral-50 rounded-lg">
+        <p className="text-neutral-500">No data available</p>
       </div>
     );
   }
@@ -34,8 +35,8 @@ const CustomLineChart = ({
   const CustomTooltip = ({ active, payload, label }) => {
     if (active && payload && payload.length) {
       return (
-        <div className="bg-white p-3 border border-gray-200 rounded-lg shadow-md">
-          <p className="font-semibold text-gray-900">
+        <div className="bg-white p-3 border border-neutral-200 rounded-lg shadow-md">
+          <p className="font-semibold text-neutral-900">
             {(() => {
               if (!label) return '';
               if (period === 'day') return label; // already date-like
@@ -44,11 +45,11 @@ const CustomLineChart = ({
               return label;
             })()}
           </p>
-          <p className="text-emerald-600">
+          <p className="text-primary-600">
             Revenue: <span className="font-bold">${payload[0].value.toLocaleString()}</span>
           </p>
           {payload[1] && (
-            <p className="text-blue-600">
+            <p className="text-info-600">
               Bookings: <span className="font-bold">{payload[1].value}</span>
             </p>
           )}
@@ -74,7 +75,7 @@ const CustomLineChart = ({
             </linearGradient>
           </defs>
         )}
-        <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" />
+        <CartesianGrid strokeDasharray="3 3" stroke={neutral[100]} />
         <XAxis 
           dataKey={xKey} 
           tick={{ fontSize: 12 }}
@@ -86,7 +87,7 @@ const CustomLineChart = ({
           }}
         />
         <YAxis tick={{ fontSize: 12 }} tickFormatter={formatYAxis} width={60} />
-        <Tooltip content={<CustomTooltip />} cursor={{ stroke: '#e5e7eb' }} />
+        <Tooltip content={<CustomTooltip />} cursor={{ stroke: neutral[200] }} />
         {showLegend && <Legend />}
         <Line 
           type="monotone" 
@@ -109,17 +110,17 @@ const CustomLineChart = ({
           <Line 
             type="monotone" 
             dataKey={secondary.key} 
-            stroke={secondary.color || '#3b82f6'}
+            stroke={secondary.color || info[500]}
             strokeWidth={2}
             strokeDasharray={secondary.dashed ? '5 5' : undefined}
-            dot={{ fill: secondary.color || '#3b82f6', strokeWidth: 2, r: 2 }}
+            dot={{ fill: secondary.color || info[500], strokeWidth: 2, r: 2 }}
           />
         )}
         {showAvg && (
-          <ReferenceLine y={avg} stroke="#9ca3af" strokeDasharray="3 3" label={{ value: 'Avg', position: 'right', fill: '#6b7280', fontSize: 12 }} />
+          <ReferenceLine y={avg} stroke={neutral[400]} strokeDasharray="3 3" label={{ value: 'Avg', position: 'right', fill: neutral[500], fontSize: 12 }} />
         )}
         {showBrush && (
-          <Brush dataKey={xKey} height={20} stroke="#10b981" travellerWidth={8} />
+          <Brush dataKey={xKey} height={20} stroke={primary[500]} travellerWidth={8} />
         )}
       </LineChart>
     </ResponsiveContainer>

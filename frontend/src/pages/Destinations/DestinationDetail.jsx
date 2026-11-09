@@ -126,17 +126,17 @@ const DestinationDetail = () => {
 
 {/*  const getDifficultyColor = (difficulty) => {
     switch (difficulty) {
-      case 'Easy': return 'bg-green-100 text-green-800 border-green-200';
+      case 'Easy': return 'bg-success-100 text-success-800 border-success-200';
       case 'Moderate': return 'bg-yellow-100 text-yellow-800 border-yellow-200';
       case 'Challenging': return 'bg-orange-100 text-orange-800 border-orange-200';
-      case 'Expert': return 'bg-red-100 text-red-800 border-red-200';
-      default: return 'bg-gray-100 text-gray-800 border-gray-200';
+      case 'Expert': return 'bg-danger-100 text-danger-800 border-danger-200';
+      default: return 'bg-neutral-100 text-neutral-800 border-neutral-200';
     }
   };*/}
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 py-8">
+      <div className="min-h-screen bg-neutral-50 py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <LoadingSpinner text="Loading destination details..." />
         </div>
@@ -146,7 +146,7 @@ const DestinationDetail = () => {
 
   if (error || !destination) {
     return (
-      <div className="min-h-screen bg-gray-50 py-8">
+      <div className="min-h-screen bg-neutral-50 py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <ErrorMessage message={error || 'Destination not found'} onRetry={fetchDestination} />
         </div>
@@ -157,7 +157,7 @@ const DestinationDetail = () => {
   const primaryImage = destination.images.find(img => img.isPrimary) || destination.images[0];
 
   return (
-    <div className="min-h-screen bg-gray-50 text-sm">
+    <div className="min-h-screen bg-neutral-50 text-sm">
 
       {/* Hero Section */}
       <div className="relative h-[80vh] min-h-[450px] overflow-hidden">
@@ -177,7 +177,7 @@ const DestinationDetail = () => {
           <div className="max-w-7xl mx-auto">
             <div className="flex flex-wrap items-center gap-2 mb-4">
               {destination.category && destination.category.length > 0 && (
-                <span className="bg-emerald-500/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-semibold border-2 border-emerald-400/50 transition-all hover:scale-105">
+                <span className="bg-primary-500/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-semibold border-2 border-primary-400/50 transition-all hover:scale-105">
                   {destination.category.name}
                 </span>
               )}
@@ -187,12 +187,12 @@ const DestinationDetail = () => {
                 </span>
               ))}
             </div>
-            <h1 className="text-3xl md:text-5xl font-black mb-4 leading-tight bg-gradient-to-r from-white to-gray-200 bg-clip-text text-transparent">
+            <h1 className="text-3xl md:text-5xl font-black mb-4 leading-tight bg-gradient-to-r from-white to-neutral-200 bg-clip-text text-transparent">
               {destination.name}
             </h1>
             <div className="flex flex-wrap items-center gap-4 text-sm">
               <div className="flex items-center space-x-2 bg-black/30 backdrop-blur-sm rounded-full px-3 py-1">
-                <MapPin className="h-4 w-4 text-emerald-400" />
+                <MapPin className="h-4 w-4 text-primary-400" />
                 <span className="font-medium">{destination.location.city}, {destination.location.region}</span>
               </div>
               <div className="flex items-center space-x-2 bg-black/30 backdrop-blur-sm rounded-full px-3 py-1">
@@ -219,7 +219,7 @@ const DestinationDetail = () => {
             disabled={favoriteLoading}
             className={`backdrop-blur-sm p-2 rounded-full transition-all duration-200 hover:scale-105 active:scale-95 disabled:opacity-50 group ${
               isFavorited 
-                ? 'bg-red-500/90 text-white hover:bg-red-600/90' 
+                ? 'bg-danger-500/90 text-white hover:bg-danger-600/90' 
                 : 'bg-white/20 text-white hover:bg-white/30'
             }`}
             title={isFavorited ? 'Remove from favorites' : 'Add to favorites'}
@@ -245,31 +245,31 @@ const DestinationDetail = () => {
           {/* Main Content */}
           <div className="lg:col-span-2 space-y-6">
             {/* Quick Info */}
-            <div className="bg-white rounded-xl shadow-md border border-gray-100 p-6 hover:shadow-lg transition-shadow">
-              <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center uppercase tracking-wide text-gray-700">
-                <div className="w-1 h-6 bg-emerald-500 rounded-full mr-3"></div>
+            <div className="bg-white rounded-xl shadow-md border border-neutral-100 p-6 hover:shadow-lg transition-shadow">
+              <h2 className="text-lg font-semibold text-neutral-900 mb-4 flex items-center uppercase tracking-wide text-neutral-700">
+                <div className="w-1 h-6 bg-primary-500 rounded-full mr-3"></div>
                 At a Glance
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="text-center group">
-                  <div className="bg-emerald-50 rounded-full w-12 h-12 flex items-center justify-center mx-auto mb-2 group-hover:bg-emerald-100 transition-colors">
-                    <Calendar className="h-6 w-6 text-emerald-600" />
+                  <div className="bg-primary-50 rounded-full w-12 h-12 flex items-center justify-center mx-auto mb-2 group-hover:bg-primary-100 transition-colors">
+                    <Calendar className="h-6 w-6 text-primary-600" />
                   </div>
-                  <p className="text-xs text-gray-600 mb-1">Best Time</p>
-                  <p className="font-bold text-gray-900">{destination.bestTimeToVisit}</p>
+                  <p className="text-xs text-neutral-600 mb-1">Best Time</p>
+                  <p className="font-bold text-neutral-900">{destination.bestTimeToVisit}</p>
                 </div>
                
               </div>
             </div>
 
             {/* Description */}
-            <div className="bg-white rounded-xl shadow-md border border-gray-100 p-6 hover:shadow-lg transition-shadow">
-              <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center uppercase tracking-wide text-gray-700">
-                <div className="w-1 h-6 bg-emerald-500 rounded-full mr-3"></div>
+            <div className="bg-white rounded-xl shadow-md border border-neutral-100 p-6 hover:shadow-lg transition-shadow">
+              <h2 className="text-lg font-semibold text-neutral-900 mb-4 flex items-center uppercase tracking-wide text-neutral-700">
+                <div className="w-1 h-6 bg-primary-500 rounded-full mr-3"></div>
                 About This Destination
               </h2>
               <div className="prose prose-sm max-w-none">
-                <p className="text-gray-700 leading-relaxed whitespace-pre-line">
+                <p className="text-neutral-700 leading-relaxed whitespace-pre-line">
                   {destination.description}
                 </p>
               </div>
@@ -277,18 +277,18 @@ const DestinationDetail = () => {
 
             {/* Features */}
             {destination.features.length > 0 && (
-              <div className="bg-white rounded-xl shadow-md border border-gray-100 p-6 hover:shadow-lg transition-shadow">
-                <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center uppercase tracking-wide text-gray-700">
-                  <div className="w-1 h-6 bg-emerald-500 rounded-full mr-3"></div>
+              <div className="bg-white rounded-xl shadow-md border border-neutral-100 p-6 hover:shadow-lg transition-shadow">
+                <h2 className="text-lg font-semibold text-neutral-900 mb-4 flex items-center uppercase tracking-wide text-neutral-700">
+                  <div className="w-1 h-6 bg-primary-500 rounded-full mr-3"></div>
                   What's Included
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {destination.features.map((feature, index) => (
-                    <div key={index} className="flex items-center space-x-2 p-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 transition-colors group">
-                      <div className="bg-emerald-200 p-1 rounded-full group-hover:bg-emerald-300 transition-colors">
-                        <Award className="h-3 w-3 text-emerald-700" />
+                    <div key={index} className="flex items-center space-x-2 p-2 rounded-lg bg-primary-50 hover:bg-primary-100 transition-colors group">
+                      <div className="bg-primary-200 p-1 rounded-full group-hover:bg-primary-300 transition-colors">
+                        <Award className="h-3 w-3 text-primary-700" />
                       </div>
-                      <span className="text-gray-800 font-medium text-sm">{feature}</span>
+                      <span className="text-neutral-800 font-medium text-sm">{feature}</span>
                     </div>
                   ))}
                 </div>
@@ -296,9 +296,9 @@ const DestinationDetail = () => {
             )}
             {/* Image Gallery */}
             {destination.images.length > 1 && (
-              <div className="bg-white rounded-xl shadow-md border border-gray-100 p-6 hover:shadow-lg transition-shadow">
-                <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center uppercase tracking-wide text-gray-700">
-                  <div className="w-1 h-6 bg-emerald-500 rounded-full mr-3"></div>
+              <div className="bg-white rounded-xl shadow-md border border-neutral-100 p-6 hover:shadow-lg transition-shadow">
+                <h2 className="text-lg font-semibold text-neutral-900 mb-4 flex items-center uppercase tracking-wide text-neutral-700">
+                  <div className="w-1 h-6 bg-primary-500 rounded-full mr-3"></div>
                   Photo Gallery
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -335,30 +335,30 @@ const DestinationDetail = () => {
           {/* Sidebar */}
           <div className="lg:col-span-1 space-y-6">
             {/* Location Info */}
-            <div className="bg-white rounded-xl shadow-md border border-gray-100 p-5 hover:shadow-lg transition-shadow">
+            <div className="bg-white rounded-xl shadow-md border border-neutral-100 p-5 hover:shadow-lg transition-shadow">
               <Link to={`/destinations/locations/${destination.location._id}`} className="group">  
-                <h3 className="text-base font-semibold text-green-700 mb-3 group-hover:text-emerald-600 transition-colors flex items-center">
+                <h3 className="text-base font-semibold text-success-700 mb-3 group-hover:text-primary-600 transition-colors flex items-center">
                   Location Details
                   <ExternalLink className="h-3 w-3 ml-1 transition-opacity" />
                 </h3>
               </Link>
               <div className="space-y-3">
                 <div className="flex items-start space-x-3">
-                  <div className="bg-emerald-100 p-1.5 rounded-full">
-                    <MapPin className="h-4 w-4 text-emerald-600" />
+                  <div className="bg-primary-100 p-1.5 rounded-full">
+                    <MapPin className="h-4 w-4 text-primary-600" />
                   </div>
                   <div>
-                    <p className="font-bold text-gray-900 text-sm">{destination.location.city}</p>
-                    <p className="text-xs text-gray-600">{destination.location.address}</p>
-                    <p className="text-xs text-gray-500 font-medium">{destination.location.region} Region</p>
+                    <p className="font-bold text-neutral-900 text-sm">{destination.location.city}</p>
+                    <p className="text-xs text-neutral-600">{destination.location.address}</p>
+                    <p className="text-xs text-neutral-500 font-medium">{destination.location.region} Region</p>
                   </div>
                 </div>
               </div>
             </div>
 
             {/* Rating */}
-            <div className="bg-white rounded-xl shadow-md border border-gray-100 p-5 hover:shadow-lg transition-shadow">
-              <h3 className="text-base font-semibold text-gray-900 mb-3">Visitor Rating</h3>
+            <div className="bg-white rounded-xl shadow-md border border-neutral-100 p-5 hover:shadow-lg transition-shadow">
+              <h3 className="text-base font-semibold text-neutral-900 mb-3">Visitor Rating</h3>
               <div className="text-center">
                 <div className="flex items-center justify-center space-x-1 mb-2">
                   {[1, 2, 3, 4, 5].map((star) => (
@@ -367,27 +367,27 @@ const DestinationDetail = () => {
                       className={`h-5 w-5 ${
                         star <= Math.round(destination.ratingAvg)
                           ? 'text-yellow-400 fill-current'
-                          : 'text-gray-300'
+                          : 'text-neutral-300'
                       }`}
                     />
                   ))}
                 </div>
-                <div className="text-2xl font-black text-gray-900 mb-1">
+                <div className="text-2xl font-black text-neutral-900 mb-1">
                   {destination.ratingAvg.toFixed(1)}
                 </div>
-                <p className="text-xs text-gray-600">
+                <p className="text-xs text-neutral-600">
                   Based on {destination.ratingCount.toLocaleString()} reviews
                 </p>
               </div>
             </div>
 
             {/* Contact CTA */}
-            <div className="bg-gradient-to-br from-emerald-50 to-emerald-100 rounded-xl border border-emerald-200 p-5 hover:shadow-md transition-shadow">
-              <h3 className="text-base font-semibold text-gray-900 mb-2">Ready to Visit?</h3>
-              <p className="text-xs text-gray-700 mb-4 leading-relaxed">
+            <div className="bg-gradient-to-br from-primary-50 to-primary-100 rounded-xl border border-primary-200 p-5 hover:shadow-md transition-shadow">
+              <h3 className="text-base font-semibold text-neutral-900 mb-2">Ready to Visit?</h3>
+              <p className="text-xs text-neutral-700 mb-4 leading-relaxed">
                 Contact us to plan your trip to {destination.name} and create unforgettable memories.
               </p>
-              <button className="w-full bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 text-white py-2 px-3 rounded-lg font-semibold transition-all duration-200 hover:scale-105 active:scale-95 shadow-md text-sm"  onClick={() => navigate('/itinerary-builder')}>
+              <button className="w-full bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white py-2 px-3 rounded-lg font-semibold transition-all duration-200 hover:scale-105 active:scale-95 shadow-md text-sm"  onClick={() => navigate('/itinerary-builder')}>
                 Plan Your Trip
               </button>
             </div>
@@ -398,37 +398,37 @@ const DestinationDetail = () => {
       </div>
        {/* Full-width Available Tours Section */}
         
-        <div className="bg-green-50 py-14 mt-12">
+        <div className="bg-success-50 py-14 mt-12">
           <div className="max-w-full mx-auto px-10 sm:px-6 lg:px-8">
             <div className="text-center mb-10">
-              <h2 className="text-3xl font-bold text-gray-900 mb-3">
+              <h2 className="text-3xl font-bold text-neutral-900 mb-3">
                 Tours & Packages in {destination.name}
               </h2>
-              <p className="text-gray-600 max-w-2xl mx-auto">
+              <p className="text-neutral-600 max-w-2xl mx-auto">
                 Explore curated experiences that bring you closer to the heart of this incredible destination.
               </p>
             </div>
 
             {toursLoading ? (
               <div className="flex items-center justify-center py-16">
-                <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-emerald-500"></div>
-                <span className="ml-3 text-gray-600">Finding best experiences...</span>
+                <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary-500"></div>
+                <span className="ml-3 text-neutral-600">Finding best experiences...</span>
               </div>
             ) : toursError ? (
-              <div className="text-center py-10 bg-red-50 rounded-xl border border-red-200">
-                <p className="text-red-600 font-medium mb-3">{toursError}</p>
+              <div className="text-center py-10 bg-danger-50 rounded-xl border border-danger-200">
+                <p className="text-danger-600 font-medium mb-3">{toursError}</p>
                 <button 
                   onClick={fetchTours}
-                  className="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition-colors text-sm font-medium"
+                  className="bg-danger-500 text-white px-4 py-2 rounded-lg hover:bg-danger-600 transition-colors text-sm font-medium"
                 >
                   Try Again
                 </button>
               </div>
             ) : tours.length === 0 ? (
               <div className="text-center py-16 bg-white rounded-2xl shadow-sm border">
-                <Camera className="h-16 w-16 text-gray-300 mx-auto mb-4" />
-                <h3 className="text-xl font-semibold text-gray-800 mb-2">No Packages Available Yet</h3>
-                <p className="text-gray-500 max-w-md mx-auto">
+                <Camera className="h-16 w-16 text-neutral-300 mx-auto mb-4" />
+                <h3 className="text-xl font-semibold text-neutral-800 mb-2">No Packages Available Yet</h3>
+                <p className="text-neutral-500 max-w-md mx-auto">
                   We are currently curating the best experiences for {destination.name}. Please check back soon!
                 </p>
               </div>
@@ -456,11 +456,11 @@ const DestinationDetail = () => {
 
         {/* Similar Destinations */}
         {destination.similarDestinations && destination.similarDestinations.length > 0 && (
-          <div className="bg-gray-50 py-14 mt-12">
+          <div className="bg-neutral-50 py-14 mt-12">
             <div className="max-w-full mx-auto px-10 sm:px-6 lg:px-8">
             <div className="text-center mb-8">
-              <h2 className="text-2xl font-black text-gray-900 mb-3">You Might Also Like</h2>
-              <p className="text-gray-600 text-sm max-w-2xl mx-auto">
+              <h2 className="text-2xl font-black text-neutral-900 mb-3">You Might Also Like</h2>
+              <p className="text-neutral-600 text-sm max-w-2xl mx-auto">
                 Discover more amazing destinations that share similar experiences and adventures.
               </p>
             </div>
@@ -484,7 +484,7 @@ const DestinationDetail = () => {
           </div>
         )}
 
-        <div className=" h-20 bg-gray-50"></div>
+        <div className=" h-20 bg-neutral-50"></div>
       
 
       {/* Share Popup */}

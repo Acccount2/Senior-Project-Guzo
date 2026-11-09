@@ -6,6 +6,7 @@ import Pagination from "../../components/Destinations/Pagination";
 import LoadingSpinner from "../../components/UI/LoadingSpinner";
 import ErrorMessage from "../../components/UI/ErrorMessage";
 import { Link, useNavigate } from "react-router-dom";
+import { overlay } from "../../colors.js";
 import { 
   Search, 
   Filter, 
@@ -62,7 +63,7 @@ const ParallaxHero = ({ title }) => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.2 }}
           >
-            <span className="text-green-400">Guzo</span>
+            <span className="text-success-400">Guzo</span>
           </motion.h1>
           
           <motion.p
@@ -75,7 +76,7 @@ const ParallaxHero = ({ title }) => {
           </motion.p>
           
           <motion.div
-            className="w-24 h-1 bg-green-400 mx-auto"
+            className="w-24 h-1 bg-success-400 mx-auto"
             initial={{ scaleX: 0 }}
             animate={{ scaleX: 1 }}
             transition={{ duration: 1, delay: 0.6 }}
@@ -234,7 +235,7 @@ const Destinations = () => {
 
   if (error)
     return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-white py-12">
+      <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-white py-12">
         <div className="max-w-7xl mx-auto px-4">
           <ErrorMessage message={error} onRetry={fetchDestinations} />
         </div>
@@ -242,7 +243,7 @@ const Destinations = () => {
     );
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-white">
+    <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-white">
       <ParallaxHero title="Explore With Us" />
 
       {/* Modern Filters Bar */}
@@ -254,18 +255,18 @@ const Destinations = () => {
       >
         {/* Search Input */}
         <div className="relative flex-1 min-w-[280px]">
-          <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
+          <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-neutral-400" size={20} />
           <input
             type="text"
             placeholder="Search destinations, experiences..."
             value={filters.search || ""}
             onChange={(e) => handleSearchChange(e.target.value)}
-            className="w-full pl-12 pr-4 py-4 rounded-2xl bg-white/80 border border-gray-200 text-gray-700 placeholder-gray-500 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-300"
+            className="w-full pl-12 pr-4 py-4 rounded-2xl bg-white/80 border border-neutral-200 text-neutral-700 placeholder-neutral-500 text-sm focus:outline-none focus:ring-2 focus:ring-success-500 focus:border-transparent transition-all duration-300"
           />
           {filters.search && (
             <button
               onClick={() => handleSearchChange("")}
-              className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+              className="absolute right-4 top-1/2 transform -translate-y-1/2 text-neutral-400 hover:text-neutral-600 transition-colors"
             >
               <X size={16} />
             </button>
@@ -277,7 +278,7 @@ const Destinations = () => {
             <select
               value={filters.categoryId || ""}
               onChange={(e) => handleCategoryChange(e.target.value || null)}
-              className="px-6 py-4 rounded-2xl text-sm font-medium transition-all duration-300 bg-white/80 border border-gray-200 text-gray-700 hover:bg-green-500 hover:text-white hover:border-green-500 appearance-none pr-8 cursor-pointer"
+              className="px-6 py-4 rounded-2xl text-sm font-medium transition-all duration-300 bg-white/80 border border-neutral-200 text-neutral-700 hover:bg-success-500 hover:text-white hover:border-success-500 appearance-none pr-8 cursor-pointer"
             >
               <option value="">All Categories</option>
               {categories.map((category) => (
@@ -286,20 +287,20 @@ const Destinations = () => {
                 </option>
               ))}
             </select>
-            <Filter className="absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-none text-gray-400" size={16} />
+            <Filter className="absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-none text-neutral-400" size={16} />
           </div>
 
        {/* Sort Options */}
           <div className="relative">
             <select
               onChange={(e) => handleSortChange(e.target.value)}
-              className="px-6 py-4 rounded-2xl text-sm font-medium transition-all duration-300 bg-white/80 border border-gray-200 text-gray-700 hover:bg-green-500 hover:text-white hover:border-green-500 appearance-none pr-8 cursor-pointer"
+              className="px-6 py-4 rounded-2xl text-sm font-medium transition-all duration-300 bg-white/80 border border-neutral-200 text-neutral-700 hover:bg-success-500 hover:text-white hover:border-success-500 appearance-none pr-8 cursor-pointer"
             >
               <option value="date">Newest First</option>
               <option value="name">Sort A-Z</option>
               <option value="popular">Most Popular</option>
             </select>
-            <TrendingUp className="absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-none text-gray-400" size={16} />
+            <TrendingUp className="absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-none text-neutral-400" size={16} />
           </div>
 
           {/* Clear Filters Button */}
@@ -308,7 +309,7 @@ const Destinations = () => {
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               onClick={clearAllFilters}
-              className="px-6 py-4 rounded-2xl text-sm font-medium transition-all duration-300 bg-red-500 text-white hover:bg-red-600 flex items-center gap-3"
+              className="px-6 py-4 rounded-2xl text-sm font-medium transition-all duration-300 bg-danger-500 text-white hover:bg-danger-600 flex items-center gap-3"
             >
               <X size={16} />
               Clear Filters
@@ -328,19 +329,19 @@ const Destinations = () => {
               animate={{ opacity: 1, y: 0 }}
               className="flex flex-wrap items-center gap-3 mb-6"
             >
-              <span className="text-sm text-gray-600 font-medium">Active filters:</span>
+              <span className="text-sm text-neutral-600 font-medium">Active filters:</span>
               {filters.search && (
-                <span className="inline-flex items-center gap-2 bg-green-100 text-green-800 text-sm px-3 py-1 rounded-full">
+                <span className="inline-flex items-center gap-2 bg-success-100 text-success-800 text-sm px-3 py-1 rounded-full">
                   Search: "{filters.search}"
-                  <button onClick={() => handleSearchChange("")} className="hover:text-green-900">
+                  <button onClick={() => handleSearchChange("")} className="hover:text-success-900">
                     <X size={14} />
                   </button>
                 </span>
               )}
               {filters.categoryId && (
-                <span className="inline-flex items-center gap-2 bg-blue-100 text-blue-800 text-sm px-3 py-1 rounded-full">
+                <span className="inline-flex items-center gap-2 bg-info-100 text-info-800 text-sm px-3 py-1 rounded-full">
                   Category: {categories.find(cat => cat._id === filters.categoryId)?.name}
-                  <button onClick={() => handleCategoryChange(null)} className="hover:text-blue-900">
+                  <button onClick={() => handleCategoryChange(null)} className="hover:text-info-900">
                     <X size={14} />
                   </button>
                 </span>
@@ -396,11 +397,11 @@ const Destinations = () => {
               animate={{ opacity: 1, y: 0 }}
               className="flex flex-col items-center justify-center py-20 text-center"
             >
-              <div className="w-24 h-24 bg-gray-100 rounded-3xl flex items-center justify-center mb-6">
-                <MapPin className="text-gray-400" size={40} />
+              <div className="w-24 h-24 bg-neutral-100 rounded-3xl flex items-center justify-center mb-6">
+                <MapPin className="text-neutral-400" size={40} />
               </div>
-              <h3 className="text-2xl font-bold text-gray-900 mb-3">No Destinations Found</h3>
-              <p className="text-gray-600 max-w-md mb-6">
+              <h3 className="text-2xl font-bold text-neutral-900 mb-3">No Destinations Found</h3>
+              <p className="text-neutral-600 max-w-md mb-6">
                 {hasActiveFilters 
                   ? "No destinations match your current filters. Try adjusting your search criteria."
                   : "No destinations available at the moment. Please check back later."
@@ -409,7 +410,7 @@ const Destinations = () => {
               {hasActiveFilters && (
                 <button
                   onClick={clearAllFilters}
-                  className="px-6 py-3 bg-green-600 text-white rounded-2xl hover:bg-green-700 transition-colors font-medium"
+                  className="px-6 py-3 bg-success-600 text-white rounded-2xl hover:bg-success-700 transition-colors font-medium"
                 >
                   Clear All Filters
                 </button>
@@ -425,37 +426,37 @@ const Destinations = () => {
           transition={{ delay: 0.4 }}
           className="lg:sticky lg:top-8 w-full lg:w-auto p-8 rounded-3xl backdrop-blur-2xl bg-white/20 shadow-2xl border border-white/30 transition-all duration-500 hover:shadow-3xl"
           style={{
-            background: 'linear-gradient(135deg, rgba(255,255,255,0.25) 0%, rgba(255,255,255,0.1) 100%)',
-            boxShadow: '0 8px 32px 0 rgba(31, 38, 135, 0.37)'
+            background: `linear-gradient(135deg, ${overlay.white25} 0%, ${overlay.white10} 100%)`,
+            boxShadow: `0 8px 32px 0 ${overlay.shadow}`
           }}
         >
           <div className="text-center mb-4">
-            <h3 className="text-2xl font-bold bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent mb-3">
+            <h3 className="text-2xl font-bold bg-gradient-to-r from-success-600 to-primary-600 bg-clip-text text-transparent mb-3">
               Travel Tips
             </h3>
-            {/* <p className="text-gray-700 text-sm">Build a smart plan in minutes</p> */}
+            {/* <p className="text-neutral-700 text-sm">Build a smart plan in minutes</p> */}
           </div>
           
 
           {/* Travel Essentials */}
           <div className="mb-8 rounded-2xl bg-white/50 border border-white/30 p-4">
-            <h4 className="text-sm font-normal text-gray-900 mb-3">Travel Essentials</h4>
-            <ul className="space-y-2 text-sm text-gray-700">
+            <h4 className="text-sm font-normal text-neutral-900 mb-3">Travel Essentials</h4>
+            <ul className="space-y-2 text-sm text-neutral-700">
               <li className="flex items-center gap-3 leading-relaxed">
-                <DollarSign size={18} strokeWidth={2.5} className="text-emerald-600 shrink-0" />
+                <DollarSign size={18} strokeWidth={2.5} className="text-primary-600 shrink-0" />
                 ATMs in major cities; carry cash for rural areas
               </li>
               <li className="flex items-center gap-3 leading-relaxed">
-                <Heart size={18} strokeWidth={2.5} className="text-emerald-600 shrink-0" />
+                <Heart size={18} strokeWidth={2.5} className="text-primary-600 shrink-0" />
                 Respect local customs at religious sites
               </li>
             </ul>
           </div>
 
           {/* Local Insights */}
-          <div className="mb-8 rounded-2xl bg-gradient-to-br from-emerald-50 to-white/70 border border-emerald-100 p-4">
-            <h4 className="text-sm font-semibold text-emerald-800 mb-2">Local Insights</h4>
-            <ul className="space-y-2 text-xs text-gray-700">
+          <div className="mb-8 rounded-2xl bg-gradient-to-br from-primary-50 to-white/70 border border-primary-100 p-4">
+            <h4 className="text-sm font-semibold text-primary-800 mb-2">Local Insights</h4>
+            <ul className="space-y-2 text-xs text-neutral-700">
               <li>• Coffee ceremonies are a must ask your guide to arrange one.</li>
               <li>• Markets are best in the morning; Sundays are busiest.</li>
             </ul>
@@ -463,16 +464,16 @@ const Destinations = () => {
 
           {/* Support */}
           <div className="mb-8 rounded-2xl bg-white/50 border border-white/30 p-4">
-            <h4 className="text-sm font-semibold text-gray-900 mb-3">Need Help?</h4>
-            <div className="flex flex-col gap-2 text-xs text-gray-700">
-              <a href="/help" className="flex items-center gap-2 hover:text-emerald-700 transition-colors">
-                <MessageCircle size={14} className="text-emerald-600" /> Help Center
+            <h4 className="text-sm font-semibold text-neutral-900 mb-3">Need Help?</h4>
+            <div className="flex flex-col gap-2 text-xs text-neutral-700">
+              <a href="/help" className="flex items-center gap-2 hover:text-primary-700 transition-colors">
+                <MessageCircle size={14} className="text-primary-600" /> Help Center
               </a>
-              <a href="tel:+251911234567" className="flex items-center gap-2 hover:text-emerald-700 transition-colors">
-                <Phone size={14} className="text-emerald-600" /> +251 911 234 567
+              <a href="tel:+251911234567" className="flex items-center gap-2 hover:text-primary-700 transition-colors">
+                <Phone size={14} className="text-primary-600" /> +251 911 234 567
               </a>
-              <a href="mailto:hello@guzo.com" className="flex items-center gap-2 hover:text-emerald-700 transition-colors">
-                <Mail size={14} className="text-emerald-600" /> hello@guzo.com
+              <a href="mailto:hello@guzo.com" className="flex items-center gap-2 hover:text-primary-700 transition-colors">
+                <Mail size={14} className="text-primary-600" /> hello@guzo.com
               </a>
             </div>
           </div>
@@ -481,7 +482,7 @@ const Destinations = () => {
           <motion.button
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
-            className="w-full bg-gradient-to-r from-green-600 to-emerald-600 text-white font-bold py-4 rounded-2xl hover:from-green-700 hover:to-emerald-700 transition-all duration-300 transform shadow-lg hover:shadow-xl flex items-center justify-center gap-3 group backdrop-blur-sm"
+            className="w-full bg-gradient-to-r from-success-600 to-primary-600 text-white font-bold py-4 rounded-2xl hover:from-success-700 hover:to-primary-700 transition-all duration-300 transform shadow-lg hover:shadow-xl flex items-center justify-center gap-3 group backdrop-blur-sm"
             onClick={() => navigate('/itinerary-builder')}
           >
             <span>Start Planning</span>

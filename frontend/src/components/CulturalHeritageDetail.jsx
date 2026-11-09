@@ -98,8 +98,8 @@ const CulturalHeritageDetail = () => {
     return (
       <div className="min-h-screen bg-white flex items-center justify-center">
         <div className="text-center">
-          <Loader className="animate-spin text-green-600 mx-auto mb-4" size={48} />
-          <p className="text-gray-600 font-medium">Loading cultural heritage...</p>
+          <Loader className="animate-spin text-success-600 mx-auto mb-4" size={48} />
+          <p className="text-neutral-600 font-medium">Loading cultural heritage...</p>
         </div>
       </div>
     );
@@ -109,14 +109,14 @@ const CulturalHeritageDetail = () => {
     return (
       <div className="min-h-screen flex items-center justify-center bg-white">
         <div className="text-center max-w-md mx-auto px-4">
-          <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
-            <X className="text-gray-400" size={40} />
+          <div className="w-20 h-20 bg-neutral-100 rounded-full flex items-center justify-center mx-auto mb-6">
+            <X className="text-neutral-400" size={40} />
           </div>
-          <h2 className="text-2xl font-semibold text-gray-900 mb-2">Cultural Heritage Not Found</h2>
-          <p className="text-gray-500 mb-6">{hasError || 'The requested item could not be found.'}</p>
+          <h2 className="text-2xl font-semibold text-neutral-900 mb-2">Cultural Heritage Not Found</h2>
+          <p className="text-neutral-500 mb-6">{hasError || 'The requested item could not be found.'}</p>
           <button
             onClick={() => navigate('/cultural-heritage')}
-            className="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium"
+            className="px-6 py-3 bg-success-600 text-white rounded-lg hover:bg-success-700 transition-colors font-medium"
           >
             Browse Cultural Heritage
           </button>
@@ -130,18 +130,18 @@ const CulturalHeritageDetail = () => {
     : culturalHeritage.highlights.slice(0, 4);
 
   return (
-    <div className="min-h-screen bg-white text-gray-900">
+    <div className="min-h-screen bg-white text-neutral-900">
       {/* Navigation Header */}
       <motion.header
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="fixed top-0 w-full bg-white/95 backdrop-blur-md z-50 border-b border-gray-100"
+        className="fixed top-0 w-full bg-white/95 backdrop-blur-md z-50 border-b border-neutral-100"
       >
         <div className="max-w-6xl mx-auto px-6 py-4">
           <div className="flex items-center justify-between">
             <button
               onClick={() => navigate(-1)}
-              className="flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors group"
+              className="flex items-center gap-2 text-neutral-600 hover:text-neutral-900 transition-colors group"
             >
               <ArrowLeft size={20} className="group-hover:-translate-x-1 transition-transform" />
               <span className="font-medium">Back</span>
@@ -152,15 +152,15 @@ const CulturalHeritageDetail = () => {
                 onClick={() => setIsLiked(!isLiked)}
                 className={`p-2 rounded-lg transition-colors ${
                   isLiked 
-                    ? 'text-red-500 bg-red-50' 
-                    : 'text-gray-400 hover:text-gray-600 hover:bg-gray-50'
+                    ? 'text-danger-500 bg-danger-50' 
+                    : 'text-neutral-400 hover:text-neutral-600 hover:bg-neutral-50'
                 }`}
               >
                 <Heart size={20} fill={isLiked ? 'currentColor' : 'none'} />
               </button>
               <button
                 onClick={handleShare}
-                className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-50 rounded-lg transition-colors"
+                className="p-2 text-neutral-400 hover:text-neutral-600 hover:bg-neutral-50 rounded-lg transition-colors"
               >
                 <Share2 size={20} />
               </button>
@@ -181,7 +181,7 @@ const CulturalHeritageDetail = () => {
             {culturalHeritage.images && culturalHeritage.images.length > 0 && (
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-12">
                 <div className="lg:col-span-2">
-                  <div className="relative overflow-hidden rounded-2xl bg-gray-100">                   
+                  <div className="relative overflow-hidden rounded-2xl bg-neutral-100">                   
                     <img src={
                         culturalHeritage.images?.[selectedImage]?.url?.startsWith('http') 
                           ? culturalHeritage.images[selectedImage].url 
@@ -200,9 +200,9 @@ const CulturalHeritageDetail = () => {
                     <button
                       key={index}
                       onClick={() => setSelectedImage(index)}
-                      className={`relative overflow-hidden rounded-lg bg-gray-100 transition-all ${
+                      className={`relative overflow-hidden rounded-lg bg-neutral-100 transition-all ${
                         selectedImage === index 
-                          ? 'ring-2 ring-green-500 ring-offset-2' 
+                          ? 'ring-2 ring-success-500 ring-offset-2' 
                           : 'hover:opacity-100 opacity-90'
                       }`}
                     >
@@ -222,21 +222,21 @@ const CulturalHeritageDetail = () => {
             {/* Content Header */}
             <div className="mb-8">
               <div className="flex items-center gap-3 mb-4">
-                <span className="inline-flex items-center gap-2 bg-green-100 text-green-700 text-sm font-medium px-3 py-1 rounded-full">
+                <span className="inline-flex items-center gap-2 bg-success-100 text-success-700 text-sm font-medium px-3 py-1 rounded-full">
                   <Compass size={14} />
                   {culturalHeritage.category}
                 </span>
                 {culturalHeritage.featured && (
-                  <span className="bg-amber-100 text-amber-700 text-sm font-medium px-3 py-1 rounded-full">
+                  <span className="bg-warning-100 text-warning-700 text-sm font-medium px-3 py-1 rounded-full">
                     Featured
                   </span>
                 )}
               </div>
 
-              <h1 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-3">
+              <h1 className="text-3xl lg:text-4xl font-bold text-neutral-900 mb-3">
                 {culturalHeritage.title}
               </h1>
-              <p className="text-lg text-gray-600 mb-6 leading-relaxed">
+              <p className="text-lg text-neutral-600 mb-6 leading-relaxed">
                 {culturalHeritage.subtitle}
               </p>
 
@@ -244,7 +244,7 @@ const CulturalHeritageDetail = () => {
               {culturalHeritage.tags && culturalHeritage.tags.length > 0 && (
                 <div className="flex flex-wrap gap-2 mb-6">
                   {culturalHeritage.tags.map((tag, index) => (
-                    <span key={index} className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded">
+                    <span key={index} className="text-xs text-neutral-500 bg-neutral-100 px-2 py-1 rounded">
                       {tag}
                     </span>
                   ))}
@@ -261,35 +261,35 @@ const CulturalHeritageDetail = () => {
                         className={`w-5 h-5 ${
                           i < Math.floor(culturalHeritage.rating)
                             ? 'text-yellow-400 fill-current'
-                            : 'text-gray-300'
+                            : 'text-neutral-300'
                         }`}
                       />
                     ))}
                   </div>
-                  <span className="font-semibold text-gray-900">{culturalHeritage.rating}</span>
-                  <span className="text-gray-500 text-sm">({culturalHeritage.reviewCount} reviews)</span>
+                  <span className="font-semibold text-neutral-900">{culturalHeritage.rating}</span>
+                  <span className="text-neutral-500 text-sm">({culturalHeritage.reviewCount} reviews)</span>
                 </div>
               </div>
 
               {/* Quick Info */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8 p-6 bg-gray-50 rounded-2xl">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8 p-6 bg-neutral-50 rounded-2xl">
                 <div className="flex items-center gap-3">
                   <div className="bg-white p-2 rounded-lg shadow-sm">
-                    <Calendar size={20} className="text-green-600" />
+                    <Calendar size={20} className="text-success-600" />
                   </div>
                   <div>
-                    <div className="text-sm text-gray-500">Best Season</div>
-                    <div className="font-medium text-gray-900">{culturalHeritage.season}</div>
+                    <div className="text-sm text-neutral-500">Best Season</div>
+                    <div className="font-medium text-neutral-900">{culturalHeritage.season}</div>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-3">
                   <div className="bg-white p-2 rounded-lg shadow-sm">
-                    <MapPin size={20} className="text-blue-600" />
+                    <MapPin size={20} className="text-info-600" />
                   </div>
                   <div>
-                    <div className="text-sm text-gray-500">Location</div>
-                    <div className="font-medium text-gray-900">{culturalHeritage.location}</div>
+                    <div className="text-sm text-neutral-500">Location</div>
+                    <div className="font-medium text-neutral-900">{culturalHeritage.location}</div>
                   </div>
                 </div>
 
@@ -298,15 +298,15 @@ const CulturalHeritageDetail = () => {
                     <Clock size={20} className="text-purple-600" />
                   </div>
                   <div>
-                    <div className="text-sm text-gray-500">Duration</div>
-                    <div className="font-medium text-gray-900">{culturalHeritage.duration}</div>
+                    <div className="text-sm text-neutral-500">Duration</div>
+                    <div className="font-medium text-neutral-900">{culturalHeritage.duration}</div>
                   </div>
                 </div>
               </div>
             </div>
 
             {/* Navigation Tabs */}
-            <div className="border-b border-gray-200 mb-8">
+            <div className="border-b border-neutral-200 mb-8">
               <nav className="flex space-x-8">
                 {['overview', 'itinerary', 'practical'].map((tab) => (
                   <button
@@ -314,8 +314,8 @@ const CulturalHeritageDetail = () => {
                     onClick={() => setActiveTab(tab)}
                     className={`pb-4 px-1 border-b-2 font-medium text-sm capitalize transition-colors ${
                       activeTab === tab
-                        ? 'border-green-600 text-green-600'
-                        : 'border-transparent text-gray-500 hover:text-gray-700'
+                        ? 'border-success-600 text-success-600'
+                        : 'border-transparent text-neutral-500 hover:text-neutral-700'
                     }`}
                   >
                     {tab === 'overview' ? 'Overview' :
@@ -332,8 +332,8 @@ const CulturalHeritageDetail = () => {
               {activeTab === 'overview' && (
                 <>
                   <section className="prose prose-lg max-w-none">
-                    <h2 className="text-2xl font-semibold text-gray-900 mb-4">Overview</h2>
-                    <p className="text-gray-700 leading-relaxed">
+                    <h2 className="text-2xl font-semibold text-neutral-900 mb-4">Overview</h2>
+                    <p className="text-neutral-700 leading-relaxed">
                       {culturalHeritage.overview}
                     </p>
                   </section>
@@ -341,11 +341,11 @@ const CulturalHeritageDetail = () => {
                   {/* Highlights */}
                   <section>
                     <div className="flex items-center justify-between mb-6">
-                      <h2 className="text-2xl font-semibold text-gray-900">Key Highlights</h2>
+                      <h2 className="text-2xl font-semibold text-neutral-900">Key Highlights</h2>
                       {culturalHeritage.highlights.length > 4 && (
                         <button
                           onClick={() => setShowAllHighlights(!showAllHighlights)}
-                          className="text-green-600 hover:text-green-700 text-sm font-medium transition-colors"
+                          className="text-success-600 hover:text-success-700 text-sm font-medium transition-colors"
                         >
                           {showAllHighlights ? 'Show Less' : `Show All (${culturalHeritage.highlights.length})`}
                         </button>
@@ -353,9 +353,9 @@ const CulturalHeritageDetail = () => {
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                       {displayedHighlights.map((highlight, index) => (
-                        <div key={index} className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg">
-                          <div className="w-2 h-2 bg-green-500 rounded-full mt-2 flex-shrink-0"></div>
-                          <span className="text-gray-700">{highlight}</span>
+                        <div key={index} className="flex items-start gap-3 p-3 bg-neutral-50 rounded-lg">
+                          <div className="w-2 h-2 bg-success-500 rounded-full mt-2 flex-shrink-0"></div>
+                          <span className="text-neutral-700">{highlight}</span>
                         </div>
                       ))}
                     </div>
@@ -364,8 +364,8 @@ const CulturalHeritageDetail = () => {
                   {/* Cultural Significance */}
                   {culturalHeritage.culturalSignificance && (
                     <section className="prose prose-lg max-w-none">
-                      <h2 className="text-2xl font-semibold text-gray-900 mb-4">Cultural Significance</h2>
-                      <p className="text-gray-700 leading-relaxed whitespace-pre-line">
+                      <h2 className="text-2xl font-semibold text-neutral-900 mb-4">Cultural Significance</h2>
+                      <p className="text-neutral-700 leading-relaxed whitespace-pre-line">
                         {culturalHeritage.culturalSignificance}
                       </p>
                     </section>
@@ -374,8 +374,8 @@ const CulturalHeritageDetail = () => {
                   {/* Historical Context */}
                   {culturalHeritage.historicalContext && (
                     <section className="prose prose-lg max-w-none">
-                      <h2 className="text-2xl font-semibold text-gray-900 mb-4">Historical Context</h2>
-                      <p className="text-gray-700 leading-relaxed whitespace-pre-line">
+                      <h2 className="text-2xl font-semibold text-neutral-900 mb-4">Historical Context</h2>
+                      <p className="text-neutral-700 leading-relaxed whitespace-pre-line">
                         {culturalHeritage.historicalContext}
                       </p>
                     </section>
@@ -386,19 +386,19 @@ const CulturalHeritageDetail = () => {
               {/* Itinerary Tab */}
               {activeTab === 'itinerary' && culturalHeritage.itinerary && (
                 <section>
-                  <h2 className="text-2xl font-semibold text-gray-900 mb-6">Experience Itinerary</h2>
+                  <h2 className="text-2xl font-semibold text-neutral-900 mb-6">Experience Itinerary</h2>
                   <div className="space-y-4">
                     {culturalHeritage.itinerary.map((day, index) => (
-                      <div key={index} className="bg-white border border-gray-200 rounded-xl p-6">
+                      <div key={index} className="bg-white border border-neutral-200 rounded-xl p-6">
                         <button
                           onClick={() => toggleSection(`day-${index}`)}
                           className="flex items-center justify-between w-full text-left"
                         >
-                          <h3 className="text-lg font-semibold text-gray-900">{day.day}</h3>
+                          <h3 className="text-lg font-semibold text-neutral-900">{day.day}</h3>
                           {expandedSections[`day-${index}`] ? (
-                            <ChevronUp size={20} className="text-gray-400" />
+                            <ChevronUp size={20} className="text-neutral-400" />
                           ) : (
-                            <ChevronDown size={20} className="text-gray-400" />
+                            <ChevronDown size={20} className="text-neutral-400" />
                           )}
                         </button>
 
@@ -412,8 +412,8 @@ const CulturalHeritageDetail = () => {
                               transition={{ duration: 0.2 }}
                             >
                               {day.activities.map((activity, activityIndex) => (
-                                <li key={activityIndex} className="flex items-center gap-3 text-gray-700">
-                                  <div className="w-1.5 h-1.5 bg-green-500 rounded-full flex-shrink-0"></div>
+                                <li key={activityIndex} className="flex items-center gap-3 text-neutral-700">
+                                  <div className="w-1.5 h-1.5 bg-success-500 rounded-full flex-shrink-0"></div>
                                   {activity}
                                 </li>
                               ))}
@@ -429,16 +429,16 @@ const CulturalHeritageDetail = () => {
               {/* Practical Info Tab */}
               {activeTab === 'practical' && culturalHeritage.practicalInfo && (
                 <section>
-                  <h2 className="text-2xl font-semibold text-gray-900 mb-6">Practical Information</h2>
+                  <h2 className="text-2xl font-semibold text-neutral-900 mb-6">Practical Information</h2>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {Object.entries(culturalHeritage.practicalInfo)
                       .filter(([key, value]) => value && key !== '_id')
                       .map(([key, value], index) => (
-                        <div key={key} className="bg-gray-50 rounded-xl p-6">
-                          <h4 className="font-semibold text-gray-900 mb-2 capitalize">
+                        <div key={key} className="bg-neutral-50 rounded-xl p-6">
+                          <h4 className="font-semibold text-neutral-900 mb-2 capitalize">
                             {key.replace(/([A-Z])/g, ' $1').trim()}
                           </h4>
-                          <p className="text-gray-700">{value}</p>
+                          <p className="text-neutral-700">{value}</p>
                         </div>
                       ))}
                   </div>
@@ -470,21 +470,21 @@ const CulturalHeritageDetail = () => {
               <div className="bg-white rounded-2xl shadow-xl mx-4">
                 <div className="p-6">
                   <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-lg font-semibold text-gray-900">Share</h3>
+                    <h3 className="text-lg font-semibold text-neutral-900">Share</h3>
                     <button
                       onClick={() => setShowSharePopup(false)}
-                      className="p-1 hover:bg-gray-100 rounded-lg transition-colors"
+                      className="p-1 hover:bg-neutral-100 rounded-lg transition-colors"
                     >
-                      <X size={20} className="text-gray-500" />
+                      <X size={20} className="text-neutral-500" />
                     </button>
                   </div>
                   
                   <div className="space-y-4">
                     <div>
-                      <p className="text-sm text-gray-600 mb-2">Copy link</p>
+                      <p className="text-sm text-neutral-600 mb-2">Copy link</p>
                       <div className="flex gap-2">
-                        <div className="flex-1 bg-gray-50 rounded-lg p-3 border">
-                          <p className="text-gray-900 text-sm truncate">
+                        <div className="flex-1 bg-neutral-50 rounded-lg p-3 border">
+                          <p className="text-neutral-900 text-sm truncate">
                             {window.location.href}
                           </p>
                         </div>
@@ -492,8 +492,8 @@ const CulturalHeritageDetail = () => {
                           onClick={copyToClipboard}
                           className={`flex items-center gap-2 px-4 py-3 rounded-lg font-medium transition-colors ${
                             copySuccess
-                              ? 'bg-green-500 text-white'
-                              : 'bg-green-600 text-white hover:bg-green-700'
+                              ? 'bg-success-500 text-white'
+                              : 'bg-success-600 text-white hover:bg-success-700'
                           }`}
                         >
                           {copySuccess ? (

@@ -23,33 +23,33 @@ const Input = ({
   ...props
 }) => {
   let inputClasses = `
-    w-full px-3 py-2 border rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-0 placeholder:text-gray-400
+    w-full px-3 py-2 border rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-0 placeholder:text-neutral-400
     ${className}
   `;
 
   if (disabled) {
-    inputClasses += ' bg-gray-100 text-gray-500 cursor-not-allowed border-gray-300';
+    inputClasses += ' bg-neutral-100 text-neutral-500 cursor-not-allowed border-neutral-300';
   } else if (error) {
-    inputClasses += ' border-red-300 bg-red-50 text-red-900 placeholder:text-red-400 focus:border-red-500 focus:ring-red-500';
+    inputClasses += ' border-danger-300 bg-danger-50 text-danger-900 placeholder:text-danger-400 focus:border-danger-500 focus:ring-danger-500';
   } else if (success) {
-    inputClasses += ' border-green-300 bg-green-50 text-green-900 placeholder:text-green-400 focus:border-green-500 focus:ring-green-500';
+    inputClasses += ' border-success-300 bg-success-50 text-success-900 placeholder:text-success-400 focus:border-success-500 focus:ring-success-500';
   } else {
-    inputClasses += ' bg-white text-gray-900 border-gray-300 focus:border-emerald-500 focus:ring-emerald-500';
+    inputClasses += ' bg-white text-neutral-900 border-neutral-300 focus:border-primary-500 focus:ring-primary-500';
   }
 
   return (
     <div className="space-y-1">
       {label && (
-        <label htmlFor={id} className="block text-sm font-medium text-gray-700">
+        <label htmlFor={id} className="block text-sm font-medium text-neutral-700">
           {label}
-          {required && <span className="text-red-500 ml-1">*</span>}
+          {required && <span className="text-danger-500 ml-1">*</span>}
         </label>
       )}
       
       <div className="relative">
         {startIcon && (
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <span className="text-gray-400">{startIcon}</span>
+            <span className="text-neutral-400">{startIcon}</span>
           </div>
         )}
         
@@ -71,13 +71,13 @@ const Input = ({
         
         {endIcon && (
           <div className="absolute inset-y-0 right-0 pr-3 flex items-center">
-            <span className="text-gray-400">{endIcon}</span>
+            <span className="text-neutral-400">{endIcon}</span>
           </div>
         )}
       </div>
 
       {(errorMessage || successMessage) && (
-        <p className={`text-xs ${error ? 'text-red-600' : success ? 'text-green-600' : 'text-gray-500'}`}>
+        <p className={`text-xs ${error ? 'text-danger-600' : success ? 'text-success-600' : 'text-neutral-500'}`}>
           {errorMessage || successMessage}
         </p>
       )}

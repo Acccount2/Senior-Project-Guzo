@@ -34,7 +34,7 @@ const Categories = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 py-8">
+      <div className="min-h-screen bg-neutral-50 py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <LoadingSpinner text="Loading categories..." />
         </div>
@@ -44,7 +44,7 @@ const Categories = () => {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-50 py-8">
+      <div className="min-h-screen bg-neutral-50 py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <ErrorMessage message={error} onRetry={fetchCategories} />
         </div>
@@ -53,14 +53,14 @@ const Categories = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
+    <div className="min-h-screen bg-neutral-50 py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="mb-12 text-center">
-          <h1 className="text-4xl font-bold text-gray-900 mb-4">
+          <h1 className="text-4xl font-bold text-neutral-900 mb-4">
             Explore by Category
           </h1>
-          <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+          <p className="text-xl text-neutral-600 max-w-2xl mx-auto">
             Discover Ethiopia's diverse attractions organized by type. From ancient historical sites 
             to breathtaking natural wonders, find exactly what you're looking for.
           </p>
@@ -77,28 +77,28 @@ const Categories = () => {
                 to={`/categories/${category._id}`}
                 className="group"
               >
-                <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8 hover:shadow-lg transition-all duration-300 group-hover:-translate-y-1">
+                <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-8 hover:shadow-lg transition-all duration-300 group-hover:-translate-y-1">
                   <div className="flex items-center justify-between mb-6">
-                    <div className="bg-emerald-100 w-16 h-16 rounded-xl flex items-center justify-center group-hover:bg-emerald-200 transition-colors">
-                      <IconComponent className="h-8 w-8 text-emerald-600" />
+                    <div className="bg-primary-100 w-16 h-16 rounded-xl flex items-center justify-center group-hover:bg-primary-200 transition-colors">
+                      <IconComponent className="h-8 w-8 text-primary-600" />
                     </div>
                     <div className="text-right">
-                      <span className="text-2xl font-bold text-gray-900">
+                      <span className="text-2xl font-bold text-neutral-900">
                         {category.destinationCount || 0}
                       </span>
-                      <p className="text-sm text-gray-500">destinations</p>
+                      <p className="text-sm text-neutral-500">destinations</p>
                     </div>
                   </div>
                   
-                  <h3 className="text-2xl font-bold text-gray-900 mb-3 group-hover:text-emerald-600 transition-colors">
+                  <h3 className="text-2xl font-bold text-neutral-900 mb-3 group-hover:text-primary-600 transition-colors">
                     {category.name}
                   </h3>
                   
-                  <p className="text-gray-600 leading-relaxed">
+                  <p className="text-neutral-600 leading-relaxed">
                     {category.description}
                   </p>
                   
-                  <div className="mt-6 flex items-center text-emerald-600 font-medium group-hover:text-emerald-700 transition-colors">
+                  <div className="mt-6 flex items-center text-primary-600 font-medium group-hover:text-primary-700 transition-colors">
                     <span>Explore {category.name.toLowerCase()} destinations</span>
                     <Icons.ArrowRight className="h-4 w-4 ml-2 group-hover:translate-x-1 transition-transform" />
                   </div>
@@ -111,25 +111,25 @@ const Categories = () => {
         {/* No Categories */}
         {categories.length === 0 && (
           <div className="text-center py-12">
-            <div className="bg-gray-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
-              <Icons.Folder className="w-8 h-8 text-gray-400" />
+            <div className="bg-neutral-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+              <Icons.Folder className="w-8 h-8 text-neutral-400" />
             </div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">No categories found</h3>
-            <p className="text-gray-600">
+            <h3 className="text-lg font-semibold text-neutral-900 mb-2">No categories found</h3>
+            <p className="text-neutral-600">
               Categories will appear here once they are added to the system.
             </p>
           </div>
         )}
 
         {/* CTA Section */}
-        <div className="mt-16 bg-emerald-600 rounded-2xl p-8 text-center text-white">
+        <div className="mt-16 bg-primary-600 rounded-2xl p-8 text-center text-white">
           <h2 className="text-3xl font-bold mb-4">Can't Find What You're Looking For?</h2>
-          <p className="text-emerald-100 mb-6 max-w-2xl mx-auto">
+          <p className="text-primary-100 mb-6 max-w-2xl mx-auto">
             Browse all destinations or use our search feature to find the perfect Ethiopian adventure for you.
           </p>
           <Link
             to="/destinations"
-            className="inline-flex items-center px-6 py-3 bg-white text-emerald-600 rounded-lg font-semibold hover:bg-gray-50 transition-colors"
+            className="inline-flex items-center px-6 py-3 bg-white text-primary-600 rounded-lg font-semibold hover:bg-neutral-50 transition-colors"
           >
             View All Destinations
             <Icons.ArrowRight className="h-4 w-4 ml-2" />

@@ -10,7 +10,7 @@ const CustomInput = ({ register, placeholder, type = "text", className = "", ...
     {...register}
     type={type}
     placeholder={placeholder}
-    className={`w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-[#5bd2aa] focus:ring-2 focus:ring-[#75ecc4] transition-all duration-200 ${className}`}
+    className={`w-full px-4 py-3 rounded-lg border border-neutral-200 focus:border-mintDark focus:ring-2 focus:ring-mint transition-all duration-200 ${className}`}
     {...props}
   />
 );
@@ -21,7 +21,7 @@ const CustomTextArea = ({ register, placeholder, className = "", ...props }) => 
     {...register}
     placeholder={placeholder}
     rows="3"
-    className={`w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-[#10b981] focus:ring-2 focus:ring-[#75ecc4] transition-all duration-200 ${className}`}
+    className={`w-full px-4 py-3 rounded-lg border border-neutral-200 focus:border-primary-500 focus:ring-2 focus:ring-mint transition-all duration-200 ${className}`}
     {...props}
   />
 );
@@ -31,7 +31,7 @@ const ButtonPrimary = ({ children, onClick, type = "button", className = "" }) =
   <button
     type={type}
     onClick={onClick}
-    className={`bg-[#10b981] hover:bg-[#06966a] text-white font-medium py-2 px-4 rounded-lg transition-all duration-200 shadow-md hover:shadow-lg ${className}`}
+    className={`bg-primary-500 hover:bg-greenDeep text-white font-medium py-2 px-4 rounded-lg transition-all duration-200 shadow-md hover:shadow-lg ${className}`}
   >
     {children}
   </button>
@@ -41,7 +41,7 @@ const ButtonSecondary = ({ children, onClick, type = "button", className = "" })
   <button
     type={type}
     onClick={onClick}
-    className={`bg-gray-200 hover:bg-gray-300 text-gray-800 font-medium py-2 px-4 rounded-lg transition-all duration-200 ${className}`}
+    className={`bg-neutral-200 hover:bg-neutral-300 text-neutral-800 font-medium py-2 px-4 rounded-lg transition-all duration-200 ${className}`}
   >
     {children}
   </button>
@@ -50,8 +50,8 @@ const ButtonSecondary = ({ children, onClick, type = "button", className = "" })
 // Section Header Component
 const SectionHeader = ({ title, description }) => (
   <div className="mb-6">
-    <h3 className="text-xl font-semibold text-gray-800">{title}</h3>
-    {description && <p className="text-gray-500 text-sm mt-1">{description}</p>}
+    <h3 className="text-xl font-semibold text-neutral-800">{title}</h3>
+    {description && <p className="text-neutral-500 text-sm mt-1">{description}</p>}
   </div>
 );
 
@@ -160,8 +160,8 @@ const AdminTourForm = () => {
     <div className="max-w-6xl mx-auto p-6">
       <div className="flex items-center justify-between mb-8">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">{isEdit ? "Edit Tour" : "Create New Tour"}</h1>
-          <p className="text-gray-500 mt-2">
+          <h1 className="text-3xl font-bold text-neutral-900">{isEdit ? "Edit Tour" : "Create New Tour"}</h1>
+          <p className="text-neutral-500 mt-2">
             {isEdit ? "Update your tour details below" : "Fill in the details to create a new tour"}
           </p>
         </div>
@@ -172,7 +172,7 @@ const AdminTourForm = () => {
       
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
         {/* Basic Info Card */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+        <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
           <SectionHeader title="Basic Information" description="The core details of your tour" />
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -181,7 +181,7 @@ const AdminTourForm = () => {
                 register={register("title", { required: true })} 
                 placeholder="Tour Title" 
               />
-              {errors.title && <p className="text-red-500 text-sm mt-1">Tour title is required</p>}
+              {errors.title && <p className="text-danger-500 text-sm mt-1">Tour title is required</p>}
             </div>
           
             <div className="md:col-span-2">
@@ -199,14 +199,14 @@ const AdminTourForm = () => {
         </div>
 
         {/* Category & Destination Card */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+        <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
           <SectionHeader title="Category & Destination" description="Categorize and assign your tour" />
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div>
               <select
                 {...register("destination", { required: true })}
-                className="w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-[#10b981] focus:ring-2 focus:ring-[#75ecc4] appearance-none bg-white"
+                className="w-full px-4 py-3 rounded-lg border border-neutral-200 focus:border-primary-500 focus:ring-2 focus:ring-mint appearance-none bg-white"
               >
                 <option value="">Select Destination</option>
                 {destinations.map(d => (
@@ -216,36 +216,36 @@ const AdminTourForm = () => {
                 ))}
               </select>
 
-              {errors.destination && <p className="text-red-500 text-sm mt-1">Destination is required</p>}
+              {errors.destination && <p className="text-danger-500 text-sm mt-1">Destination is required</p>}
             </div>
             
             <select
               {...register("category", { required: true })}
-              className="w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-[#10b981] focus:ring-2 focus:ring-[#75ecc4] transition-all duration-200 appearance-none bg-white"
+              className="w-full px-4 py-3 rounded-lg border border-neutral-200 focus:border-primary-500 focus:ring-2 focus:ring-mint transition-all duration-200 appearance-none bg-white"
             >
               <option value="">Select Category</option>
               {categories.map(cat => (
                 <option key={cat._id} value={cat._id}>{cat.name}</option>
               ))}
             </select>
-            {errors.category && <p className="text-red-500 text-sm mt-1">Category is required</p>}
+            {errors.category && <p className="text-danger-500 text-sm mt-1">Category is required</p>}
           </div>
         </div>
 
         {/* Images Card */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+        <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
           <SectionHeader 
             title="Tour Images" 
             description="Add images to showcase your tour. Mark one as primary for the main display." 
           />
           
-          <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
-            <UploadCloud className="mx-auto h-12 w-12 text-gray-400" />
-            <label className="cursor-pointer mt-4 inline-block bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700">
+          <div className="border-2 border-dashed border-neutral-300 rounded-lg p-6 text-center">
+            <UploadCloud className="mx-auto h-12 w-12 text-neutral-400" />
+            <label className="cursor-pointer mt-4 inline-block bg-success-600 text-white px-4 py-2 rounded-md hover:bg-success-700">
               Upload Images
               <input type="file" multiple accept="image/*" onChange={handleImageUpload} className="hidden" />
             </label>
-            <p className="mt-2 text-sm text-gray-600">PNG, JPG, GIF up to 5MB</p>
+            <p className="mt-2 text-sm text-neutral-600">PNG, JPG, GIF up to 5MB</p>
           </div>
           <div className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-4">
             {images.map((img, index) => (
@@ -258,7 +258,7 @@ const AdminTourForm = () => {
                 <button
                   type="button"
                   onClick={() => handleRemoveImage(index)}
-                  className="absolute top-1 right-1 bg-red-600 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                  className="absolute top-1 right-1 bg-danger-600 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
                 >
                   <X size={16} />
                 </button>
@@ -268,7 +268,7 @@ const AdminTourForm = () => {
         </div>
 
         {/* Submit Button */}
-        <div className="sticky bottom-6 bg-white rounded-xl shadow-lg p-4 border border-gray-200">
+        <div className="sticky bottom-6 bg-white rounded-xl shadow-lg p-4 border border-neutral-200">
           <ButtonPrimary 
             type="submit" 
             className="w-full py-3 text-lg flex items-center justify-center"

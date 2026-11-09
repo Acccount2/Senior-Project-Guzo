@@ -10,7 +10,7 @@ const ViewTourModal = ({ tour, onClose }) => {
       <div className="bg-white rounded-lg p-6 max-w-2xl w-full max-h-[80vh] overflow-y-auto">
         <div className="flex justify-between items-center mb-4">
           <h2 className="text-xl font-bold">{tour.name}</h2>
-          <button onClick={onClose} className="text-gray-500 hover:text-gray-700">
+          <button onClick={onClose} className="text-neutral-500 hover:text-neutral-700">
             <XMarkIcon className="w-6 h-6" />
           </button>
         </div>

@@ -3,6 +3,7 @@ import { Label } from "./paymentUi/ui/label.jsx";
 import { Button } from "./paymentUi/ui/button.jsx";
 import { Badge } from "./paymentUi/ui/badge.jsx";
 import { LockIcon, ShieldCheckIcon, LightbulbIcon } from "lucide-react";
+import { accent, neutral, sky, white } from '../colors.js';
 
 export function PaymentSection({ bookingData, updateBookingData }) {
   const TelebirrLogo = () => (
@@ -20,20 +21,20 @@ export function PaymentSection({ bookingData, updateBookingData }) {
 
   const StripeLogo = () => (
     <div className="flex items-center">
-      <span className="font-bold text-sm text-blue-600">stripe</span>
+      <span className="font-bold text-sm text-info-600">stripe</span>
     </div>
   );
 
   const VisaLogo = () => (
     <div className="flex items-center">
-      <span className="font-bold text-sm text-blue-800 bg-blue-100 px-2 py-1 rounded">VISA</span>
+      <span className="font-bold text-sm text-info-800 bg-info-100 px-2 py-1 rounded">VISA</span>
     </div>
   );
 
   const MastercardLogo = () => (
     <div className="flex items-center space-x-1">
       <div className="flex -space-x-1">
-        <div className="w-4 h-4 bg-red-500 rounded-full"></div>
+        <div className="w-4 h-4 bg-danger-500 rounded-full"></div>
         <div className="w-4 h-4 bg-yellow-500 rounded-full"></div>
       </div>
     </div>
@@ -126,8 +127,8 @@ export function PaymentSection({ bookingData, updateBookingData }) {
 
   return (
     <Card className="shadow-lg">
-      <CardHeader className="bg-gradient-to-r from-red-50 to-green-50">
-        <CardTitle className="text-2xl text-gray-900">Payment</CardTitle>
+      <CardHeader className="bg-gradient-to-r from-danger-50 to-success-50">
+        <CardTitle className="text-2xl text-neutral-900">Payment</CardTitle>
       </CardHeader>
       <CardContent className="p-6 space-y-6">
         {/* Payment Methods */}
@@ -149,10 +150,10 @@ export function PaymentSection({ bookingData, updateBookingData }) {
                   />
                   <label 
                     htmlFor={method.id} 
-                    className="flex items-center justify-center h-12 px-3 border-2 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors"
+                    className="flex items-center justify-center h-12 px-3 border-2 rounded-lg cursor-pointer hover:bg-neutral-50 transition-colors"
                     style={{
-                      borderColor: bookingData.paymentMethod === method.id ? '#0A7B83' : '#e5e7eb',
-                      backgroundColor: bookingData.paymentMethod === method.id ? '#f0f9ff' : 'white'
+                      borderColor: bookingData.paymentMethod === method.id ? accent : neutral[200],
+                      backgroundColor: bookingData.paymentMethod === method.id ? sky[50] : white
                     }}
                   >
                     <LogoComponent />
@@ -166,7 +167,7 @@ export function PaymentSection({ bookingData, updateBookingData }) {
         {/* Confirm & Pay Button */}
         <Button 
           onClick={handleConfirmPayment}
-          className="w-full bg-[#0A7B83] hover:bg-[#085F66] text-white py-6 text-lg"
+          className="w-full bg-accent hover:bg-accentDark text-white py-6 text-lg"
           size="lg"
         >
           Confirm & Pay
@@ -174,7 +175,7 @@ export function PaymentSection({ bookingData, updateBookingData }) {
 
         {/* Security Indicators */}
         <div className="space-y-3 pt-4 border-t">
-          <div className="flex items-center justify-center space-x-2 text-sm text-gray-600">
+          <div className="flex items-center justify-center space-x-2 text-sm text-neutral-600">
             <LockIcon className="h-4 w-4" />
             <span>Secure Payment Powered by</span>
           </div>
@@ -183,7 +184,7 @@ export function PaymentSection({ bookingData, updateBookingData }) {
             <Badge variant="outline" className="text-xs">Telebirr</Badge>
             <Badge variant="outline" className="text-xs">EthioPay</Badge>
           </div>
-          <div className="flex items-center justify-center space-x-2 text-xs text-gray-500">
+          <div className="flex items-center justify-center space-x-2 text-xs text-neutral-500">
             <ShieldCheckIcon className="h-4 w-4" />
             <span>Your payment information is secure and encrypted</span>
           </div>

@@ -38,14 +38,14 @@ const AdminHeader = () => {
   }, []);
 
   return (
-    <header className="bg-white border-b border-gray-200 px-4 py-3">
+    <header className="bg-white border-b border-neutral-200 px-4 py-3">
       <div className="flex items-center justify-between">
         {/* Left side */}
         <div className="flex items-center">
           {/* Mobile menu button */}
           <button
             onClick={toggleMobileSidebar}
-            className="p-2 rounded-lg text-gray-500 hover:bg-gray-100 lg:hidden"
+            className="p-2 rounded-lg text-neutral-500 hover:bg-neutral-100 lg:hidden"
           >
             <MenuIcon />
           </button>
@@ -53,7 +53,7 @@ const AdminHeader = () => {
           {/* Desktop sidebar toggle */}
           <button
             onClick={toggleSidebar}
-            className="hidden lg:block p-2 rounded-lg text-gray-500 hover:bg-gray-100 ml-2"
+            className="hidden lg:block p-2 rounded-lg text-neutral-500 hover:bg-neutral-100 ml-2"
           >
             <MenuIcon />
           </button>
@@ -67,7 +67,7 @@ const AdminHeader = () => {
               <input
                 type="text"
                 placeholder="Search destinations, tours, users..."
-                className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent w-80"
+                className="pl-10 pr-4 py-2 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent w-80"
               />
             </div>
           </div> */}
@@ -79,13 +79,13 @@ const AdminHeader = () => {
           <div className="hidden lg:flex items-center space-x-2">
             <Link
               to="/admin/destinations/create"
-              className="px-3 py-2 text-sm font-medium text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors"
+              className="px-3 py-2 text-sm font-medium text-primary-600 hover:bg-primary-50 rounded-lg transition-colors"
             >
               + Add Destination
             </Link>
             <Link
               to="/admin/tours/create"
-              className="px-3 py-2 text-sm font-medium text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+              className="px-3 py-2 text-sm font-medium text-info-600 hover:bg-info-50 rounded-lg transition-colors"
             >
               + Add Tour
             </Link>
@@ -95,38 +95,38 @@ const AdminHeader = () => {
           <div className="relative">
             <button
               onClick={() => setShowNotifications(!showNotifications)}
-              className="p-2 text-gray-500 hover:bg-gray-100 rounded-lg relative"
+              className="p-2 text-neutral-500 hover:bg-neutral-100 rounded-lg relative"
             >
               <BellIcon />
               {pendingFeedback > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 inline-flex items-center justify-center rounded-full bg-red-600 text-white text-[10px] font-semibold">
+                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 inline-flex items-center justify-center rounded-full bg-danger-600 text-white text-[10px] font-semibold">
                   {pendingFeedback > 99 ? '99+' : pendingFeedback}
                 </span>
               )}
             </button>
             
             {showNotifications && (
-              <div className="absolute right-0 mt-2 w-80 bg-white rounded-lg shadow-lg border border-gray-200 z-50">
-                <div className="p-4 border-b border-gray-200">
-                  <h3 className="text-sm font-semibold text-gray-900">Notifications</h3>
+              <div className="absolute right-0 mt-2 w-80 bg-white rounded-lg shadow-lg border border-neutral-200 z-50">
+                <div className="p-4 border-b border-neutral-200">
+                  <h3 className="text-sm font-semibold text-neutral-900">Notifications</h3>
                 </div>
                 <div className="max-h-64 overflow-y-auto">
-                  <div className="p-3 hover:bg-gray-50 border-b border-gray-100 flex items-start gap-3">
-                    <div className="w-2 h-2 mt-1.5 rounded-full bg-red-500" />
+                  <div className="p-3 hover:bg-neutral-50 border-b border-neutral-100 flex items-start gap-3">
+                    <div className="w-2 h-2 mt-1.5 rounded-full bg-danger-500" />
                     <div className="flex-1">
-                      <p className="text-sm text-gray-900">User feedback awaiting review</p>
-                      <p className="text-xs text-gray-500 mt-1">Pending items: <span className="font-medium text-gray-700">{pendingFeedback}</span></p>
+                      <p className="text-sm text-neutral-900">User feedback awaiting review</p>
+                      <p className="text-xs text-neutral-500 mt-1">Pending items: <span className="font-medium text-neutral-700">{pendingFeedback}</span></p>
                     </div>
-                    <Link to="/admin/testimonials" className="text-xs text-emerald-600 hover:text-emerald-700 font-medium">Open</Link>
+                    <Link to="/admin/testimonials" className="text-xs text-primary-600 hover:text-primary-700 font-medium">Open</Link>
                   </div>
                   {pendingFeedback === 0 && (
-                    <div className="p-3 text-sm text-gray-500">No pending feedback right now.</div>
+                    <div className="p-3 text-sm text-neutral-500">No pending feedback right now.</div>
                   )}
                 </div>
-                <div className="p-3 border-t border-gray-200">
+                <div className="p-3 border-t border-neutral-200">
                   <Link
                     to="/admin/notifications"
-                    className="text-sm text-emerald-600 hover:text-emerald-700 font-medium"
+                    className="text-sm text-primary-600 hover:text-primary-700 font-medium"
                   >
                     View all notifications
                   </Link>
@@ -139,41 +139,41 @@ const AdminHeader = () => {
           <div className="relative">
             <button
               onClick={() => setShowUserDropdown(!showUserDropdown)}
-              className="flex items-center space-x-2 p-2 rounded-lg hover:bg-gray-100"
+              className="flex items-center space-x-2 p-2 rounded-lg hover:bg-neutral-100"
             >
-              <div className="w-8 h-8 bg-emerald-500 rounded-full flex items-center justify-center">
+              <div className="w-8 h-8 bg-primary-500 rounded-full flex items-center justify-center">
                 <span className="text-white text-sm font-medium">
                   {user?.firstName?.[0] || "A"}
                 </span>
               </div>
               <div className="hidden md:block text-left">
-                <p className="text-sm font-medium text-gray-900">
+                <p className="text-sm font-medium text-neutral-900">
                   {user?.firstName} {user?.lastName}
                 </p>
-                <p className="text-xs text-gray-500">Administrator</p>
+                <p className="text-xs text-neutral-500">Administrator</p>
               </div>
             </button>
 
             {showUserDropdown && (
-              <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-50">
+              <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-neutral-200 z-50">
                 <div className="p-2">
                   {/* <Link
                     to="/admin/profile"
-                    className="flex items-center px-3 py-2 text-sm text-gray-700 rounded-lg hover:bg-gray-100"
+                    className="flex items-center px-3 py-2 text-sm text-neutral-700 rounded-lg hover:bg-neutral-100"
                   >
                     <UserCircleIcon />
                     <span className="ml-2">Profile Settings</span>
                   </Link>
                   <Link
                     to="/admin/settings"
-                    className="flex items-center px-3 py-2 text-sm text-gray-700 rounded-lg hover:bg-gray-100"
+                    className="flex items-center px-3 py-2 text-sm text-neutral-700 rounded-lg hover:bg-neutral-100"
                   >
                     <span className="ml-2">Admin Settings</span>
                   </Link> */}
                   <hr className="my-2" />
                   <button
                     onClick={handleLogout}
-                    className="flex items-center w-full px-3 py-2 text-sm text-red-600 rounded-lg hover:bg-red-50"
+                    className="flex items-center w-full px-3 py-2 text-sm text-danger-600 rounded-lg hover:bg-danger-50"
                   >
                     <LogOutIcon />
                     <span className="ml-2">Sign Out</span>

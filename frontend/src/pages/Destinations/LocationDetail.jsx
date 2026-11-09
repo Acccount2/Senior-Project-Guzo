@@ -53,31 +53,31 @@ const LocationDetail = () => {
   } = locationData || {};
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-neutral-50">
       {/* Back Button */}
-      <div className="bg-white border-b border-gray-200 py-4 px-6">
-        <Link to="/destinations/locations" className="inline-flex items-center text-gray-600 hover:text-emerald-600">
+      <div className="bg-white border-b border-neutral-200 py-4 px-6">
+        <Link to="/destinations/locations" className="inline-flex items-center text-neutral-600 hover:text-primary-600">
           <ArrowLeft className="h-4 w-4 mr-2" /> Back to Locations
         </Link>
       </div>
 
       {/* Header */}
-      <div className="bg-white border-b border-gray-200">
+      <div className="bg-white border-b border-neutral-200">
         <div className="max-w-7xl mx-auto px-4 py-12 flex flex-col md:flex-row items-start md:items-center space-x-6">
-          <div className="bg-emerald-100 w-24 h-24 rounded-2xl flex items-center justify-center">
-            <MapPin className="h-12 w-12 text-emerald-600" />
+          <div className="bg-primary-100 w-24 h-24 rounded-2xl flex items-center justify-center">
+            <MapPin className="h-12 w-12 text-primary-600" />
           </div>
           <div className="flex-1 mt-4 md:mt-0">
-            <h1 className="text-4xl font-bold text-gray-900 mb-2">{city}</h1>
-            <p className="text-lg text-gray-600 mb-2">{address}</p>
-            <div className="flex items-center space-x-6 text-sm text-gray-500">
+            <h1 className="text-4xl font-bold text-neutral-900 mb-2">{city}</h1>
+            <p className="text-lg text-neutral-600 mb-2">{address}</p>
+            <div className="flex items-center space-x-6 text-sm text-neutral-500">
               <Navigation className="h-4 w-4" />
               <span>{region} Region</span>
               <MapPin className="h-4 w-4" />
               <span>{latitude.toFixed(4)}, {longitude.toFixed(4)}</span>
             </div>
             {weather && weather.main && (
-              <p className="mt-2 text-gray-700">
+              <p className="mt-2 text-neutral-700">
                 🌡 {weather.main.temp}°C | {weather.weather?.[0]?.description}
               </p>
             )}
@@ -90,8 +90,8 @@ const LocationDetail = () => {
         {/* Sidebar */}
         <div className="md:col-span-1 space-y-6">
           <div className="bg-white rounded-lg shadow p-6">
-            <h2 className="text-lg font-semibold mb-3 flex items-center space-x-2"><Info className="h-5 w-5 text-emerald-600" /> Quick Info</h2>
-            <ul className="text-gray-600 space-y-1">
+            <h2 className="text-lg font-semibold mb-3 flex items-center space-x-2"><Info className="h-5 w-5 text-primary-600" /> Quick Info</h2>
+            <ul className="text-neutral-600 space-y-1">
               <li><strong>Region:</strong> {region}</li>
               <li><strong>Coordinates:</strong> {latitude.toFixed(4)}, {longitude.toFixed(4)}</li>
               <li><strong>Destinations:</strong> {destinations.length}</li>
@@ -101,20 +101,20 @@ const LocationDetail = () => {
           </div>
 
           <div className="bg-white rounded-lg shadow p-6">
-            <h2 className="text-lg font-semibold mb-3 flex items-center space-x-2"><Calendar className="h-5 w-5 text-emerald-600" /> Nearby POIs</h2>
+            <h2 className="text-lg font-semibold mb-3 flex items-center space-x-2"><Calendar className="h-5 w-5 text-primary-600" /> Nearby POIs</h2>
             {pois?.length > 0 ? (
-              <ul className="text-gray-600 space-y-2">
+              <ul className="text-neutral-600 space-y-2">
                 {pois.map((poi, index) => (
                   <li key={index} className="flex flex-col">
                     <span className="font-medium">{poi.name}</span>
-                    <span className="text-sm text-gray-500">
+                    <span className="text-sm text-neutral-500">
                       📍 {parseFloat(poi.lat).toFixed(4)}, {parseFloat(poi.lon).toFixed(4)} ({poi.type})
                     </span>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="text-gray-500">No nearby points of interest.</p>
+              <p className="text-neutral-500">No nearby points of interest.</p>
             )}
           </div>
         </div>
@@ -131,7 +131,7 @@ const LocationDetail = () => {
                 ))}
               </div>
             ) : (
-              <p className="text-gray-500">No destinations added yet.</p>
+              <p className="text-neutral-500">No destinations added yet.</p>
             )}
           </div>
 

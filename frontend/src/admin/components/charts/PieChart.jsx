@@ -1,28 +1,29 @@
 import React from 'react';
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, Legend } from 'recharts';
+import { primary, info, warning, danger, violet, cyan } from '../../../colors.js';
 
 const CustomPieChart = ({ data, height = 300, showLegend = true }) => {
   if (!data || data.length === 0) {
     return (
-      <div className="flex items-center justify-center h-64 bg-gray-50 rounded-lg">
-        <p className="text-gray-500">No data available</p>
+      <div className="flex items-center justify-center h-64 bg-neutral-50 rounded-lg">
+        <p className="text-neutral-500">No data available</p>
       </div>
     );
   }
 
-  const DEFAULT_COLOR = '#06b6d4';
+  const DEFAULT_COLOR = cyan[500];
 
   // Expanded mapping to match backend keys and synonyms
   const statusColors = {
-    completed: '#10b981',
-    paid: '#10b981',
-    confirmed: '#3b82f6',
-    processing: '#3b82f6',
-    pending: '#f59e0b',
-    cancelled: '#ef4444',
-    failed: '#ef4444',
-    refunded: '#8b5cf6',
-    refund_requested: '#8b5cf6',
+    completed: primary[500],
+    paid: primary[500],
+    confirmed: info[500],
+    processing: info[500],
+    pending: warning[500],
+    cancelled: danger[500],
+    failed: danger[500],
+    refunded: violet[500],
+    refund_requested: violet[500],
   };
 
   const normalizeStatus = (name) => {
@@ -51,12 +52,12 @@ const CustomPieChart = ({ data, height = 300, showLegend = true }) => {
   const CustomTooltip = ({ active, payload }) => {
     if (active && payload && payload.length) {
       return (
-        <div className="bg-white p-3 border border-gray-200 rounded-lg shadow-md">
-          <p className="font-semibold text-gray-900">{payload[0].name}</p>
-          <p className="text-gray-600">
+        <div className="bg-white p-3 border border-neutral-200 rounded-lg shadow-md">
+          <p className="font-semibold text-neutral-900">{payload[0].name}</p>
+          <p className="text-neutral-600">
             Count: <span className="font-bold">{payload[0].value}</span>
           </p>
-          <p className="text-gray-600">
+          <p className="text-neutral-600">
             Percentage: <span className="font-bold">
               {((payload[0].value / data.reduce((sum, item) => sum + item.value, 0)) * 100).toFixed(1)}%
             </span>
@@ -75,7 +76,7 @@ const CustomPieChart = ({ data, height = 300, showLegend = true }) => {
             className="w-3 h-3 rounded-full mr-2" 
             style={{ backgroundColor: entry.color }}
           />
-          <span className="text-sm text-gray-600">{entry.value}</span>
+          <span className="text-sm text-neutral-600">{entry.value}</span>
         </div>
       ))}
     </div>

@@ -139,7 +139,7 @@ export default function BookingPage() {
   };
 
   if (loading) return <p>Loading booking page...</p>;
-  if (error) return <p className="text-red-500">Error: {error}</p>;
+  if (error) return <p className="text-danger-500">Error: {error}</p>;
   if (!departure || !departure.package || !departure.tour) return <p>Departure details not found.</p>;
 
   return (
@@ -165,7 +165,7 @@ export default function BookingPage() {
         />
         <button
           onClick={handlePayment}
-          className="mt-4 w-full bg-green-600 text-white py-3 rounded-lg hover:bg-green-700"
+          className="mt-4 w-full bg-success-600 text-white py-3 rounded-lg hover:bg-success-700"
           disabled={bookingData.travelers <= 0 || bookingData.travelers > departure.slots_available}
         >
           Confirm & Pay

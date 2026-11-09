@@ -33,52 +33,52 @@ const DateRangePicker = ({ value, onChange }) => {
     <div className="relative">
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center space-x-2 px-3 py-2 border border-gray-300 rounded-lg hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+        className="flex items-center space-x-2 px-3 py-2 border border-neutral-300 rounded-lg hover:border-neutral-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
       >
-        <Calendar className="h-4 w-4 text-gray-500" />
-        <span className="text-sm text-gray-700">
+        <Calendar className="h-4 w-4 text-neutral-500" />
+        <span className="text-sm text-neutral-700">
           {formatDate(value.startDate)} - {formatDate(value.endDate)}
         </span>
-        <ChevronDown className="h-4 w-4 text-gray-500" />
+        <ChevronDown className="h-4 w-4 text-neutral-500" />
       </button>
 
       {isOpen && (
-        <div className="absolute top-full left-0 mt-1 w-48 bg-white border border-gray-200 rounded-lg shadow-lg z-10">
+        <div className="absolute top-full left-0 mt-1 w-48 bg-white border border-neutral-200 rounded-lg shadow-lg z-10">
           <div className="p-2">
-            <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2 px-2">
+            <h4 className="text-xs font-semibold text-neutral-500 uppercase tracking-wide mb-2 px-2">
               Preset Ranges
             </h4>
             {presetRanges.map((preset) => (
               <button
                 key={preset.label}
                 onClick={() => handlePresetSelect(preset.days)}
-                className="w-full text-left px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-md transition-colors"
+                className="w-full text-left px-3 py-2 text-sm text-neutral-700 hover:bg-neutral-100 rounded-md transition-colors"
               >
                 {preset.label}
               </button>
             ))}
           </div>
-          <div className="border-t border-gray-200 p-2">
-            <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2 px-2">
+          <div className="border-t border-neutral-200 p-2">
+            <h4 className="text-xs font-semibold text-neutral-500 uppercase tracking-wide mb-2 px-2">
               Custom Range
             </h4>
             <div className="space-y-2">
               <div>
-                <label className="block text-xs text-gray-600 mb-1">From</label>
+                <label className="block text-xs text-neutral-600 mb-1">From</label>
                 <input
                   type="date"
                   value={value.startDate.toISOString().split('T')[0]}
                   onChange={(e) => onChange({ ...value, startDate: new Date(e.target.value) })}
-                  className="w-full px-2 py-1 text-sm border border-gray-300 rounded-md"
+                  className="w-full px-2 py-1 text-sm border border-neutral-300 rounded-md"
                 />
               </div>
               <div>
-                <label className="block text-xs text-gray-600 mb-1">To</label>
+                <label className="block text-xs text-neutral-600 mb-1">To</label>
                 <input
                   type="date"
                   value={value.endDate.toISOString().split('T')[0]}
                   onChange={(e) => onChange({ ...value, endDate: new Date(e.target.value) })}
-                  className="w-full px-2 py-1 text-sm border border-gray-300 rounded-md"
+                  className="w-full px-2 py-1 text-sm border border-neutral-300 rounded-md"
                 />
               </div>
             </div>

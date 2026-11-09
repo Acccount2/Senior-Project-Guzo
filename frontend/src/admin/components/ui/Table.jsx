@@ -3,9 +3,9 @@ import React from 'react';
 // Main Table Component
 export const Table = ({ children, className = '' }) => {
   return (
-    <div className="overflow-hidden bg-white border border-gray-200 rounded-lg shadow">
+    <div className="overflow-hidden bg-white border border-neutral-200 rounded-lg shadow">
       <div className="overflow-x-auto">
-        <table className={`min-w-full table-fixed divide-y divide-gray-200 ${className}`}>
+        <table className={`min-w-full table-fixed divide-y divide-neutral-200 ${className}`}>
           {children}
         </table>
       </div>
@@ -16,7 +16,7 @@ export const Table = ({ children, className = '' }) => {
 // Table Header Component
 export const TableHeader = ({ children, className = '' }) => {
   return (
-    <thead className={`bg-gray-50 ${className}`}>
+    <thead className={`bg-neutral-50 ${className}`}>
       {children}
     </thead>
   );
@@ -25,7 +25,7 @@ export const TableHeader = ({ children, className = '' }) => {
 // Table Body Component
 export const TableBody = ({ children, className = '' }) => {
   return (
-    <tbody className={`bg-white divide-y divide-gray-200 ${className}`}>
+    <tbody className={`bg-white divide-y divide-neutral-200 ${className}`}>
       {children}
     </tbody>
   );
@@ -35,7 +35,7 @@ export const TableBody = ({ children, className = '' }) => {
 export const TableRow = ({ children, className = '', onClick, ...props }) => {
   return (
     <tr
-      className={`hover:bg-gray-50 transition-colors duration-200 ${onClick ? 'cursor-pointer' : ''} ${className}`}
+      className={`hover:bg-neutral-50 transition-colors duration-200 ${onClick ? 'cursor-pointer' : ''} ${className}`}
       onClick={onClick}
       {...props}
     >
@@ -61,8 +61,8 @@ export const TableCell = ({
   };
 
   const baseClasses = isHeader
-    ? 'px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-normal break-words'
-    : 'px-6 py-4 text-sm text-gray-900 whitespace-normal break-words';
+    ? 'px-6 py-3 text-xs font-medium text-neutral-500 uppercase tracking-wider whitespace-normal break-words'
+    : 'px-6 py-4 text-sm text-neutral-900 whitespace-normal break-words';
 
   return (
     <CellTag
@@ -92,8 +92,8 @@ export const TableEmpty = ({ message = 'No data available', icon, className = ''
     <tr>
       <td colSpan="100%" className={`px-6 py-12 text-center ${className}`}>
         <div className="flex flex-col items-center justify-center space-y-3">
-          {icon && <div className="text-gray-400">{icon}</div>}
-          <p className="text-sm text-gray-500">{message}</p>
+          {icon && <div className="text-neutral-400">{icon}</div>}
+          <p className="text-sm text-neutral-500">{message}</p>
         </div>
       </td>
     </tr>
@@ -109,7 +109,7 @@ export const TableLoading = ({ rows = 5, columns = 4 }) => {
           {Array.from({ length: columns }).map((_, colIndex) => (
             <TableCell key={colIndex}>
               <div className="animate-pulse">
-                <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+                <div className="h-4 bg-neutral-200 rounded w-3/4"></div>
               </div>
             </TableCell>
           ))}
@@ -136,15 +136,15 @@ export const TablePagination = ({
     totalItems === 0 ? 0 : Math.min(currentPage * itemsPerPage, totalItems);
 
   return (
-    <div className="bg-white px-6 py-3 border-t border-gray-200 flex items-center justify-between">
+    <div className="bg-white px-6 py-3 border-t border-neutral-200 flex items-center justify-between">
       <div className="flex items-center space-x-4">
         {/* Items per page dropdown */}
         <div className="flex items-center space-x-2">
-          <span className="text-sm text-gray-700">Show</span>
+          <span className="text-sm text-neutral-700">Show</span>
           <select
             value={itemsPerPage}
             onChange={(e) => onItemsPerPageChange(parseInt(e.target.value))}
-            className="border border-gray-300 rounded px-2 py-1 text-sm focus:ring-emerald-500 focus:border-emerald-500"
+            className="border border-neutral-300 rounded px-2 py-1 text-sm focus:ring-primary-500 focus:border-primary-500"
           >
             {itemsPerPageOptions.map((option) => (
               <option key={option} value={option}>
@@ -152,11 +152,11 @@ export const TablePagination = ({
               </option>
             ))}
           </select>
-          <span className="text-sm text-gray-700">entries</span>
+          <span className="text-sm text-neutral-700">entries</span>
         </div>
 
         {/* Showing x–y of z */}
-        <div className="text-sm text-gray-700">
+        <div className="text-sm text-neutral-700">
           Showing {startItem} to {endItem} of {totalItems} results
         </div>
       </div>
@@ -166,7 +166,7 @@ export const TablePagination = ({
         <button
           onClick={() => onPageChange(currentPage - 1)}
           disabled={currentPage === 1}
-          className="px-3 py-1 text-sm border border-gray-300 rounded hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="px-3 py-1 text-sm border border-neutral-300 rounded hover:bg-neutral-50 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Previous
         </button>
@@ -190,8 +190,8 @@ export const TablePagination = ({
                 onClick={() => onPageChange(pageNumber)}
                 className={`px-3 py-1 text-sm border rounded ${
                   currentPage === pageNumber
-                    ? "bg-emerald-500 text-white border-emerald-500"
-                    : "border-gray-300 hover:bg-gray-50"
+                    ? "bg-primary-500 text-white border-primary-500"
+                    : "border-neutral-300 hover:bg-neutral-50"
                 }`}
               >
                 {pageNumber}
@@ -203,7 +203,7 @@ export const TablePagination = ({
         <button
           onClick={() => onPageChange(currentPage + 1)}
           disabled={currentPage === totalPages}
-          className="px-3 py-1 text-sm border border-gray-300 rounded hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="px-3 py-1 text-sm border border-neutral-300 rounded hover:bg-neutral-50 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Next
         </button>

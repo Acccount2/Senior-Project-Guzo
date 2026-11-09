@@ -259,9 +259,9 @@ const UserManagement = () => {
   const getRoleColor = (role) => {
     switch (role) {
       case 'admin': return 'bg-purple-100 text-purple-800';
-      case 'guide': return 'bg-blue-100 text-blue-800';
-      case 'user': return 'bg-gray-100 text-gray-800';
-      default: return 'bg-gray-100 text-gray-800';
+      case 'guide': return 'bg-info-100 text-info-800';
+      case 'user': return 'bg-neutral-100 text-neutral-800';
+      default: return 'bg-neutral-100 text-neutral-800';
     }
   };
 
@@ -275,8 +275,8 @@ const UserManagement = () => {
       {/* Header */}
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">User Management</h1>
-          <p className="text-gray-600 mt-2">Manage and monitor all users in one place</p>
+          <h1 className="text-3xl font-bold text-neutral-900">User Management</h1>
+          <p className="text-neutral-600 mt-2">Manage and monitor all users in one place</p>
         </div>
         <div className="flex flex-wrap gap-3">
           <Button
@@ -295,33 +295,33 @@ const UserManagement = () => {
 
       {/* User Statistics */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+        <div className="bg-white rounded-xl p-6 shadow-sm border border-neutral-100">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600">Total Users</p>
+              <p className="text-sm font-medium text-neutral-600">Total Users</p>
               {statsLoading ? (
-                <div className="bg-gray-200 rounded h-8 w-16 animate-pulse mt-2"></div>
+                <div className="bg-neutral-200 rounded h-8 w-16 animate-pulse mt-2"></div>
               ) : (
-                <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
+                <p className="text-2xl font-bold text-neutral-900">{stats.total}</p>
               )}
             </div>
-            <div className="p-3 bg-blue-50 rounded-lg">
+            <div className="p-3 bg-info-50 rounded-lg">
               <UserIcon />
             </div>
           </div>
         </div>
         
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+        <div className="bg-white rounded-xl p-6 shadow-sm border border-neutral-100">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600">Active Users</p>
+              <p className="text-sm font-medium text-neutral-600">Active Users</p>
               {statsLoading ? (
-                <div className="bg-gray-200 rounded h-8 w-16 animate-pulse mt-2"></div>
+                <div className="bg-neutral-200 rounded h-8 w-16 animate-pulse mt-2"></div>
               ) : (
-                <p className="text-2xl font-bold text-gray-900">{stats.active}</p>
+                <p className="text-2xl font-bold text-neutral-900">{stats.active}</p>
               )}
             </div>
-            <div className="p-3 bg-green-50 rounded-lg text-green-600">
+            <div className="p-3 bg-success-50 rounded-lg text-success-600">
               <ShieldIcon />
             </div>
           </div>
@@ -330,11 +330,11 @@ const UserManagement = () => {
       </div>
 
       {/* Filters and Search */}
-      <div className="bg-white rounded-2xl p-6 shadow-lg border border-gray-100">
+      <div className="bg-white rounded-2xl p-6 shadow-lg border border-neutral-100">
         <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-4">
           <div>
-            <h3 className="text-xl font-semibold text-gray-900">Filters</h3>
-            <p className="text-sm text-gray-500 mt-1">Refine your search and quickly find users</p>
+            <h3 className="text-xl font-semibold text-neutral-900">Filters</h3>
+            <p className="text-sm text-neutral-500 mt-1">Refine your search and quickly find users</p>
           </div>
           <div className="flex items-center gap-3">
             <Button
@@ -364,7 +364,7 @@ const UserManagement = () => {
           </div>
           <div>
             <select
-              className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-transparent bg-white appearance-none"
+              className="w-full px-4 py-3 border border-neutral-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent bg-white appearance-none"
               value={selectedRole}
               onChange={(e) => setSelectedRole(e.target.value)}
             >
@@ -376,7 +376,7 @@ const UserManagement = () => {
           </div>
           <div>
             <select
-              className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-transparent bg-white appearance-none"
+              className="w-full px-4 py-3 border border-neutral-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent bg-white appearance-none"
               value={filters.isActive}
               onChange={(e) => setFilters({ ...filters, isActive: e.target.value })}
             >
@@ -390,9 +390,9 @@ const UserManagement = () => {
 
       {/* Bulk Actions */}
       {selectedUsers.length > 0 && (
-        <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-4">
+        <div className="bg-primary-50 border border-primary-200 rounded-lg p-4">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-medium text-emerald-800">
+            <span className="text-sm font-medium text-primary-800">
               {selectedUsers.length} user{selectedUsers.length > 1 ? 's' : ''} selected
             </span>
             <div className="flex items-center space-x-2">
@@ -447,7 +447,7 @@ const UserManagement = () => {
       )}
 
       {/* Table */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden w-full max-w-full">
+      <div className="bg-white rounded-xl shadow-sm border border-neutral-100 overflow-hidden w-full max-w-full">
         <div className="overflow-x-auto w-full max-w-full">
       <Table className="w-full">
         <TableHeader>
@@ -457,7 +457,7 @@ const UserManagement = () => {
                 type="checkbox"
                 checked={selectedUsers.length === users.length && users.length > 0}
                 onChange={handleSelectAll}
-                className="rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
+                className="rounded border-neutral-300 text-primary-600 focus:ring-primary-500"
               />
             </TableCell>
             <TableCell isHeader className="pl-0">User</TableCell>
@@ -483,33 +483,33 @@ const UserManagement = () => {
                     type="checkbox"
                     checked={selectedUsers.includes(user._id)}
                     onChange={() => handleSelectUser(user._id)}
-                    className="rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
+                    className="rounded border-neutral-300 text-primary-600 focus:ring-primary-500"
                   />
                 </TableCell>
                 <TableCell className="pl-0 pr-3">
                   <div className="flex items-center space-x-1">
                     <div className="flex-shrink-0 h-9 w-9">
-                      <div className="h-9 w-9 rounded-full bg-gray-200 flex items-center justify-center">
-                        <span className="text-sm font-medium text-gray-600">
+                      <div className="h-9 w-9 rounded-full bg-neutral-200 flex items-center justify-center">
+                        <span className="text-sm font-medium text-neutral-600">
                           {user.firstName[0]}{user.lastName[0]}
                         </span>
                       </div>
                     </div>
                     <div>
-                      <div className="text-sm font-small text-gray-900 break-words max-w-[200px]">
+                      <div className="text-sm font-small text-neutral-900 break-words max-w-[200px]">
                         {user.firstName} {user.lastName}
                       </div>
-                      {/* <div className="text-sm text-gray-500 break-all max-w-[220px]">
+                      {/* <div className="text-sm text-neutral-500 break-all max-w-[220px]">
                         {user.email}
                       </div> */}
                     </div>
                   </div>
                 </TableCell>
                 <TableCell className="hidden lg:table-cell">
-                  <div className="text-sm text-gray-900">
+                  <div className="text-sm text-neutral-900">
                     <div className="flex flex-col space-y-1.5">
-                      <div className="flex items-center text-gray-700">
-                        <MailIcon className="w-4 h-4 mr-2 text-gray-400" />
+                      <div className="flex items-center text-neutral-700">
+                        <MailIcon className="w-4 h-4 mr-2 text-neutral-400" />
                         <a
                           href={`mailto:${user.email}`}
                           className="truncate max-w-[320px] inline-block hover:underline"
@@ -519,8 +519,8 @@ const UserManagement = () => {
                         </a>
                       </div>
                       {user.phone && (
-                        <div className="flex items-center text-gray-700">
-                          <PhoneIcon className="w-4 h-4 mr-2 text-gray-400" />
+                        <div className="flex items-center text-neutral-700">
+                          <PhoneIcon className="w-4 h-4 mr-2 text-neutral-400" />
                           <span className="truncate max-w-[320px] inline-block" title={user.phone}>
                             {user.phone}
                           </span>
@@ -537,8 +537,8 @@ const UserManagement = () => {
                 <TableCell>
                   <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
                     user.isActive
-                      ? 'bg-green-100 text-green-800'
-                      : 'bg-red-100 text-red-800'
+                      ? 'bg-success-100 text-success-800'
+                      : 'bg-danger-100 text-danger-800'
                   }`}>
                     {user.isActive ? 'Active' : 'Inactive'}
                   </span>
@@ -546,20 +546,20 @@ const UserManagement = () => {
                 <TableCell className="hidden md:table-cell">
                   <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
                     user.emailVerified
-                      ? 'bg-green-100 text-green-800'
+                      ? 'bg-success-100 text-success-800'
                       : 'bg-yellow-100 text-yellow-800'
                   }`}>
                     {user.emailVerified ? 'Verified' : 'Pending'}
                   </span>
                 </TableCell>
                 <TableCell className="hidden md:table-cell">
-                  <div className="flex items-center text-sm text-gray-500">
+                  <div className="flex items-center text-sm text-neutral-500">
                     <CalendarIcon className="w-4 h-4 mr-1" />
                     {new Date(user.createdAt).toLocaleDateString()}
                   </div>
                 </TableCell>
                 <TableCell className="hidden lg:table-cell">
-                  <span className="text-sm text-gray-500">
+                  <span className="text-sm text-neutral-500">
                     {user.lastLogin 
                       ? new Date(user.lastLogin).toLocaleDateString()
                       : 'Never'
@@ -572,7 +572,7 @@ const UserManagement = () => {
                       setSelectedUser(user);
                       setShowUserDetails(true);
                     }}
-                    className="text-emerald-600 hover:text-emerald-900"
+                    className="text-primary-600 hover:text-primary-900"
                   >
                     <ViewIcon />
                   </button>
@@ -588,7 +588,7 @@ const UserManagement = () => {
                       setUserToDelete(user);
                       setShowDeleteConfirm(true);
                     }}
-                    className="text-red-600 hover:text-red-900"
+                    className="text-danger-600 hover:text-danger-900"
                   >
                     <DeleteIcon />
                   </button>
@@ -627,36 +627,36 @@ const UserManagement = () => {
           <div className="space-y-6">
             <div className="grid grid-cols-2 gap-6">
               <div>
-                <h4 className="font-medium text-gray-900 mb-2">Basic Information</h4>
+                <h4 className="font-medium text-neutral-900 mb-2">Basic Information</h4>
                 <div className="space-y-2">
                   <div>
-                    <span className="text-sm text-gray-500">Email:</span>
-                    <span className="text-sm text-gray-900 ml-2">{selectedUser.email}</span>
+                    <span className="text-sm text-neutral-500">Email:</span>
+                    <span className="text-sm text-neutral-900 ml-2">{selectedUser.email}</span>
                   </div>
                   <div>
-                    <span className="text-sm text-gray-500">Phone:</span>
-                    <span className="text-sm text-gray-900 ml-2">{selectedUser.phone || 'Not provided'}</span>
+                    <span className="text-sm text-neutral-500">Phone:</span>
+                    <span className="text-sm text-neutral-900 ml-2">{selectedUser.phone || 'Not provided'}</span>
                   </div>
                   <div>
-                    <span className="text-sm text-gray-500">Role:</span>
-                    <span className="text-sm text-gray-900 ml-2">{selectedUser.role}</span>
+                    <span className="text-sm text-neutral-500">Role:</span>
+                    <span className="text-sm text-neutral-900 ml-2">{selectedUser.role}</span>
                   </div>
                 </div>
               </div>
               <div>
-                <h4 className="font-medium text-gray-900 mb-2">Travel Preferences</h4>
+                <h4 className="font-medium text-neutral-900 mb-2">Travel Preferences</h4>
                 <div className="space-y-2">
                   {/* <div>
-                    <span className="text-sm text-gray-500">Travel Style:</span>
-                    <span className="text-sm text-gray-900 ml-2">{selectedUser.preferences?.travelStyle || 'Not set'}</span>
+                    <span className="text-sm text-neutral-500">Travel Style:</span>
+                    <span className="text-sm text-neutral-900 ml-2">{selectedUser.preferences?.travelStyle || 'Not set'}</span>
                   </div> */}
                   {/* <div>
-                    <span className="text-sm text-gray-500">Budget:</span>
-                    <span className="text-sm text-gray-900 ml-2">{selectedUser.preferences?.budget || 'Not set'}</span>
+                    <span className="text-sm text-neutral-500">Budget:</span>
+                    <span className="text-sm text-neutral-900 ml-2">{selectedUser.preferences?.budget || 'Not set'}</span>
                   </div> */}
                   <div>
-                    <span className="text-sm text-gray-500">Favorite Destinations:</span>
-                    <span className="text-sm text-gray-900 ml-2">{selectedUser.preferences?.favoriteDestinations?.length || 0}</span>
+                    <span className="text-sm text-neutral-500">Favorite Destinations:</span>
+                    <span className="text-sm text-neutral-900 ml-2">{selectedUser.preferences?.favoriteDestinations?.length || 0}</span>
                   </div>
                 </div>
               </div>
@@ -672,17 +672,17 @@ const UserManagement = () => {
         title="Update User Role"
       >
         <div className="space-y-4">
-          <p className="text-sm text-gray-600">
+          <p className="text-sm text-neutral-600">
             Change the role for {userToUpdate?.firstName} {userToUpdate?.lastName}
           </p>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-neutral-700 mb-2">
               Select Role
             </label>
             <select
               value={newRole}
               onChange={(e) => setNewRole(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500"
+              className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:ring-primary-500 focus:border-primary-500"
             >
               <option value="user">User</option>
               <option value="guide">Tour Guide</option>

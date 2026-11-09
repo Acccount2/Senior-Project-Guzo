@@ -48,7 +48,7 @@ const DestinationList = () => {
                 <td>{d.price} ETB</td>
                 <td>
                   <button onClick={() => alert("Edit page coming soon")} className="mr-2">Edit</button>
-                  <button onClick={() => handleDelete(d._id)} className="text-red-500">Delete</button>
+                  <button onClick={() => handleDelete(d._id)} className="text-danger-500">Delete</button>
                 </td>
               </tr>
             ))}

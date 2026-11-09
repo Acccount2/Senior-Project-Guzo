@@ -71,16 +71,16 @@ const Modal = ({
         >
           {/* Header */}
           {(title || showCloseButton) && (
-            <div className="flex items-center justify-between p-6 border-b border-gray-200">
+            <div className="flex items-center justify-between p-6 border-b border-neutral-200">
               {title && (
-                <h3 className="text-lg font-semibold text-gray-900">
+                <h3 className="text-lg font-semibold text-neutral-900">
                   {title}
                 </h3>
               )}
               {showCloseButton && (
                 <button
                   onClick={onClose}
-                  className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                  className="p-2 text-neutral-400 hover:text-neutral-600 hover:bg-neutral-100 rounded-lg transition-colors"
                 >
                   <CloseIcon />
                 </button>
@@ -100,7 +100,7 @@ const Modal = ({
 
 // Modal Header Component
 export const ModalHeader = ({ children, className = '' }) => (
-  <div className={`px-6 py-4 border-b border-gray-200 ${className}`}>
+  <div className={`px-6 py-4 border-b border-neutral-200 ${className}`}>
     {children}
   </div>
 );
@@ -114,7 +114,7 @@ export const ModalBody = ({ children, className = '' }) => (
 
 // Modal Footer Component
 export const ModalFooter = ({ children, className = '' }) => (
-  <div className={`px-6 py-4 border-t border-gray-200 bg-gray-50 rounded-b-lg ${className}`}>
+  <div className={`px-6 py-4 border-t border-neutral-200 bg-neutral-50 rounded-b-lg ${className}`}>
     <div className="flex items-center justify-end space-x-3">
       {children}
     </div>
@@ -134,21 +134,21 @@ export const ConfirmationModal = ({
   isLoading = false,
 }) => {
   const variantClasses = {
-    danger: 'bg-red-500 hover:bg-red-600 text-white',
+    danger: 'bg-danger-500 hover:bg-danger-600 text-white',
     warning: 'bg-yellow-500 hover:bg-yellow-600 text-white',
-    info: 'bg-blue-500 hover:bg-[#10b981] text-white',
+    info: 'bg-info-500 hover:bg-primary-500 text-white',
   };
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} size="sm" title={title}>
       <div className="space-y-4">
-        <p className="text-gray-600">{message}</p>
+        <p className="text-neutral-600">{message}</p>
         
         <div className="flex items-center justify-end space-x-3">
           <button
             onClick={onClose}
             disabled={isLoading}
-            className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
+            className="px-4 py-2 text-sm font-medium text-neutral-700 bg-white border border-neutral-300 rounded-lg hover:bg-neutral-50 disabled:opacity-50"
           >
             {cancelText}
           </button>

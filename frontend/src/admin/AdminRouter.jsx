@@ -30,9 +30,9 @@ import MyPackages from './pages/TourProviders/MyPackages.jsx';
 const PlaceholderPage = ({ title, description }) => (
   <div className="flex items-center justify-center min-h-[60vh]">
     <div className="text-center">
-      <h1 className="text-2xl font-bold text-gray-900 mb-4">{title}</h1>
-      <p className="text-gray-600 mb-6">{description}</p>
-      <div className="inline-flex items-center px-4 py-2 bg-emerald-100 text-emerald-800 rounded-lg">
+      <h1 className="text-2xl font-bold text-neutral-900 mb-4">{title}</h1>
+      <p className="text-neutral-600 mb-6">{description}</p>
+      <div className="inline-flex items-center px-4 py-2 bg-primary-100 text-primary-800 rounded-lg">
         <span className="mr-2">🚧</span>
         Coming Soon
       </div>

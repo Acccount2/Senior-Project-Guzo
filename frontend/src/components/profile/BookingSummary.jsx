@@ -203,18 +203,18 @@ export const BookingSummary = () => {
       <Card className="shadow-sm">
         <CardHeader className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Receipt className="w-4 h-4 text-emerald-600" />
+            <Receipt className="w-4 h-4 text-primary-600" />
             <CardTitle>Your Bookings</CardTitle>
           </div>
-          <button onClick={handleRefresh} className="inline-flex items-center gap-1 text-sm px-3 py-1 rounded bg-gray-100 hover:bg-gray-200">
+          <button onClick={handleRefresh} className="inline-flex items-center gap-1 text-sm px-3 py-1 rounded bg-neutral-100 hover:bg-neutral-200">
             <RefreshCw className="w-3 h-3" /> Refresh
           </button>
         </CardHeader>
         <CardContent>
           <div className="animate-pulse space-y-3">
-            <div className="h-4 bg-gray-200 rounded w-1/3" />
-            <div className="h-16 bg-gray-100 rounded" />
-            <div className="h-16 bg-gray-100 rounded" />
+            <div className="h-4 bg-neutral-200 rounded w-1/3" />
+            <div className="h-16 bg-neutral-100 rounded" />
+            <div className="h-16 bg-neutral-100 rounded" />
           </div>
         </CardContent>
       </Card>
@@ -226,20 +226,20 @@ export const BookingSummary = () => {
       <Card className="shadow-sm">
         <CardHeader className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Receipt className="w-4 h-4 text-emerald-600" />
+            <Receipt className="w-4 h-4 text-primary-600" />
             <CardTitle>Your Bookings</CardTitle>
           </div>
-          <button onClick={handleRefresh} className="inline-flex items-center gap-1 text-sm px-3 py-1 rounded bg-gray-100 hover:bg-gray-200">
+          <button onClick={handleRefresh} className="inline-flex items-center gap-1 text-sm px-3 py-1 rounded bg-neutral-100 hover:bg-neutral-200">
             <RefreshCw className="w-3 h-3" /> Refresh
           </button>
         </CardHeader>
         <CardContent>
           <div className="text-center py-10">
-            <div className="mx-auto mb-3 w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center">
-              <Receipt className="w-6 h-6 text-gray-400" />
+            <div className="mx-auto mb-3 w-12 h-12 rounded-full bg-neutral-100 flex items-center justify-center">
+              <Receipt className="w-6 h-6 text-neutral-400" />
             </div>
-            <p className="text-gray-700 font-medium">You have no bookings yet.</p>
-            <p className="text-gray-500 text-sm">Your reservations will appear here once you book a tour.</p>
+            <p className="text-neutral-700 font-medium">You have no bookings yet.</p>
+            <p className="text-neutral-500 text-sm">Your reservations will appear here once you book a tour.</p>
           </div>
         </CardContent>
       </Card>
@@ -250,15 +250,15 @@ export const BookingSummary = () => {
     <div>
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
-          <Receipt className="w-4 h-4 text-emerald-600" />
+          <Receipt className="w-4 h-4 text-primary-600" />
           <h3 className="text-lg font-semibold">Your Bookings</h3>
         </div>
         <div className="flex items-center gap-2 text-xs">
-          <span className="px-2 py-1 rounded-full bg-gray-100 text-gray-700">Total: {total}</span>
-          <span className="px-2 py-1 rounded-full bg-emerald-100 text-emerald-700">Paid: {paid}</span>
+          <span className="px-2 py-1 rounded-full bg-neutral-100 text-neutral-700">Total: {total}</span>
+          <span className="px-2 py-1 rounded-full bg-primary-100 text-primary-700">Paid: {paid}</span>
           <span className="px-2 py-1 rounded-full bg-yellow-100 text-yellow-800">Pending: {pending}</span>
-          <span className="px-2 py-1 rounded-full bg-red-100 text-red-700">Refunded: {refunded}</span>
-          <button onClick={handleRefresh} className="inline-flex items-center gap-1 text-sm px-3 py-1 rounded bg-gray-100 hover:bg-gray-200">
+          <span className="px-2 py-1 rounded-full bg-danger-100 text-danger-700">Refunded: {refunded}</span>
+          <button onClick={handleRefresh} className="inline-flex items-center gap-1 text-sm px-3 py-1 rounded bg-neutral-100 hover:bg-neutral-200">
             <RefreshCw className="w-3 h-3" /> Refresh
           </button>
         </div>
@@ -267,13 +267,13 @@ export const BookingSummary = () => {
       {/* Filters */}
       <div className="mb-3 flex flex-col sm:flex-row gap-2 items-stretch sm:items-end">
         <div className="flex-1">
-          <label className="block text-xs text-gray-600 mb-1">Status</label>
+          <label className="block text-xs text-neutral-600 mb-1">Status</label>
           <div className="relative">
-            <Filter className="w-4 h-4 absolute left-2 top-1/2 -translate-y-1/2 text-gray-400" />
+            <Filter className="w-4 h-4 absolute left-2 top-1/2 -translate-y-1/2 text-neutral-400" />
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="w-full pl-8 pr-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              className="w-full pl-8 pr-3 py-2 border border-neutral-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
             >
               <option value="all">All</option>
               <option value="paid">Paid</option>
@@ -283,11 +283,11 @@ export const BookingSummary = () => {
           </div>
         </div>
         <div>
-          <label className="block text-xs text-gray-600 mb-1">Date Field</label>
+          <label className="block text-xs text-neutral-600 mb-1">Date Field</label>
           <select
             value={dateField}
             onChange={(e) => setDateField(e.target.value)}
-            className="pl-3 pr-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            className="pl-3 pr-3 py-2 border border-neutral-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
           >
             {/* <option value="departure">Departure date</option> */}
             {/* <option value="paidAt">Payment date</option> */}
@@ -295,28 +295,28 @@ export const BookingSummary = () => {
           </select>
         </div>
         <div>
-          <label className="block text-xs text-gray-600 mb-1">From</label>
+          <label className="block text-xs text-neutral-600 mb-1">From</label>
           <input
             type="date"
             value={dateFrom}
             onChange={(e) => setDateFrom(e.target.value)}
-            className="pl-3 pr-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            className="pl-3 pr-3 py-2 border border-neutral-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
           />
         </div>
         <div>
-          <label className="block text-xs text-gray-600 mb-1">To</label>
+          <label className="block text-xs text-neutral-600 mb-1">To</label>
           <input
             type="date"
             value={dateTo}
             onChange={(e) => setDateTo(e.target.value)}
-            className="pl-3 pr-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            className="pl-3 pr-3 py-2 border border-neutral-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
           />
         </div>
         <div className="sm:ml-auto">
           <button
             type="button"
             onClick={() => { setStatusFilter('all'); setDateField('departure'); setDateFrom(''); setDateTo(''); }}
-            className="inline-flex items-center gap-1 px-3 py-2 border border-gray-200 rounded-lg text-sm hover:bg-gray-50"
+            className="inline-flex items-center gap-1 px-3 py-2 border border-neutral-200 rounded-lg text-sm hover:bg-neutral-50"
           >
             <X className="w-4 h-4" /> Clear filters
           </button>
@@ -324,69 +324,69 @@ export const BookingSummary = () => {
       </div>
       <div className="grid grid-cols-1 gap-4 max-h-[720px] overflow-y-auto pr-1">
         {filteredBookings.map((b) => (
-          <Card key={b._id} className="shadow-sm border border-black-100 hover:shadow-md transition-shadow">
+          <Card key={b._id} className="shadow-sm border border-neutral-100 hover:shadow-md transition-shadow">
             <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle className="text-base font-semibold text-gray-900">
+              <CardTitle className="text-base font-semibold text-neutral-900">
                 {b.departure?.package?.tour?.title || b.departure?.package?.tour?.name || 'Tour'}
                 {" "}•{" "}
-                <span className="text-gray-600">{b.departure?.package?.tour?.destination?.name || 'Destination'}</span>
+                <span className="text-neutral-600">{b.departure?.package?.tour?.destination?.name || 'Destination'}</span>
               </CardTitle>
               <Badge variant={statusVariant(b.status)} className="capitalize">{b.status}</Badge>
             </CardHeader>
             <CardContent className="pt-0">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-1 text-sm">
-                <div className="flex items-center px-2 py-1.5 rounded-md bg-gray-50/60">
-                  <span className="text-gray-600 pl-2">Name</span>
-                  <span className="font-medium text-gray-900 pl-2">{b.name || '-'}</span>
+                <div className="flex items-center px-2 py-1.5 rounded-md bg-neutral-50/60">
+                  <span className="text-neutral-600 pl-2">Name</span>
+                  <span className="font-medium text-neutral-900 pl-2">{b.name || '-'}</span>
                 </div>
-                <div className="flex items-center px-2 py-1.5 rounded-md bg-gray-50/60">
-                  <span className="text-gray-600 pl-2">Email</span>
-                  <span className="font-medium text-gray-900 pl-2">{b.email || '-'}</span>
+                <div className="flex items-center px-2 py-1.5 rounded-md bg-neutral-50/60">
+                  <span className="text-neutral-600 pl-2">Email</span>
+                  <span className="font-medium text-neutral-900 pl-2">{b.email || '-'}</span>
                 </div>
-                <div className="flex items-center px-2 py-1.5 rounded-md bg-gray-50/60">
-                  <span className="text-gray-600 pl-2">Phone</span>
-                  <span className="font-medium text-gray-900 pl-2">{b.phone || '-'}</span>
+                <div className="flex items-center px-2 py-1.5 rounded-md bg-neutral-50/60">
+                  <span className="text-neutral-600 pl-2">Phone</span>
+                  <span className="font-medium text-neutral-900 pl-2">{b.phone || '-'}</span>
                 </div>
               </div>
               <Separator className="my-3" />
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm">
-                <div className="flex items-center justify-between p-2 rounded-lg border border-black-100">
-                  <span className="inline-flex items-center gap-1 text-gray-600"><Tag className="w-3.5 h-3.5" /> Package</span>
-                  <span className="font-medium text-gray-900">{b.departure?.package?.name}</span>
+                <div className="flex items-center justify-between p-2 rounded-lg border border-neutral-100">
+                  <span className="inline-flex items-center gap-1 text-neutral-600"><Tag className="w-3.5 h-3.5" /> Package</span>
+                  <span className="font-medium text-neutral-900">{b.departure?.package?.name}</span>
                 </div>
-                <div className="flex items-center justify-between p-2 rounded-lg border border-black-100">
-                  <span className="inline-flex items-center gap-1 text-gray-600"><Calendar className="w-3.5 h-3.5" /> Departure</span>
-                  <span className="font-medium text-gray-900">{b.departure?.date ? new Date(b.departure.date).toLocaleDateString() : '-'}</span>
+                <div className="flex items-center justify-between p-2 rounded-lg border border-neutral-100">
+                  <span className="inline-flex items-center gap-1 text-neutral-600"><Calendar className="w-3.5 h-3.5" /> Departure</span>
+                  <span className="font-medium text-neutral-900">{b.departure?.date ? new Date(b.departure.date).toLocaleDateString() : '-'}</span>
                 </div>
-                <div className="flex items-center justify-between p-2 rounded-lg border border-black-100">
-                  <span className="inline-flex items-center gap-1 text-gray-600"><Calendar className="w-3.5 h-3.5" /> Duration</span>
-                  <span className="font-medium text-gray-900">{b.departure?.package?.duration || 'N/A'}</span>
+                <div className="flex items-center justify-between p-2 rounded-lg border border-neutral-100">
+                  <span className="inline-flex items-center gap-1 text-neutral-600"><Calendar className="w-3.5 h-3.5" /> Duration</span>
+                  <span className="font-medium text-neutral-900">{b.departure?.package?.duration || 'N/A'}</span>
                 </div>
-                <div className="flex items-center justify-between p-2 rounded-lg border border-black-100">
-                  <span className="inline-flex items-center gap-1 text-gray-600"><Users className="w-3.5 h-3.5" /> Travelers</span>
-                  <span className="font-medium text-gray-900">{b.travelers}</span>
+                <div className="flex items-center justify-between p-2 rounded-lg border border-neutral-100">
+                  <span className="inline-flex items-center gap-1 text-neutral-600"><Users className="w-3.5 h-3.5" /> Travelers</span>
+                  <span className="font-medium text-neutral-900">{b.travelers}</span>
                 </div>
-                <div className="flex items-center justify-between p-2 rounded-lg border border-black-100">
-                  <span className="inline-flex items-center gap-1 text-gray-600"><Tag className="w-3.5 h-3.5" /> Ticket</span>
-                  <span className="font-medium text-gray-900">{b.ticketType}</span>
+                <div className="flex items-center justify-between p-2 rounded-lg border border-neutral-100">
+                  <span className="inline-flex items-center gap-1 text-neutral-600"><Tag className="w-3.5 h-3.5" /> Ticket</span>
+                  <span className="font-medium text-neutral-900">{b.ticketType}</span>
                 </div>
-                <div className="flex items-center justify-between p-2 rounded-lg border border-black-100">
-                  <span className="inline-flex items-center gap-1 text-gray-600"><Tag className="w-3.5 h-3.5" /> Total</span>
-                  <span className="font-bold text-gray-900">{Number(b.totalAmount).toFixed(2)} ETB</span>
+                <div className="flex items-center justify-between p-2 rounded-lg border border-neutral-100">
+                  <span className="inline-flex items-center gap-1 text-neutral-600"><Tag className="w-3.5 h-3.5" /> Total</span>
+                  <span className="font-bold text-neutral-900">{Number(b.totalAmount).toFixed(2)} ETB</span>
                 </div>
               </div>
 
               <div className="flex flex-wrap gap-2 pt-3">
                 <button
                   onClick={() => handleDownloadReceipt(b)}
-                  className="inline-flex items-center gap-1 text-sm px-3 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
+                  className="inline-flex items-center gap-1 text-sm px-3 py-2 rounded-lg bg-info-600 text-white hover:bg-info-700 disabled:opacity-50"
                   disabled={b.status !== 'paid'}
                 >
                   <Receipt className="w-4 h-4" /> Download receipt
                 </button>
                 <button
                   onClick={() => handleRequestRefund(b)}
-                  className="inline-flex items-center gap-1 text-sm px-3 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700 disabled:opacity-50"
+                  className="inline-flex items-center gap-1 text-sm px-3 py-2 rounded-lg bg-danger-600 text-white hover:bg-danger-700 disabled:opacity-50"
                   disabled={!canRefund(b)}
                   title={!canRefund(b) ? 'Refunds available up to 3 days after payment' : ''}
                 >

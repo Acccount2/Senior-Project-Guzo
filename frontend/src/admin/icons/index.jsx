@@ -133,8 +133,8 @@ export const CheckCircleIcon = () => <Check className="w-5 h-5" />;
 // Horizontal dots for collapsed sidebar
 export const HorizontaLDots = ({ className }) => (
   <div className={`flex justify-center space-x-1 ${className}`}>
-    <div className="w-1 h-1 bg-gray-400 rounded-full"></div>
-    <div className="w-1 h-1 bg-gray-400 rounded-full"></div>
-    <div className="w-1 h-1 bg-gray-400 rounded-full"></div>
+    <div className="w-1 h-1 bg-neutral-400 rounded-full"></div>
+    <div className="w-1 h-1 bg-neutral-400 rounded-full"></div>
+    <div className="w-1 h-1 bg-neutral-400 rounded-full"></div>
   </div>
 );

@@ -196,7 +196,7 @@ const handleSubmit = async () => {
 
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-info-50 to-indigo-100">
       <div className="max-w-6xl mx-auto px-6 py-12 grid grid-cols-1 lg:grid-cols-4 gap-8">
         {/* Sidebar */}
         <aside className="lg:col-span-1 space-y-6">
@@ -213,9 +213,9 @@ const handleSubmit = async () => {
                     <div
                       className={`flex items-center justify-center w-10 h-10 rounded-xl transition-all duration-200 ${
                         isCompleted
-                          ? "bg-emerald-500 text-white"
+                          ? "bg-primary-500 text-white"
                           : isActive
-                          ? "bg-[#10b981] text-white animate-pulse"
+                          ? "bg-primary-500 text-white animate-pulse"
                           : "bg-slate-200 text-slate-500"
                       }`}
                     >
@@ -238,14 +238,14 @@ const handleSubmit = async () => {
         {/* Form */}
         <div className="lg:col-span-3">
           <div className="bg-white/80 backdrop-blur-sm rounded-3xl shadow-xl p-8 space-y-8">
-            {error && <p className="text-red-500">{error}</p>}
+            {error && <p className="text-danger-500">{error}</p>}
             {loading && <p>Loading...</p>}
 
             {/* Step 1: Basic Info */}
             {currentStep === 1 && (
               <div className="space-y-6">
                 <h3 className="text-2xl font-bold flex items-center">
-                  <Tag className="w-6 h-6 mr-2 text-blue-600" /> Basic & Location Info
+                  <Tag className="w-6 h-6 mr-2 text-info-600" /> Basic & Location Info
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
@@ -357,10 +357,10 @@ const handleSubmit = async () => {
                 <h3 className="text-2xl font-bold flex items-center">
                   <Camera className="w-6 h-6 mr-2 text-pink-600" /> Media
                 </h3>
-                <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
-                  <Camera className="mx-auto h-12 w-12 text-gray-400" />
+                <div className="border-2 border-dashed border-neutral-300 rounded-lg p-6 text-center">
+                  <Camera className="mx-auto h-12 w-12 text-neutral-400" />
                   <div className="mt-4">
-                    <label className="cursor-pointer bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700">
+                    <label className="cursor-pointer bg-success-600 text-white px-4 py-2 rounded-md hover:bg-success-700">
                       Upload Images
                       <input
                         type="file"
@@ -371,7 +371,7 @@ const handleSubmit = async () => {
                       />
                     </label>
                   </div>
-                  <p className="mt-2 text-sm text-gray-600">PNG, JPG, GIF up to 5MB</p>
+                  <p className="mt-2 text-sm text-neutral-600">PNG, JPG, GIF up to 5MB</p>
                 </div>
               </div>
             )}
@@ -380,7 +380,7 @@ const handleSubmit = async () => {
             {currentStep === 4 && (
               <div className="space-y-6">
                 <h3 className="text-2xl font-bold flex items-center">
-                  <Star className="w-6 h-6 mr-2 text-emerald-600" /> Itinerary & Highlights
+                  <Star className="w-6 h-6 mr-2 text-primary-600" /> Itinerary & Highlights
                 </h3>
 
                 {/* Highlights */}
@@ -401,7 +401,7 @@ const handleSubmit = async () => {
                       <button
                         type="button"
                         onClick={() => handleArrayRemove("highlights", i)}
-                        className="text-red-600"
+                        className="text-danger-600"
                       >
                         Delete
                       </button>
@@ -421,7 +421,7 @@ const handleSubmit = async () => {
                         handleArrayAdd("highlights", newHighlight);
                         setNewHighlight("");
                       }}
-                      className="bg-green-600 text-white px-4 py-2 rounded-2xl"
+                      className="bg-success-600 text-white px-4 py-2 rounded-2xl"
                     >
                       Add
                     </button>
@@ -432,18 +432,18 @@ const handleSubmit = async () => {
                 <div>
                   <label className="block mb-2 font-semibold">Itinerary</label> 
                   {formData.itinerary.map((item, i) => (
-                    <div key={i} className="bg-gray-100 p-3 rounded-lg mb-2">
+                    <div key={i} className="bg-neutral-100 p-3 rounded-lg mb-2">
                       <div className="flex justify-between items-center">
                         <p className="font-semibold">{item.day}</p>
                         <button
                           type="button"
                           onClick={() => handleArrayRemove("itinerary", i)}
-                          className="text-red-600 text-sm"
+                          className="text-danger-600 text-sm"
                         >
                           Delete
                         </button>
                       </div>
-                      <p className="text-sm text-gray-600">{item.activities.join(', ')}</p>
+                      <p className="text-sm text-neutral-600">{item.activities.join(', ')}</p>
                     </div>
                   ))}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2 border-t pt-4">
@@ -466,7 +466,7 @@ const handleSubmit = async () => {
                       <button
                         type="button"
                         onClick={handleItineraryAdd}
-                        className="bg-green-600 text-white px-4 py-2 rounded-2xl w-full"
+                        className="bg-success-600 text-white px-4 py-2 rounded-2xl w-full"
                       >
                         Add Itinerary Day
                       </button>
@@ -479,7 +479,7 @@ const handleSubmit = async () => {
             {currentStep === 5 && (
               <div className="space-y-6">
                 <h3 className="text-2xl font-bold flex items-center">
-                  <Eye className="w-6 h-6 mr-2 text-emerald-600" /> Review
+                  <Eye className="w-6 h-6 mr-2 text-primary-600" /> Review
                 </h3>
                 <div className="bg-slate-50 rounded-2xl p-6 border space-y-2">
                   <p><strong>Title:</strong> {formData.title}</p>
@@ -510,14 +510,14 @@ const handleSubmit = async () => {
             {currentStep < STEPS.length ? (
               <button
                 onClick={nextStep}
-                className="ml-auto px-8 py-3 bg-gradient-to-r from-[#10b981] to-[#10b981] text-white rounded-2xl font-semibold shadow-lg"
+                className="ml-auto px-8 py-3 bg-gradient-to-r from-primary-500 to-primary-500 text-white rounded-2xl font-semibold shadow-lg"
               >
                 Next Step <ArrowRight className="w-4 h-4 ml-2" />
               </button>
             ) : (
               <button
                 onClick={handleSubmit}
-                className="ml-auto px-8 py-3 bg-gradient-to-r from-emerald-500 to-teal-600 text-white rounded-2xl font-semibold shadow-lg"
+                className="ml-auto px-8 py-3 bg-gradient-to-r from-primary-500 to-teal-600 text-white rounded-2xl font-semibold shadow-lg"
               >
                 <Save className="w-4 h-4 mr-2" /> {isEditMode ? "Update" : "Create"} Cultural Heritage
               </button>
