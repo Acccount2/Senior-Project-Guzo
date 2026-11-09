@@ -1,5 +1,5 @@
-import * as authService from '../services/authService.js';
-import AppError from '../utils/AppError.js';
+import * as authService from '../../services/authService.js';
+import AppError from '../../utils/AppError.js';
 
 // Get current user profile
 export const getProfile = async (req, res) => {

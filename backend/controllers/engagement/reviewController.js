@@ -1,5 +1,5 @@
-import * as reviewService from '../services/reviewService.js';
-import AppError from '../utils/AppError.js';
+import * as reviewService from '../../services/reviewService.js';
+import AppError from '../../utils/AppError.js';
 
 /**
  * @desc    Get all reviews for a specific tour

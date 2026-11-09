@@ -1,5 +1,5 @@
-import * as bookingService from '../services/bookingService.js';
-import AppError from '../utils/AppError.js';
+import * as bookingService from '../../services/bookingService.js';
+import AppError from '../../utils/AppError.js';
 import PDFDocument from "pdfkit";
 
 // Admin: Get all bookings

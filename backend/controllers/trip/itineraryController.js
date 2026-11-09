@@ -1,6 +1,6 @@
 // itineraryController.js - COMPLETE FIXED VERSION
-import * as itineraryService from '../services/itineraryService.js';
-import AppError from '../utils/AppError.js';
+import * as itineraryService from '../../services/itineraryService.js';
+import AppError from '../../utils/AppError.js';
 
 // Get all user itineraries
 export const getUserItineraries = async (req, res) => {

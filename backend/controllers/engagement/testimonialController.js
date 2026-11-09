@@ -1,6 +1,6 @@
-import * as testimonialService from '../services/testimonialService.js';
-import AppError from '../utils/AppError.js';
-import { uploadToCloudinary } from '../config/cloudinary.js';
+import * as testimonialService from '../../services/testimonialService.js';
+import AppError from '../../utils/AppError.js';
+import { uploadToCloudinary } from '../../config/cloudinary.js';
 
 // @desc    Get all testimonials (for admin)
 // @route   GET /api/testimonials
