@@ -1,6 +1,6 @@
 import React from 'react';
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, Legend } from 'recharts';
-import { primary, info, warning, danger, violet, cyan } from '../../../colors.js';
+import { primary, info, warning, danger, violet, cyan } from '../../../shared/theme/colors.js';
 
 const CustomPieChart = ({ data, height = 300, showLegend = true }) => {
   if (!data || data.length === 0) {

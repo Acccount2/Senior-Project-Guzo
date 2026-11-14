@@ -1,9 +1,9 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { MenuIcon, BellIcon, SearchIcon, UserCircleIcon, LogOutIcon } from "../icons";
+import { MenuIcon, BellIcon, SearchIcon, UserCircleIcon, LogOutIcon } from "../icons/index";
 import { useSidebar } from "../context/SidebarContext";
-import { useAuth } from "../../components/contexts/AuthContext";
-import { adminTestimonialsApi } from "../../api/api.js";
+import { useAuth } from "../../features/users/context/AuthContext";
+import { adminTestimonialsApi } from "../../shared/api/api.js";
 
 const AdminHeader = () => {
   const { toggleSidebar, toggleMobileSidebar } = useSidebar();

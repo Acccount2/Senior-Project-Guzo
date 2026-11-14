@@ -7,24 +7,24 @@ import ProtectedAdminRoute from './components/ProtectedAdminRoute.jsx';
 import DestinationForm from './layout/DestinationForm.jsx'; // Consider moving to a 'components' or 'forms' folder
 
 // Page Components
-import Dashboard from './pages/Dashboard.jsx';
-import AnalyticsDashboard from './pages/Analytics/AnalyticsDashboard.jsx';
-import UserManagement from './pages/Users/UserManagement.jsx';
-import TourManagement from './pages/Tours/TourManagement.jsx';
-import AdminTourForm from './pages/Tours/AdminTourForm.jsx';
-import LocationManagement from './pages/Locations/LocationManagement.jsx';
-import CategoryManagement from './pages/Categories/CategoryManagement.jsx';
-import DestinationManagement from './pages/Destinations/DestinationManagement.jsx';
-import TourProviderManagement from './pages/TourProviders/TourProviderManagement.jsx';
-import TourProviderForm from './pages/TourProviders/TourProviderForm.jsx';
-import ProviderTours from './pages/TourProviders/ProviderTours.jsx';
-import CulturalHeritageList from './pages/CultureHeritage/CulturalHeritageList.jsx';
-import CulturalHeritageForm from './pages/CultureHeritage/CulturalHeritageForm.jsx'; 
-import PackageManagement from './pages/Packages/PackageManagement.jsx';
-import PackageForm from './pages/Packages/PackageForm.jsx';
-import TestimonialManagement from './pages/Testimonials/TestimonialManagement.jsx';
-import BookingHistory from './pages/Bookings/BookingHistory.jsx';
-import MyPackages from './pages/TourProviders/MyPackages.jsx';
+import Dashboard from './pages/statistics/Dashboard.jsx';
+import AnalyticsDashboard from './pages/statistics/AnalyticsDashboard.jsx';
+import UserManagement from './pages/users/UserManagement.jsx';
+import TourManagement from './pages/catalog/TourManagement.jsx';
+import AdminTourForm from './pages/catalog/AdminTourForm.jsx';
+import LocationManagement from './pages/catalog/LocationManagement.jsx';
+import CategoryManagement from './pages/catalog/CategoryManagement.jsx';
+import DestinationManagement from './pages/catalog/DestinationManagement.jsx';
+import TourProviderManagement from './pages/providers/TourProviderManagement.jsx';
+import TourProviderForm from './pages/providers/TourProviderForm.jsx';
+import ProviderTours from './pages/providers/ProviderTours.jsx';
+import CulturalHeritageList from './pages/heritage/CulturalHeritageList.jsx';
+import CulturalHeritageForm from './pages/heritage/CulturalHeritageForm.jsx'; 
+import PackageManagement from './pages/catalog/PackageManagement.jsx';
+import PackageForm from './pages/catalog/PackageForm.jsx';
+import TestimonialManagement from './pages/engagement/TestimonialManagement.jsx';
+import BookingHistory from './pages/bookings/BookingHistory.jsx';
+import MyPackages from './pages/providers/MyPackages.jsx';
 
 // Placeholder components for not-yet-implemented pages
 const PlaceholderPage = ({ title, description }) => (

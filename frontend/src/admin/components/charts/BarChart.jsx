@@ -1,6 +1,6 @@
 import React from 'react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import { violet, neutral } from '../../../colors.js';
+import { violet, neutral } from '../../../shared/theme/colors.js';
 
 const CustomBarChart = ({ data, xKey, yKey, color = violet[500], height = 300, period }) => {
   if (!data || data.length === 0) {

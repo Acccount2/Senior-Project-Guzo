@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { toast } from 'react-hot-toast';
-import { adminUsersApi } from '../../../api/api';
+import { adminUsersApi } from '../../../shared/api/api';
 import {
   Table,
   TableHeader,
@@ -28,7 +28,7 @@ import {
   PhoneIcon,
   CalendarIcon,
   ShieldIcon,
-} from '../../icons';
+} from '../../icons/index';
 
 
 const UserManagement = () => {

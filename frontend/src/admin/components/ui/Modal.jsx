@@ -1,5 +1,5 @@
 import React, { useRef, useEffect } from 'react';
-import { CloseIcon } from '../../icons';
+import { CloseIcon } from '../../icons/index';
 
 const Modal = ({
   isOpen,

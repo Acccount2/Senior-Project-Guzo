@@ -13,9 +13,9 @@ import {
   LayersIcon,
   CalenderIcon,
   PackageIcon,
-} from "../icons";
+} from "../icons/index";
 import { useSidebar } from "../context/SidebarContext";
-import { useAuth } from "../../components/contexts/AuthContext";
+import { useAuth } from "../../features/users/context/AuthContext";
 
 const navItems = [
   {

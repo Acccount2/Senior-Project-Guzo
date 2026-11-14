@@ -1,5 +1,5 @@
 import React from 'react';
-import Modal, { ModalBody, ModalFooter } from '../../components/ui/Modal';
+import Modal, { ModalBody, ModalFooter } from './Modal';
 
 const ViewTourModal = ({ isOpen, onClose, tour }) => {
   if (!tour) return null;

@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import api from '../../../api/api.js';
-import { Card, CardContent, CardHeader, CardTitle } from '../../../components/paymentUi/ui/card.jsx';
-import { Separator } from '../../../components/paymentUi/ui/separator.jsx';
-import { Badge } from '../../../components/paymentUi/ui/badge.jsx';
+import api from '../../../shared/api/api.js';
+import { Card, CardContent, CardHeader, CardTitle } from '../../../shared/ui/vendor/paymentUi/ui/card.jsx';
+import { Separator } from '../../../shared/ui/vendor/paymentUi/ui/separator.jsx';
+import { Badge } from '../../../shared/ui/vendor/paymentUi/ui/badge.jsx';
 import { Calendar, User, DollarSign, Hash, CheckCircle, Clock, Users, Filter, RefreshCw } from 'lucide-react';
 
 const statusColor = (s) => {

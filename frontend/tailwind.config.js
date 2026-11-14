@@ -1,5 +1,5 @@
 /** @type {import('tailwindcss').Config} */
-import { colors } from "./src/colors.js";
+import { colors } from "./src/shared/theme/colors.js";
 
 export default {
   content: [
@@ -9,7 +9,7 @@ export default {
   theme: {
     extend: {
       // Every color utility (bg-*, text-*, border-*, ring-*, from-*, to-*, ...)
-      // derives from the single source of truth in src/colors.js.
+      // derives from the single source of truth in src/shared/theme/colors.js.
       // `white`/`black` come from Tailwind's defaults (see src/colors.js).
       colors,
     },

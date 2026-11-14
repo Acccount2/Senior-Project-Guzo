@@ -1,6 +1,6 @@
 import React from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Area, Legend, Brush, ReferenceLine } from 'recharts';
-import { primary, info, neutral } from '../../../colors.js';
+import { primary, info, neutral } from '../../../shared/theme/colors.js';
 
 const CustomLineChart = ({
   data,

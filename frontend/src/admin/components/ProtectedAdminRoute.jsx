@@ -1,6 +1,6 @@
 import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
-import { useAuth } from '../../components/contexts/AuthContext';
+import { useAuth } from '../../features/users/context/AuthContext';
 
 const ProtectedAdminRoute = ({ children, requiredRole = 'admin', fallback = null }) => {
   const { user, isLoading } = useAuth();

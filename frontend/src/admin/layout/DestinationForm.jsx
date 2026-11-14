@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { adminDestinationsApi, categoriesApi, locationsApi } from "../../api/api";
+import { adminDestinationsApi, categoriesApi, locationsApi } from "../../shared/api/api";
 import { ArrowLeft, ArrowRight, Check, Camera, MapPin, Calendar, Clock, Star, Tag, DollarSign, Save, Eye, UploadCloud, X } from "lucide-react";
 
 const STEPS = [
