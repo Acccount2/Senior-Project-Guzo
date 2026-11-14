@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { MenuIcon, BellIcon, SearchIcon, UserCircleIcon, LogOutIcon } from "../icons/index";
 import { useSidebar } from "../context/SidebarContext";
-import { useAuth } from "../../features/users/context/AuthContext";
+import { useAuth } from "../../shared/context/AuthContext";
 import { adminTestimonialsApi } from "../../shared/api/api.js";
 
 const AdminHeader = () => {

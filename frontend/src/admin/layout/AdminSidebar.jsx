@@ -15,7 +15,7 @@ import {
   PackageIcon,
 } from "../icons/index";
 import { useSidebar } from "../context/SidebarContext";
-import { useAuth } from "../../features/users/context/AuthContext";
+import { useAuth } from "../../shared/context/AuthContext";
 
 const navItems = [
   {
