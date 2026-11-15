@@ -23,10 +23,10 @@ const createDefaultAdmin = async (shouldDisconnect = true) => {
 
     // Default admin credentials (can be overridden by environment variables)
     const adminData = {
-      firstName: process.env.ADMIN_FIRST_NAME || 'System',
-      lastName: process.env.ADMIN_LAST_NAME || 'Administrator',
-      email: process.env.ADMIN_EMAIL || 'admin@exploreethiopia.com',
-      password: process.env.ADMIN_PASSWORD || 'admin123', // This will be hashed by the User model
+      firstName: 'Platform',
+      lastName: 'Administrator',
+      email: 'admin@guzo.com',
+      password: 'admin123', // This will be hashed by the User model
       role: 'admin',
       isActive: true,
       emailVerified: true,
