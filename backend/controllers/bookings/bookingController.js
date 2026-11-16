@@ -44,7 +44,7 @@ export const getBookingReceipt = async (req, res) => {
     const doc = new PDFDocument({ size: 'A4', margin: 50 });
     doc.pipe(res);
 
-    doc.fontSize(20).text('ExploreEthiopia - Payment Receipt', { align: 'center' });
+    doc.fontSize(20).text('Guzo - Payment Receipt', { align: 'center' });
     doc.moveDown();
 
     doc.fontSize(12).text(`Receipt #: ${booking._id}`);
