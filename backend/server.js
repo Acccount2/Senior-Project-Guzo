@@ -10,7 +10,6 @@ import { fileURLToPath } from "url";
 import passport from "passport";
 import setupPassport from "./config/passport.js";
 import createDefaultAdmin from './scripts/createAdmin.js';
-import stripeWebhook from "./routes/user_side/payments/stripeWebhook.js";
 
 dotenv.config();
 
