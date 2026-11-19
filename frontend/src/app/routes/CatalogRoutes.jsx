@@ -2,17 +2,17 @@ import React from "react";
 import { Routes, Route } from "react-router-dom";
 
 // Destination pages
-import Destinations from "../../pages/Destinations/Destinations";
-import DestinationDetail from "../../pages/DestinationDetail/DestinationDetail";
-import Categories from "../../pages/Categories/Categories";
-import CategoryDetail from "../../pages/CategoryDetail/CategoryDetail";
-import Locations from "../../pages/Locations/Locations";
-import LocationDetail from "../../pages/LocationDetail/LocationDetail";
+import Destinations from "../../user_side/Destinations/Destinations";
+import DestinationDetail from "../../user_side/DestinationDetail/DestinationDetail";
+import Categories from "../../user_side/Categories/Categories";
+import CategoryDetail from "../../user_side/CategoryDetail/CategoryDetail";
+import Locations from "../../user_side/Locations/Locations";
+import LocationDetail from "../../user_side/LocationDetail/LocationDetail";
 
 
 //tours pages
-import Tours from "../../pages/Tours/Tours";
-import TourDetail from "../../pages/TourDetail/TourDetail";
+import Tours from "../../user_side/Tours/Tours";
+import TourDetail from "../../user_side/TourDetail/TourDetail";
 
 function DestinationModule() {
   return (

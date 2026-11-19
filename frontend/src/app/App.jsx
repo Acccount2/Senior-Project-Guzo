@@ -3,37 +3,37 @@ import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import API from "../shared/api/api";
 
 // Pages
-import Home from "../pages/Home/Home";
-import Help from "../pages/Help/Help";
-import Privacy from "../pages/Privacy/Privacy";
-import Terms from "../pages/Terms/Terms";
+import Home from "../user_side/Home/Home";
+import Help from "../user_side/Help/Help";
+import Privacy from "../user_side/Privacy/Privacy";
+import Terms from "../user_side/Terms/Terms";
 import DestinationModule from "./routes/CatalogRoutes";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
-import AuthSuccess from "../pages/AuthSuccess/AuthSuccess";
-import ItineraryBuilder from "../pages/ItineraryBuilder/ItineraryBuilder";
-import PublicItineraryPage from '../pages/PublicItineraryPage/PublicItineraryPage';
+import AuthSuccess from "../user_side/AuthSuccess/AuthSuccess";
+import ItineraryBuilder from "../user_side/ItineraryBuilder/ItineraryBuilder";
+import PublicItineraryPage from '../user_side/PublicItineraryPage/PublicItineraryPage';
 
 // Admin
-import AdminRouter from "../admin/AdminRouter";
+import AdminRouter from "../admin_side/AdminRouter";
 
 // Components
 import Navbar from "./layout/Navbar";
-import About from "../pages/About/About";
+import About from "../user_side/About/About";
 import Footer from "./layout/Footer";
 import { AuthProvider } from "../shared/context/AuthContext";
 import ProtectedRoute from "./ProtectedRoute";
-import AuthPage from "../pages/AuthPage/AuthPage";
-import ProfilePage from "../pages/ProfilePage/ProfilePage";
-import ForgotPassword from "../pages/ForgotPassword/ForgotPassword";
-import ItineraryForm from "../pages/ItineraryBuilder/components/ItineraryForm";
-import ResetPassword from "../pages/ResetPassword/ResetPassword";
+import AuthPage from "../user_side/AuthPage/AuthPage";
+import ProfilePage from "../user_side/ProfilePage/ProfilePage";
+import ForgotPassword from "../user_side/ForgotPassword/ForgotPassword";
+import ItineraryForm from "../user_side/ItineraryBuilder/components/ItineraryForm";
+import ResetPassword from "../user_side/ResetPassword/ResetPassword";
 
 //Bookings
-import BookingPage from "../pages/BookingPage/BookingPage";
-import PaymentStatus from "../pages/PaymentStatus/PaymentStatus";
+import BookingPage from "../user_side/BookingPage/BookingPage";
+import PaymentStatus from "../user_side/PaymentStatus/PaymentStatus";
 
-import CulturalHeritageDetail from '../pages/CulturalHeritageDetail/CulturalHeritageDetail';
+import CulturalHeritageDetail from '../user_side/CulturalHeritageDetail/CulturalHeritageDetail';
 // import CulturalHighlights from './components/CulturalHighlights';
 
 function App() {
