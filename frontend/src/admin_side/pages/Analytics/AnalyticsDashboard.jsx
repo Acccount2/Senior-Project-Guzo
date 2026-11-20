@@ -1,3 +1,5 @@
+// Analytics dashboard page that visualizes revenue, bookings, users, and destination performance.
+
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -16,23 +18,29 @@ import PieChart from '../../components/charts/PieChart';
 import DateRangePicker from '../../components/ui/DateRangePicker';
 import { primary, info, warning, danger, violet, cyan } from '../../../shared/theme/colors.js';
 
+// Renders overview cards, trend charts, booking status, and a ranked list of destinations.
 const AnalyticsDashboard = () => {
+  // Loaded analytics payload plus loading and error flags for the request.
   const [analytics, setAnalytics] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  // Date range and grouping period that drive the analytics query.
   const [dateRange, setDateRange] = useState({
     startDate: new Date(new Date().getFullYear(), 0, 1),
     endDate: new Date()
   });
   const [period, setPeriod] = useState('month');
+  // Active tab and search term retained for dashboard filtering controls.
   const [activeTab, setActiveTab] = useState('overview');
   const [searchTerm, setSearchTerm] = useState('');
   const navigate = useNavigate();
 
+  // Refetch analytics whenever the date range or grouping period changes.
   useEffect(() => {
     fetchAnalytics();
   }, [dateRange, period]);
 
+  // Request dashboard metrics for the active range and period, storing results in state.
   const fetchAnalytics = async () => {
     try {
       setLoading(true);
@@ -41,7 +49,7 @@ const AnalyticsDashboard = () => {
         endDate: dateRange.endDate.toISOString(),
         period
       });
-      
+
       if (response.success) {
         setAnalytics(response.data);
       }
@@ -52,11 +60,13 @@ const AnalyticsDashboard = () => {
     }
   };
 
+  // Export the current analytics snapshot as a CSV file.
   const handleExport = () => {
     const csvContent = convertToCSV(analytics);
     downloadCSV(csvContent, `analytics-${new Date().toISOString().split('T')[0]}.csv`);
   };
 
+  // Flatten the overview metrics into a two column CSV string.
   const convertToCSV = (data) => {
     const headers = ['Metric', 'Value'];
     const rows = [
@@ -70,6 +80,7 @@ const AnalyticsDashboard = () => {
     return [headers, ...rows].map(row => row.join(',')).join('\n');
   };
 
+  // Trigger a browser download for the given text content and filename.
   const downloadCSV = (content, filename) => {
     const blob = new Blob([content], { type: 'text/csv' });
     const url = window.URL.createObjectURL(blob);
@@ -80,30 +91,28 @@ const AnalyticsDashboard = () => {
     window.URL.revokeObjectURL(url);
   };
 
+  // Open the destination detail page on a name match, otherwise open the list with a search term.
   const handleDestinationClick = async (destinationName) => {
     try {
-      // First try to find the destination by name from the backend
       const response = await analyticsApi.searchDestinationByName(destinationName);
-      
+
       if (response.success && response.data && response.data._id) {
-        // If found, navigate to the destination details
         navigate(`/admin/destinations/${response.data._id}`, {
           state: { destinationName }
         });
       } else {
-        // If not found, navigate to destinations list with search term
         navigate('/admin/destinations', {
           state: { searchTerm: destinationName }
         });
       }
     } catch (error) {
-      // Fallback: navigate to destinations list with search term
       navigate('/admin/destinations', {
         state: { searchTerm: destinationName }
       });
     }
   };
 
+  // Navigate to the full destinations list.
   const handleViewAllDestinations = () => {
     navigate('/admin/destinations');
   };
@@ -143,6 +152,7 @@ const AnalyticsDashboard = () => {
 
   const { overview, revenueTrend, bookingStatus, popularDestinations, userGrowth, categories } = analytics;
   const bookingStatusData = Object.entries(bookingStatus).map(([name, value]) => ({ name, value }));
+  // Resolve a display color for a booking status label.
   const statusColor = (name) => {
     const key = String(name || '').toLowerCase();
     const map = {
@@ -161,7 +171,6 @@ const AnalyticsDashboard = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100">
-      {/* Header */}
       <div className="bg-white/80 backdrop-blur-sm border-b border-neutral-200/60 px-8 py-6 sticky top-0 z-10">
         <div className="flex items-center justify-between">
           <div>
@@ -174,16 +183,6 @@ const AnalyticsDashboard = () => {
             <div className="bg-white rounded-xl shadow-sm border border-neutral-200/60 p-2">
               <DateRangePicker value={dateRange} onChange={setDateRange} />
             </div>
-            {/* <select
-              value={period}
-              onChange={(e) => setPeriod(e.target.value)}
-              className="px-4 py-2 border border-neutral-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 bg-white shadow-sm"
-            >
-              <option value="day">Daily</option>
-              <option value="week">Weekly</option>
-              <option value="month">Monthly</option>
-              <option value="year">Yearly</option>
-            </select> */}
             <button
               onClick={fetchAnalytics}
               className="p-3 bg-white rounded-xl shadow-sm border border-neutral-200/60 hover:bg-neutral-50 transition-all duration-200 hover:scale-105"
@@ -199,27 +198,9 @@ const AnalyticsDashboard = () => {
             </button>
           </div>
         </div>
-        
-        {/* Navigation Tabs */}
-        {/* <div className="flex space-x-1 mt-6 bg-neutral-100 rounded-xl p-1 w-max">
-          {['overview', 'revenue', 'bookings', 'users', 'destinations'].map((tab) => (
-            <button
-              key={tab}
-              onClick={() => setActiveTab(tab)}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
-                activeTab === tab
-                  ? 'bg-white text-primary-600 shadow-sm'
-                  : 'text-neutral-600 hover:text-neutral-900'
-              }`}
-            >
-              {tab.charAt(0).toUpperCase() + tab.slice(1)}
-            </button>
-          ))}
-        </div> */}
       </div>
 
       <div className="p-8 space-y-8">
-        {/* Overview Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           <StatCard
             title="Total Revenue"
@@ -255,9 +236,7 @@ const AnalyticsDashboard = () => {
           />
         </div>
 
-        {/* Main Charts Grid */}
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-          {/* Revenue Trend Chart */}
           <div className="xl:col-span-2 bg-white rounded-2xl shadow-lg border border-neutral-200/60 p-6">
             <div className="flex items-center justify-between mb-6">
               <div className="flex items-center space-x-3">
@@ -289,9 +268,7 @@ const AnalyticsDashboard = () => {
             />
           </div>
 
-          {/* Right Sidebar - Quick Stats */}
           <div className="space-y-6">
-            {/* Booking Status */}
             <div className="bg-white rounded-2xl shadow-lg border border-neutral-200/60 p-6">
               <div className="flex items-center justify-between mb-6">
                 <div className="flex items-center space-x-3">
@@ -313,7 +290,6 @@ const AnalyticsDashboard = () => {
               </div>
             </div>
 
-            {/* Performance Metrics (functional) */}
             <div className="bg-white rounded-2xl shadow-lg border border-neutral-200/60 p-6">
               <h3 className="text-lg font-semibold text-neutral-900 mb-4">Performance Metrics</h3>
               {(() => {
@@ -356,9 +332,7 @@ const AnalyticsDashboard = () => {
           </div>
         </div>
 
-        {/* Second Row - User Growth & Popular Destinations */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* User Growth Chart */}
           <div className="bg-white rounded-2xl shadow-lg border border-neutral-200/60 p-6">
             <div className="flex items-center justify-between mb-6">
               <div className="flex items-center space-x-3">
@@ -384,7 +358,6 @@ const AnalyticsDashboard = () => {
             />
           </div>
 
-          {/* Popular Destinations - FIXED CLICKABLE VERSION */}
           <div className="bg-white rounded-2xl shadow-lg border border-neutral-200/60 p-6">
             <div className="flex items-center justify-between mb-6">
               <div className="flex items-center space-x-3">
@@ -403,121 +376,110 @@ const AnalyticsDashboard = () => {
 
             <div className="space-y-4">
               {popularDestinations
-                // Frontend-only safeguard: hide truly unnamed items
                 .filter(item => (item.destination?.name || item.destinationName || item.tourName))
                 .slice(0, 5)
                 .map((item, index) => {
-                const percentage = (item.bookings / (popularDestinations[0]?.bookings || 1)) * 100;
-                const avgRevenuePerBooking = Math.round(item.revenue / item.bookings);
-                const destinationName = item.destination?.name || item.destinationName || item.tourName || 'Archived Destination';
-                
-                return (
-                  <div 
-                    key={index} 
-                    className="group relative p-5 bg-gradient-to-r from-white to-neutral-50 rounded-xl border border-neutral-200/60 hover:border-primary-200 hover:shadow-md transition-all duration-200 cursor-pointer"
-                    onClick={() => handleDestinationClick(destinationName)}
-                    title={`View details for ${destinationName}`}
-                  >
-                    <div className="flex items-start justify-between space-x-4">
-                      {/* Left Side - Rank and Info */}
-                      <div className="flex items-start space-x-4 flex-1 min-w-0">
-                        {/* Rank Badge */}
-                        <div className={`relative w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 ${
-                          index === 0 ? 'bg-gradient-to-r from-yellow-400 to-orange-400 shadow-lg' :
-                          index === 1 ? 'bg-gradient-to-r from-neutral-400 to-neutral-500 shadow-md' :
-                          index === 2 ? 'bg-gradient-to-r from-warning-600 to-warning-700 shadow' :
-                          'bg-gradient-to-r from-primary-400 to-teal-500'
-                        }`}>
-                          <span className="text-sm font-bold text-white">{index + 1}</span>
-                          {index === 0 && (
-                            <Crown className="absolute -top-1 -right-1 h-4 w-4 text-yellow-300" />
-                          )}
+                  const percentage = (item.bookings / (popularDestinations[0]?.bookings || 1)) * 100;
+                  const avgRevenuePerBooking = Math.round(item.revenue / item.bookings);
+                  const destinationName = item.destination?.name || item.destinationName || item.tourName || 'Archived Destination';
+
+                  return (
+                    <div
+                      key={index}
+                      className="group relative p-5 bg-gradient-to-r from-white to-neutral-50 rounded-xl border border-neutral-200/60 hover:border-primary-200 hover:shadow-md transition-all duration-200 cursor-pointer"
+                      onClick={() => handleDestinationClick(destinationName)}
+                      title={`View details for ${destinationName}`}
+                    >
+                      <div className="flex items-start justify-between space-x-4">
+                        <div className="flex items-start space-x-4 flex-1 min-w-0">
+                          <div className={`relative w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 ${
+                            index === 0 ? 'bg-gradient-to-r from-yellow-400 to-orange-400 shadow-lg' :
+                            index === 1 ? 'bg-gradient-to-r from-neutral-400 to-neutral-500 shadow-md' :
+                            index === 2 ? 'bg-gradient-to-r from-warning-600 to-warning-700 shadow' :
+                            'bg-gradient-to-r from-primary-400 to-teal-500'
+                          }`}>
+                            <span className="text-sm font-bold text-white">{index + 1}</span>
+                            {index === 0 && (
+                              <Crown className="absolute -top-1 -right-1 h-4 w-4 text-yellow-300" />
+                            )}
+                          </div>
+
+                          <div className="flex-1 min-w-0">
+                            <div className="flex flex-col sm:flex-row sm:items-center sm:space-x-3 mb-2">
+                              <h4 className="text-lg font-semibold text-neutral-900 truncate group-hover:text-primary-700 transition-colors">
+                                {destinationName}
+                              </h4>
+                              <span className="px-2 py-1 bg-purple-100 text-purple-700 text-xs font-medium rounded-full whitespace-nowrap flex-shrink-0 mt-1 sm:mt-0">
+                                {item.destination?.tour || item.tourName || 'Tour'}
+                              </span>
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-4 text-sm text-neutral-600">
+                              <div className="flex items-center space-x-1 bg-info-50 px-2 py-1 rounded-lg">
+                                <Users className="h-3 w-3 text-info-500" />
+                                <span className="font-medium">{item.bookings} bookings</span>
+                              </div>
+                              <div className="flex items-center space-x-1 bg-success-50 px-2 py-1 rounded-lg">
+                                <TrendingUp className="h-3 w-3 text-success-500" />
+                                <span className="font-medium">${item.revenue.toLocaleString()}</span>
+                              </div>
+                              <div className="flex items-center space-x-1 bg-orange-50 px-2 py-1 rounded-lg">
+                                <DollarSign className="h-3 w-3 text-orange-500" />
+                                <span className="font-medium">${avgRevenuePerBooking.toLocaleString()}/booking</span>
+                              </div>
+                            </div>
+
+                            <div className="mt-3">
+                              <div className="flex items-center justify-between text-xs text-neutral-500 mb-1">
+                                <span>Popularity</span>
+                                <span>{Math.round(percentage)}% of top destination</span>
+                              </div>
+                              <div className="w-full bg-neutral-200 rounded-full h-2">
+                                <div
+                                  className="bg-gradient-to-r from-primary-400 to-teal-500 h-2 rounded-full transition-all duration-500"
+                                  style={{ width: `${percentage}%` }}
+                                />
+                              </div>
+                            </div>
+                          </div>
                         </div>
 
-                        {/* Destination Info */}
-                        <div className="flex-1 min-w-0">
-                          <div className="flex flex-col sm:flex-row sm:items-center sm:space-x-3 mb-2">
-                            <h4 className="text-lg font-semibold text-neutral-900 truncate group-hover:text-primary-700 transition-colors">
-                              {destinationName}
-                            </h4>
-                            <span className="px-2 py-1 bg-purple-100 text-purple-700 text-xs font-medium rounded-full whitespace-nowrap flex-shrink-0 mt-1 sm:mt-0">
-                              {item.destination?.tour || item.tourName || 'Tour'}
-                            </span>
-                          </div>
-                          
-                          {/* Stats Row */}
-                          <div className="flex flex-wrap items-center gap-4 text-sm text-neutral-600">
-                            <div className="flex items-center space-x-1 bg-info-50 px-2 py-1 rounded-lg">
-                              <Users className="h-3 w-3 text-info-500" />
-                              <span className="font-medium">{item.bookings} bookings</span>
-                            </div>
-                            <div className="flex items-center space-x-1 bg-success-50 px-2 py-1 rounded-lg">
-                              <TrendingUp className="h-3 w-3 text-success-500" />
-                              <span className="font-medium">${item.revenue.toLocaleString()}</span>
-                            </div>
-                            <div className="flex items-center space-x-1 bg-orange-50 px-2 py-1 rounded-lg">
-                              <DollarSign className="h-3 w-3 text-orange-500" />
-                              <span className="font-medium">${avgRevenuePerBooking.toLocaleString()}/booking</span>
-                            </div>
+                        <div className="flex flex-col items-end flex-shrink-0 ml-4 space-y-2">
+                          <div className="text-right mb-2">
+                            <p className="text-xl font-bold text-primary-700 whitespace-nowrap">
+                              ${item.revenue.toLocaleString()}
+                            </p>
+                            <p className="text-xs text-neutral-500 mt-1">Total Revenue</p>
                           </div>
 
-                          {/* Progress Bar */}
-                          <div className="mt-3">
-                            <div className="flex items-center justify-between text-xs text-neutral-500 mb-1">
-                              <span>Popularity</span>
-                              <span>{Math.round(percentage)}% of top destination</span>
-                            </div>
-                            <div className="w-full bg-neutral-200 rounded-full h-2">
-                              <div 
-                                className="bg-gradient-to-r from-primary-400 to-teal-500 h-2 rounded-full transition-all duration-500"
-                                style={{ width: `${percentage}%` }}
-                              />
-                            </div>
+                          <div className={`px-2 py-1 rounded-full text-xs font-semibold ${
+                            index < 2 ? 'bg-primary-100 text-primary-700' : 'bg-neutral-100 text-neutral-700'
+                          }`}>
+                            {index < 2 ? '🔥 Top Performer' : '📈 Growing'}
                           </div>
+
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleDestinationClick(destinationName);
+                            }}
+                            className="flex items-center space-x-1 text-xs text-primary-600 hover:text-primary-700 font-medium p-1"
+                          >
+                            <span>View Details</span>
+                            <ExternalLink className="h-3 w-3" />
+                          </button>
                         </div>
                       </div>
 
-                      {/* Right Side - Revenue and Action */}
-                      <div className="flex flex-col items-end flex-shrink-0 ml-4 space-y-2">
-                        <div className="text-right mb-2">
-                          <p className="text-xl font-bold text-primary-700 whitespace-nowrap">
-                            ${item.revenue.toLocaleString()}
-                          </p>
-                          <p className="text-xs text-neutral-500 mt-1">Total Revenue</p>
-                        </div>
-                        
-                        {/* Growth Indicator */}
-                        <div className={`px-2 py-1 rounded-full text-xs font-semibold ${
-                          index < 2 ? 'bg-primary-100 text-primary-700' : 'bg-neutral-100 text-neutral-700'
-                        }`}>
-                          {index < 2 ? '🔥 Top Performer' : '📈 Growing'}
-                        </div>
-
-                        {/* View Details Button */}
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleDestinationClick(destinationName);
-                          }}
-                          className="flex items-center space-x-1 text-xs text-primary-600 hover:text-primary-700 font-medium p-1"
-                        >
-                          <span>View Details</span>
-                          <ExternalLink className="h-3 w-3" />
-                        </button>
-                      </div>
+                      <div className="absolute inset-0 bg-gradient-to-r from-primary-50 to-teal-50 opacity-0 group-hover:opacity-100 rounded-xl transition-opacity duration-200 -z-10" />
                     </div>
-
-                    {/* Hover effect background */}
-                    <div className="absolute inset-0 bg-gradient-to-r from-primary-50 to-teal-50 opacity-0 group-hover:opacity-100 rounded-xl transition-opacity duration-200 -z-10" />
-                  </div>
-                );
-              })}
+                  );
+                })}
             </div>
 
-            {/* View All Footer */}
             {popularDestinations.length > 5 && (
               <div className="mt-6 pt-4 border-t border-neutral-200/60">
-                <button 
+                <button
                   onClick={handleViewAllDestinations}
                   className="w-full text-center text-primary-600 hover:text-primary-700 font-medium text-sm flex items-center justify-center space-x-2 group"
                 >
@@ -529,74 +491,7 @@ const AnalyticsDashboard = () => {
           </div>
         </div>
 
-        {/* Third Row - Categories & Additional Stats */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {/* Categories Distribution */}
-          {/* <div className="bg-white rounded-2xl shadow-lg border border-neutral-200/60 p-6">
-            <div className="flex items-center justify-between mb-6">
-              <h3 className="text-lg font-semibold text-neutral-900">Destinations by Category</h3>
-              <Globe className="h-5 w-5 text-info-500" />
-            </div>
-            <div className="space-y-4">
-              {categories.map((category) => (
-                <div key={category.name} className="flex items-center justify-between p-3 bg-gradient-to-r from-neutral-50 to-white rounded-xl">
-                  <div className="flex items-center space-x-3">
-                    <div className="w-10 h-10 bg-info-100 rounded-xl flex items-center justify-center">
-                      <span className="text-lg">📌</span>
-                    </div>
-                    <span className="font-medium text-neutral-900">{category.name}</span>
-                  </div>
-                  <span className="bg-info-100 text-info-700 px-3 py-1 rounded-full text-sm font-semibold">
-                    {category.count}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div> */}
-
-          {/* Quick Stats */}
-          {/* <div className="bg-white rounded-2xl shadow-lg border border-neutral-200/60 p-6">
-            <h3 className="text-lg font-semibold text-neutral-900 mb-6">Business Overview</h3>
-            <div className="space-y-4">
-              {[
-                { icon: Sparkles, label: 'Featured Destinations', value: overview.featuredDestinations, color: 'text-yellow-600' },
-                { icon: MapPin, label: 'Total Destinations', value: overview.totalDestinations, color: 'text-primary-600' },
-                { icon: Package, label: 'Total Tours', value: overview.totalTours, color: 'text-info-600' },
-                { icon: Star, label: 'Average Rating', value: '4.8/5', color: 'text-orange-600' }
-              ].map((stat, index) => (
-                <div key={index} className="flex items-center justify-between p-3 bg-gradient-to-r from-neutral-50 to-white rounded-xl">
-                  <div className="flex items-center space-x-3">
-                    <stat.icon className={`h-5 w-5 ${stat.color}`} />
-                    <span className="text-neutral-600">{stat.label}</span>
-                  </div>
-                  <span className="font-semibold text-neutral-900">{stat.value}</span>
-                </div>
-              ))}
-            </div>
-          </div> */}
-
-          {/* System Health */}
-          {/* <div className="bg-white rounded-2xl shadow-lg border border-neutral-200/60 p-6">
-            <h3 className="text-lg font-semibold text-neutral-900 mb-6">System Health</h3>
-            <div className="space-y-4">
-              {[
-                { icon: Zap, label: 'Uptime', value: '99.9%', color: 'bg-primary-100 text-primary-700' },
-                { icon: Rocket, label: 'Performance', value: 'Excellent', color: 'bg-info-100 text-info-700' },
-                { icon: Shield, label: 'Security', value: 'Protected', color: 'bg-success-100 text-success-700' },
-                { icon: Heart, label: 'User Satisfaction', value: '94%', color: 'bg-pink-100 text-pink-700' }
-              ].map((metric, index) => (
-                <div key={index} className="flex items-center justify-between p-3 bg-gradient-to-r from-neutral-50 to-white rounded-xl">
-                  <div className="flex items-center space-x-3">
-                    <metric.icon className="h-5 w-5 text-neutral-600" />
-                    <span className="text-neutral-600">{metric.label}</span>
-                  </div>
-                  <span className={`px-3 py-1 rounded-full text-sm font-semibold ${metric.color}`}>
-                    {metric.value}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div> */}
         </div>
       </div>
     </div>

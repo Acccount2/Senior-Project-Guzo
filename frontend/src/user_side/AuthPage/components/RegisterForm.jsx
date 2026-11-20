@@ -7,7 +7,7 @@ import { useAuth } from "../../../shared/context/AuthContext";
 import axios from "axios";
 import api from "../../../shared/api/api";
 
-// Lightweight list of nationalities/countries for the dropdown
+// Small static list of nationalities used to populate the nationality dropdown.
 const NATIONALITIES = [
   "Afghan","Albanian","Algerian","American","Andorran","Angolan","Antiguan and Barbudan","Argentine",
   "Armenian","Australian","Austrian","Azerbaijani","Bahamian","Bahraini","Bangladeshi","Barbadian",
@@ -35,7 +35,7 @@ const NATIONALITIES = [
   "Venezuelan","Vietnamese","Yemeni","Zambian","Zimbabwean"
 ];
 
-// Map nationality to international calling code without duplicate key warnings
+// Pairs each nationality with a calling code. An array of pairs avoids duplicate key warnings.
 const COUNTRY_CODE_BY_NATIONALITY_ENTRIES = [
   ["Afghan", "+93"],
   ["Albanian", "+355"],
@@ -275,7 +275,7 @@ const schema = yup.object({
     .optional()
     .test("valid-phone", "Enter a valid phone number", (val) => {
       if (!val) return true;
-      // Accepts E.164 or common local formats with spaces/dashes/parentheses
+      // Accepts E.164 or common local formats that use spaces, dashes or parentheses.
       const cleaned = val.replace(/[\s()-]/g, "");
       return /^\+?[0-9]{7,15}$/.test(cleaned);
     })
@@ -291,11 +291,13 @@ const schema = yup.object({
     .oneOf([true], "You must accept the Terms of Service and Privacy Policy"),
 });
 
+// Registration form. Collects account details, submits them for a temp user and then shows a verification step.
 export const RegisterForm = ({ onSwitchToLogin }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
+  // State for the two step flow where a temp user id is confirmed with an emailed code.
   const [verificationStep, setVerificationStep] = useState(false);
   const [userId, setUserId] = useState(null);
   const [code, setCode] = useState("");
@@ -318,26 +320,29 @@ export const RegisterForm = ({ onSwitchToLogin }) => {
   });
 
   const nationalityValue = watch("nationality");
+
+  // Keeps the phone field prefixed with the calling code that matches the chosen nationality.
   useEffect(() => {
     if (!nationalityValue) return;
     const code = COUNTRY_CODE_BY_NATIONALITY[nationalityValue];
     if (!code) return;
     const current = (watch("phone") || "").trim();
-    // If empty, just set the code
+    // When the field is empty just insert the calling code.
     if (!current) {
       setValue("phone", `${code} `.trim(), { shouldValidate: true, shouldDirty: true });
       return;
     }
-    // If starts with +, replace any existing +<digits> prefix with the new code
+    // When the value already starts with a plus, swap the old code for the new one.
     if (current.startsWith("+")) {
       const rest = current.replace(/^\+\d+\s*/, "");
       setValue("phone", `${code} ${rest}`.trim(), { shouldValidate: true, shouldDirty: true });
       return;
     }
-    // Otherwise, treat as local and prefix with code
+    // Otherwise the value is local so prepend the calling code.
     setValue("phone", `${code} ${current}`.trim(), { shouldValidate: true, shouldDirty: true });
   }, [nationalityValue]);
 
+  // Sends the account details to the temp registration endpoint and moves to the verification step.
   const onSubmit = async (data) => {
     setIsLoading(true);
     try {
@@ -352,7 +357,7 @@ export const RegisterForm = ({ onSwitchToLogin }) => {
     }
   };
   
-  // Verify code
+  // Confirms the emailed code against the temp user id and closes the verification step on success.
   const handleVerifyCode = async () => {
     setIsLoading(true);
     try {
@@ -368,7 +373,7 @@ export const RegisterForm = ({ onSwitchToLogin }) => {
 
   return (
     <div className="min-h-screen flex pt-18 md:pt-16">
-      {/* Left side - Hero Image */}
+      {/* Decorative hero image column shown only on large screens. */}
       <div className="hidden lg:block lg:flex-1 relative">
         <div className="absolute inset-0 bg-gradient-to-br from-primary-500/20 to-teal-600/20 z-10" />
         <img
@@ -384,7 +389,7 @@ export const RegisterForm = ({ onSwitchToLogin }) => {
         </div>
       </div>
 
-      {/* Right side - Form */}
+      {/* Form column. Shows the signup form first and the verification step afterwards. */}
       <div className="flex-1 flex items-center justify-center px-4 sm:px-6 lg:px-8 py-10 sm:py-14 bg-white">
         <div className="max-w-md w-full space-y-8">
           <div className="text-center">
@@ -646,7 +651,7 @@ export const RegisterForm = ({ onSwitchToLogin }) => {
             </form>
           ) : (
 
-            // Verification Step
+            // Second step where the user types the code sent to their email.
             <div className="mt-4">
               <label className="block text-sm font-medium text-neutral-700 mb-2">Enter Verification Code</label>
               <input

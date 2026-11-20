@@ -2,16 +2,17 @@ import React, { useState } from "react";
 import { ProfileHeader } from "./components/ProfileHeader";
 import { ProfileTabs } from "./components/ProfileTabs";
 import { PersonalInfo } from "./components/PersonalInfo";
-//import { TravelPreferences } from "./components/TravelPreferences";
 import { FavoriteDestinations } from "./components/FavoriteDestinations";
 import { SecuritySettings } from "./components/SecuritySettiings";
 import {BookingSummary} from "./components/BookingSummary";
 import ItineraryBuilder from '../ItineraryBuilder/ItineraryBuilder';
 import FeedbackForm from "./components/FeedbackForm";
 
+// Profile page shell. Renders the header, the tab navigation and the panel that matches the active tab.
 export const ProfilePage = () => {
   const [activeTab, setActiveTab] = useState("personal");
 
+  // Maps the active tab id to the panel component that should be visible.
   const renderTabContent = () => {
     switch (activeTab) {
       case "personal":
