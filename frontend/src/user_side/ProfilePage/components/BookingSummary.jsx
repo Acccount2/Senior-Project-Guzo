@@ -5,14 +5,16 @@ import { Separator } from "../../../shared/ui/vendor/paymentUi/ui/separator.jsx"
 import { Badge } from "../../../shared/ui/vendor/paymentUi/ui/badge.jsx";
 import { Calendar, Users, Tag, MapPin, Receipt, RefreshCw, Filter, X } from "lucide-react";
 
+// Bookings panel. Loads the current user bookings, offers status and date filters and exposes receipt and refund actions.
 export const BookingSummary = () => {
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState('all');
-  const [dateField, setDateField] = useState('departure'); // 'departure' | 'paidAt' | 'createdAt'
+  const [dateField, setDateField] = useState('departure');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
 
+  // Loads the bookings once on mount and clears the list on failure.
   useEffect(() => {
     const load = async () => {
       try {
@@ -33,6 +35,7 @@ export const BookingSummary = () => {
     load();
   }, []);
 
+  // Reloads the bookings on demand so the user can pull fresh data from the refresh button.
   const handleRefresh = async () => {
     setLoading(true);
     try {
@@ -51,6 +54,7 @@ export const BookingSummary = () => {
     }
   };
 
+  // Allows a refund only for paid bookings whose payment is no older than three days.
   const canRefund = (b) => {
     if (b.status !== 'paid' || !b.paidAt) return false;
     const paidAt = new Date(b.paidAt).getTime();
@@ -58,8 +62,9 @@ export const BookingSummary = () => {
     return Date.now() - paidAt <= threeDaysMs;
   };
 
+  // Opens a receipt. Paid bookings use the client receipt view and everything else falls back to the server PDF.
   const handleDownloadReceipt = async (b) => {
-    // Prefer the same formatting as PaymentStatus: client-generated PDF from receipt view
+    // Prefer the same formatting as PaymentStatus by having the receipt view build the PDF on the client.
     if (b?.tx_ref && b.status === 'paid') {
       const baseUrl = import.meta.env.VITE_PUBLIC_BASE_URL || window.location.origin;
       const url = `${baseUrl}/payment-status?tx_ref=${encodeURIComponent(b.tx_ref)}&view=pdf`;
@@ -67,7 +72,7 @@ export const BookingSummary = () => {
       return;
     }
 
-    // Fallback to server-generated PDF
+    // Fallback to the server generated PDF.
     try {
       const base = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001/api';
       const res = await fetch(`${base}/bookings/${b._id}/receipt`, {
@@ -113,6 +118,7 @@ export const BookingSummary = () => {
     }
   };
 
+  // Confirms with the user and posts a refund request, then reloads the list on success.
   const handleRequestRefund = async (b) => {
     if (!canRefund(b)) return;
     if (!confirm('Request refund for this booking?')) return;
@@ -134,6 +140,7 @@ export const BookingSummary = () => {
     }
   };
 
+  // Maps a booking status to the badge variant used for its color.
   const statusVariant = (status) => {
     switch ((status || '').toLowerCase()) {
       case 'paid':
@@ -150,13 +157,14 @@ export const BookingSummary = () => {
     }
   };
 
+  // Parses a date input value as local time so the calendar day does not shift across time zones.
   const parseLocalDate = (str) => {
-    // Parse YYYY-MM-DD as local time to avoid timezone shift
     const [y, m, d] = (str || '').split('-').map(Number);
     if (!y || !m || !d) return null;
     return new Date(y, m - 1, d, 0, 0, 0, 0);
   };
 
+  // Checks whether a date falls inside the selected from and to range, including the whole final day.
   const inDateRange = (d) => {
     if (!d) return false;
     const date = d instanceof Date ? d : new Date(d);
@@ -167,15 +175,15 @@ export const BookingSummary = () => {
     if (dateTo) {
       const to = parseLocalDate(dateTo);
       if (to) {
-        to.setHours(23, 59, 59, 999); // inclusive end of day
+        to.setHours(23, 59, 59, 999);
         if (date > to) return false;
       }
     }
     return true;
   };
 
+  // Applies the selected status and the selected date field range to the booking list.
   const filteredBookings = bookings.filter((b) => {
-    // Status filter
     const s = (b.status || '').toLowerCase();
     const matchesStatus =
       statusFilter === 'all' ||
@@ -183,7 +191,6 @@ export const BookingSummary = () => {
       (statusFilter === 'refunded' && s === 'refunded') ||
       (statusFilter === 'pending' && s !== 'paid' && s !== 'refunded');
 
-    // Date filter by selected field
     let targetDate = null;
     if (dateField === 'departure') targetDate = b?.departure?.date ? new Date(b.departure.date) : null;
     else if (dateField === 'paidAt') targetDate = b?.paidAt ? new Date(b.paidAt) : null;
@@ -193,6 +200,7 @@ export const BookingSummary = () => {
     return matchesStatus && matchesDate;
   });
 
+  // Summary counts derived from the currently filtered list.
   const total = filteredBookings.length;
   const paid = filteredBookings.filter(b => (b.status || '').toLowerCase() === 'paid').length;
   const refunded = filteredBookings.filter(b => (b.status || '').toLowerCase() === 'refunded').length;
@@ -264,7 +272,7 @@ export const BookingSummary = () => {
         </div>
       </div>
 
-      {/* Filters */}
+      {/* Filter row for status, the date field and the from and to dates, plus a clear button. */}
       <div className="mb-3 flex flex-col sm:flex-row gap-2 items-stretch sm:items-end">
         <div className="flex-1">
           <label className="block text-xs text-neutral-600 mb-1">Status</label>
@@ -289,8 +297,6 @@ export const BookingSummary = () => {
             onChange={(e) => setDateField(e.target.value)}
             className="pl-3 pr-3 py-2 border border-neutral-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
           >
-            {/* <option value="departure">Departure date</option> */}
-            {/* <option value="paidAt">Payment date</option> */}
             <option value="createdAt">Booking date</option>
           </select>
         </div>

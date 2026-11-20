@@ -1,3 +1,5 @@
+// Admin destination management page with listing, filters, stats, bulk actions, and a detail modal.
+
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
@@ -8,34 +10,37 @@ import Modal, { ConfirmationModal } from '../../components/ui/Modal';
 import { PlusIcon, EditIcon, DeleteIcon, ViewIcon, FilterIcon, SearchIcon, DownloadIcon, UploadIcon, MapPinIcon, StarIcon, EyeIcon, CalendarIcon, TagIcon, CheckIcon, XMarkIcon, RefreshIcon } from '../../icons/index';
 import { destinationsApi, adminDestinationsApi, categoriesApi } from '../../../shared/api/api';
 
+// Renders the destination table along with its filters, summary cards, and dialogs.
 const DestinationManagement = () => {
   const navigate = useNavigate();
-  
-  // State
+
+  // Core list data and categories used by the table and the filter dropdown.
   const [destinations, setDestinations] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [statsLoading, setStatsLoading] = useState(true);
+  // Search, category filter, and row selection for the table.
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
   const [selectedDestinations, setSelectedDestinations] = useState([]);
+  // Visibility flags and loading flags for the various dialogs and bulk actions.
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [destinationToDelete, setDestinationToDelete] = useState(null);
   const [showBulkActions, setShowBulkActions] = useState(false);
   const [bulkActionLoading, setBulkActionLoading] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const [updatingFeatured, setUpdatingFeatured] = useState(null);
-  
-  // View modal state
+
+  // View modal state for the read only destination preview.
   const [showViewModal, setShowViewModal] = useState(false);
   const [viewingDestination, setViewingDestination] = useState(null);
 
-  // Pagination
+  // Paging controls for the table query and the pager component.
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [totalItems, setTotalItems] = useState(0);
 
-  // Stats
+  // Aggregate counters for the summary cards.
   const [stats, setStats] = useState({
     total: 0,
     active: 0,
@@ -43,7 +48,7 @@ const DestinationManagement = () => {
     byCategory: {}
   });
 
-  // Filters
+  // Boolean filters plus sorting options for the list query.
   const [filters, setFilters] = useState({
     isActive: '',
     region: '',
@@ -52,13 +57,14 @@ const DestinationManagement = () => {
     sortOrder: 'desc'
   });
 
-  // Fetch data on initial load and when pagination/search changes
+  // Load destinations, categories, and stats whenever paging, search, category, or filters change.
   useEffect(() => {
     fetchDestinations();
     fetchCategories();
     fetchStats();
   }, [currentPage, itemsPerPage, searchTerm, selectedCategory, filters]);
 
+  // Load the destination list for the current page using the active filters.
   const fetchDestinations = async () => {
     try {
       setLoading(true);
@@ -71,7 +77,7 @@ const DestinationManagement = () => {
       };
 
       const response = await adminDestinationsApi.getAll(params);
-      
+
       if (response.success) {
         setDestinations(response.data.destinations || response.data);
         setTotalItems(response.data.total || response.data.length);
@@ -84,6 +90,7 @@ const DestinationManagement = () => {
     }
   };
 
+  // Load the category options used by the filter dropdown.
   const fetchCategories = async () => {
     try {
       const response = await categoriesApi.getAll();
@@ -95,6 +102,7 @@ const DestinationManagement = () => {
     }
   };
 
+  // Compute the summary counters from a large destination fetch.
   const fetchStats = async () => {
     try {
       setStatsLoading(true);
@@ -120,7 +128,7 @@ const DestinationManagement = () => {
     }
   };
 
-  // Handlers
+  // Delete one destination then refresh the list.
   const handleDeleteDestination = async (id) => {
     try {
       await adminDestinationsApi.delete(id);
@@ -134,6 +142,7 @@ const DestinationManagement = () => {
     }
   };
 
+  // Fetch one destination and open the read only preview dialog.
   const handleViewDestination = async (id) => {
     try {
       const res = await adminDestinationsApi.getById(id);
@@ -149,7 +158,7 @@ const DestinationManagement = () => {
     }
   };
 
-
+  // Delete every selected destination then clear the selection.
   const handleBulkDelete = async () => {
     try {
       setBulkActionLoading(true);
@@ -168,11 +177,12 @@ const DestinationManagement = () => {
     }
   };
 
+  // Set the active flag of every selected destination then refresh the list and stats.
   const handleBulkStatusUpdate = async (status) => {
     try {
       setBulkActionLoading(true);
       await Promise.all(
-        selectedDestinations.map(id => 
+        selectedDestinations.map(id =>
           adminDestinationsApi.update(id, { isActive: status })
         )
       );
@@ -189,39 +199,39 @@ const DestinationManagement = () => {
     }
   };
 
+  // Flip the featured flag of one destination, patch local state, and refresh stats.
   const handleToggleFeatured = async (destination) => {
-  try {
-    setUpdatingFeatured(destination._id);
-    
-    const response = await adminDestinationsApi.toggleFeatured(destination._id);
-    
-    if (response.success) {
-      toast.success(response.message);
-      
-      // Update local state
-      setDestinations(prevDestinations => 
-        prevDestinations.map(dest => 
-          dest._id === destination._id 
-            ? { ...dest, isFeatured: !dest.isFeatured }
-            : dest
-        )
-      );
-      
-      // Refresh stats
-      fetchStats();
-    }
-  } catch (error) {
-    toast.error(error.response?.data?.message || 'Error updating featured status');
-  } finally {
-    setUpdatingFeatured(null);
-  }
-};
+    try {
+      setUpdatingFeatured(destination._id);
 
+      const response = await adminDestinationsApi.toggleFeatured(destination._id);
+
+      if (response.success) {
+        toast.success(response.message);
+
+        setDestinations(prevDestinations =>
+          prevDestinations.map(dest =>
+            dest._id === destination._id
+              ? { ...dest, isFeatured: !dest.isFeatured }
+              : dest
+          )
+        );
+
+        fetchStats();
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Error updating featured status');
+    } finally {
+      setUpdatingFeatured(null);
+    }
+  };
+
+  // Flip the active flag of one destination then refresh the list and stats.
   const handleToggleActive = async (destination) => {
     try {
       const newActiveStatus = !destination.isActive;
-      await adminDestinationsApi.update(destination._id, { 
-        isActive: newActiveStatus 
+      await adminDestinationsApi.update(destination._id, {
+        isActive: newActiveStatus
       });
       toast.success(`Destination ${newActiveStatus ? 'activated' : 'deactivated'} successfully`);
       fetchDestinations();
@@ -232,8 +242,8 @@ const DestinationManagement = () => {
     }
   };
 
+  // Build and download a CSV file from the currently loaded destinations.
   const handleExportData = () => {
-    // Implement CSV export functionality
     const csvData = destinations.map(dest => ({
       Name: dest.name,
       Category: dest.category?.name || '',
@@ -258,7 +268,7 @@ const DestinationManagement = () => {
     window.URL.revokeObjectURL(url);
   };
 
-  // Selection handlers
+  // Toggle the header checkbox to select or clear every row.
   const handleSelectAll = () => {
     if (selectedDestinations.length === destinations.length) {
       setSelectedDestinations([]);
@@ -267,26 +277,26 @@ const DestinationManagement = () => {
     }
   };
 
+  // Add or remove one row id from the selection.
   const handleSelectDestination = (id) => {
-    setSelectedDestinations(prev => 
-      prev.includes(id) 
+    setSelectedDestinations(prev =>
+      prev.includes(id)
         ? prev.filter(destId => destId !== id)
         : [...prev, id]
     );
   };
 
-  // Handle filter changes
+  // Merge new filter values and return to the first page.
   const handleFilterChange = (newFilters) => {
     setFilters(newFilters);
-    setCurrentPage(1); // Reset to first page when filters change
+    setCurrentPage(1);
   };
 
-  // Pagination calculations
+  // Number of pages derived from the total item count.
   const totalPages = Math.ceil(totalItems / itemsPerPage);
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
@@ -325,7 +335,6 @@ const DestinationManagement = () => {
         </div>
       </div>
 
-      {/* Statistics */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white rounded-lg shadow-sm border border-neutral-200 p-4">
           <div className="flex items-center">
@@ -342,7 +351,7 @@ const DestinationManagement = () => {
             </div>
           </div>
         </div>
-        
+
         <div className="bg-white rounded-lg shadow-sm border border-neutral-200 p-4">
           <div className="flex items-center">
             <div className="p-2 rounded-lg bg-success-50 text-success-600">
@@ -358,7 +367,7 @@ const DestinationManagement = () => {
             </div>
           </div>
         </div>
-        
+
         <div className="bg-white rounded-lg shadow-sm border border-neutral-200 p-4">
           <div className="flex items-center">
             <div className="p-2 rounded-lg bg-yellow-50 text-yellow-600">
@@ -374,7 +383,7 @@ const DestinationManagement = () => {
             </div>
           </div>
         </div>
-        
+
         <div className="bg-white rounded-lg shadow-sm border border-neutral-200 p-4">
           <div className="flex items-center">
             <div className="p-2 rounded-lg bg-info-50 text-info-600">
@@ -392,7 +401,6 @@ const DestinationManagement = () => {
         </div>
       </div>
 
-      {/* Filters and Search */}
       <div className="bg-white rounded-lg shadow-sm border border-neutral-200 p-4 md:p-6">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4">
           <h3 className="text-lg font-medium text-neutral-900">Search & Filters</h3>
@@ -405,7 +413,7 @@ const DestinationManagement = () => {
             {showFilters ? 'Hide Filters' : 'Show Filters'}
           </Button>
         </div>
-        
+
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <div>
             <Input
@@ -434,7 +442,7 @@ const DestinationManagement = () => {
             <select
               className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:ring-primary-500 focus:border-primary-500 text-sm"
               value={filters.isActive}
-              onChange={(e) => handleFilterChange({...filters, isActive: e.target.value})}
+              onChange={(e) => handleFilterChange({ ...filters, isActive: e.target.value })}
             >
               <option value="">All Status</option>
               <option value="true">Active</option>
@@ -450,7 +458,7 @@ const DestinationManagement = () => {
                 <Input
                   placeholder="Region filter..."
                   value={filters.region}
-                  onChange={(e) => handleFilterChange({...filters, region: e.target.value})}
+                  onChange={(e) => handleFilterChange({ ...filters, region: e.target.value })}
                   startIcon={<MapPinIcon />}
                   size="sm"
                 />
@@ -459,7 +467,7 @@ const DestinationManagement = () => {
                 <select
                   className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:ring-primary-500 focus:border-primary-500 text-sm"
                   value={filters.isFeatured}
-                  onChange={(e) => handleFilterChange({...filters, isFeatured: e.target.value})}
+                  onChange={(e) => handleFilterChange({ ...filters, isFeatured: e.target.value })}
                 >
                   <option value="">All Featured Status</option>
                   <option value="true">Featured</option>
@@ -470,7 +478,7 @@ const DestinationManagement = () => {
                 <select
                   className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:ring-primary-500 focus:border-primary-500 text-sm"
                   value={filters.sortBy}
-                  onChange={(e) => handleFilterChange({...filters, sortBy: e.target.value})}
+                  onChange={(e) => handleFilterChange({ ...filters, sortBy: e.target.value })}
                 >
                   <option value="createdAt">Sort by Date</option>
                   <option value="name">Sort by Name</option>
@@ -481,7 +489,7 @@ const DestinationManagement = () => {
                 <select
                   className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:ring-primary-500 focus:border-primary-500 text-sm"
                   value={filters.sortOrder}
-                  onChange={(e) => handleFilterChange({...filters, sortOrder: e.target.value})}
+                  onChange={(e) => handleFilterChange({ ...filters, sortOrder: e.target.value })}
                 >
                   <option value="desc">Descending</option>
                   <option value="asc">Ascending</option>
@@ -492,7 +500,6 @@ const DestinationManagement = () => {
         )}
       </div>
 
-      {/* Bulk Actions */}
       {selectedDestinations.length > 0 && (
         <div className="bg-primary-50 border border-primary-200 rounded-lg p-4">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
@@ -529,7 +536,6 @@ const DestinationManagement = () => {
         </div>
       )}
 
-      {/* Table Container */}
       <div className="bg-white rounded-lg shadow-sm border border-neutral-200 overflow-hidden">
         <div className="overflow-x-auto">
           <Table className="min-w-full">
@@ -634,8 +640,8 @@ const DestinationManagement = () => {
                         <button
                           onClick={() => handleToggleActive(destination)}
                           className={`p-1.5 rounded-lg transition-colors ${
-                            destination.isActive 
-                              ? 'text-success-600 hover:text-success-700 hover:bg-success-50' 
+                            destination.isActive
+                              ? 'text-success-600 hover:text-success-700 hover:bg-success-50'
                               : 'text-neutral-400 hover:text-success-600 hover:bg-success-50'
                           }`}
                           title={destination.isActive ? 'Deactivate' : 'Activate'}
@@ -681,7 +687,6 @@ const DestinationManagement = () => {
         </div>
       </div>
 
-      {/* Pagination */}
       {!loading && destinations.length > 0 && (
         <TablePagination
           currentPage={currentPage}
@@ -696,7 +701,6 @@ const DestinationManagement = () => {
         />
       )}
 
-      {/* Delete Confirmation Modal */}
       <ConfirmationModal
         isOpen={showDeleteConfirm}
         onClose={() => setShowDeleteConfirm(false)}
@@ -707,7 +711,6 @@ const DestinationManagement = () => {
         variant="danger"
       />
 
-      {/* Bulk Delete Confirmation Modal */}
       <ConfirmationModal
         isOpen={showBulkActions}
         onClose={() => setShowBulkActions(false)}
@@ -719,7 +722,6 @@ const DestinationManagement = () => {
         isLoading={bulkActionLoading}
       />
 
-      {/* View Destination Modal */}
       {showViewModal && (
         <ViewDestinationModal
           destination={viewingDestination}
@@ -730,7 +732,7 @@ const DestinationManagement = () => {
   );
 };
 
-// View Destination Modal Component
+// Overlay dialog that shows the read only details of one destination.
 const ViewDestinationModal = ({ destination, onClose }) => {
   if (!destination) return null;
 

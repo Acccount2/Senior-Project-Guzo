@@ -8,8 +8,12 @@ import Modal, { ConfirmationModal } from '../../components/ui/Modal';
 import { PlusIcon, EditIcon, DeleteIcon, FilterIcon, SearchIcon, DownloadIcon, MapPinIcon, StarIcon, EyeIcon, TagIcon, CheckIcon, XMarkIcon, RefreshIcon } from '../../icons/index';
 import { providerSideApi, categoriesApi } from '../../../shared/api/api';
 
+// Destination management page for the provider portal.
+// Lists the provider's own destinations with search and filters, and supports
+// bulk delete and status updates, featured toggling, CSV export, a details
+// modal, and pagination.
 const DestinationManagement = () => {
-  // State
+  // Core list data, category options, loading flags, and selection state
   const [destinations, setDestinations] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -24,16 +28,16 @@ const DestinationManagement = () => {
   const [showFilters, setShowFilters] = useState(false);
   const [updatingFeatured, setUpdatingFeatured] = useState(null);
 
-  // View modal state
+  // Controls the details modal and the destination currently shown in it
   const [showViewModal, setShowViewModal] = useState(false);
   const [viewingDestination, setViewingDestination] = useState(null);
 
-  // Pagination
+  // Pagination values sent to the backend query
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [totalItems, setTotalItems] = useState(0);
 
-  // Stats
+  // Aggregated counts and a per category breakdown for the stat cards
   const [stats, setStats] = useState({
     total: 0,
     active: 0,
@@ -41,7 +45,7 @@ const DestinationManagement = () => {
     byCategory: {}
   });
 
-  // Filters
+  // Active filter values sent with every list request
   const [filters, setFilters] = useState({
     isActive: '',
     region: '',
@@ -50,7 +54,7 @@ const DestinationManagement = () => {
     sortOrder: 'desc'
   });
 
-  // Fetch data on initial load and when pagination/search changes
+  // Loads the list, categories, and stats whenever a query input changes
   useEffect(() => {
     fetchDestinations();
     fetchCategories();
@@ -118,7 +122,7 @@ const DestinationManagement = () => {
     }
   };
 
-  // Handlers
+  // Deletes a single destination and refreshes the list
   const handleDeleteDestination = async (id) => {
     try {
       await providerSideApi.destinations.delete(id);
@@ -132,6 +136,7 @@ const DestinationManagement = () => {
     }
   };
 
+  // Loads one destination and opens the details modal
   const handleViewDestination = async (id) => {
     try {
       const res = await providerSideApi.destinations.getById(id);
@@ -147,6 +152,7 @@ const DestinationManagement = () => {
     }
   };
 
+  // Deletes every selected destination in one batch
   const handleBulkDelete = async () => {
     try {
       setBulkActionLoading(true);
@@ -165,6 +171,7 @@ const DestinationManagement = () => {
     }
   };
 
+  // Applies a new active state to every selected destination
   const handleBulkStatusUpdate = async (status) => {
     try {
       setBulkActionLoading(true);
@@ -186,6 +193,7 @@ const DestinationManagement = () => {
     }
   };
 
+  // Toggles the featured flag and reflects the change without a full refetch
   const handleToggleFeatured = async (destination) => {
     try {
       setUpdatingFeatured(destination._id);
@@ -195,7 +203,7 @@ const DestinationManagement = () => {
 
       toast.success(`Destination ${newFeaturedStatus ? 'added to' : 'removed from'} featured`);
 
-      // Update local state
+      // Update the single row in local state
       setDestinations(prevDestinations =>
         prevDestinations.map(dest =>
           dest._id === destination._id
@@ -204,7 +212,7 @@ const DestinationManagement = () => {
         )
       );
 
-      // Refresh stats
+      // Recompute the stat counters
       fetchStats();
     } catch (error) {
       toast.error(error.response?.data?.message || 'Error updating featured status');
@@ -213,6 +221,7 @@ const DestinationManagement = () => {
     }
   };
 
+  // Toggles a single destination between active and inactive
   const handleToggleActive = async (destination) => {
     try {
       const newActiveStatus = !destination.isActive;
@@ -228,8 +237,8 @@ const DestinationManagement = () => {
     }
   };
 
+  // Builds a CSV file from the loaded destinations and downloads it
   const handleExportData = () => {
-    // Implement CSV export functionality
     const csvData = destinations.map(dest => ({
       Name: dest.name,
       Category: dest.category?.name || '',
@@ -254,7 +263,7 @@ const DestinationManagement = () => {
     window.URL.revokeObjectURL(url);
   };
 
-  // Selection handlers
+  // Selects every row or clears the selection when all are already selected
   const handleSelectAll = () => {
     if (selectedDestinations.length === destinations.length) {
       setSelectedDestinations([]);
@@ -263,6 +272,7 @@ const DestinationManagement = () => {
     }
   };
 
+  // Adds or removes a single row from the current selection
   const handleSelectDestination = (id) => {
     setSelectedDestinations(prev =>
       prev.includes(id)
@@ -271,18 +281,16 @@ const DestinationManagement = () => {
     );
   };
 
-  // Handle filter changes
+  // Stores new filter values and returns to the first page
   const handleFilterChange = (newFilters) => {
     setFilters(newFilters);
-    setCurrentPage(1); // Reset to first page when filters change
+    setCurrentPage(1);
   };
 
-  // Pagination calculations
   const totalPages = Math.ceil(totalItems / itemsPerPage);
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
@@ -321,7 +329,6 @@ const DestinationManagement = () => {
         </div>
       </div>
 
-      {/* Statistics */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white rounded-lg shadow-sm border border-neutral-200 p-4">
           <div className="flex items-center">
@@ -388,7 +395,6 @@ const DestinationManagement = () => {
         </div>
       </div>
 
-      {/* Filters and Search */}
       <div className="bg-white rounded-lg shadow-sm border border-neutral-200 p-4 md:p-6">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4">
           <h3 className="text-lg font-medium text-neutral-900">Search & Filters</h3>
@@ -488,7 +494,6 @@ const DestinationManagement = () => {
         )}
       </div>
 
-      {/* Bulk Actions */}
       {selectedDestinations.length > 0 && (
         <div className="bg-primary-50 border border-primary-200 rounded-lg p-4">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
@@ -525,7 +530,6 @@ const DestinationManagement = () => {
         </div>
       )}
 
-      {/* Table Container */}
       <div className="bg-white rounded-lg shadow-sm border border-neutral-200 overflow-hidden">
         <div className="overflow-x-auto">
           <Table className="min-w-full">
@@ -677,7 +681,6 @@ const DestinationManagement = () => {
         </div>
       </div>
 
-      {/* Pagination */}
       {!loading && destinations.length > 0 && (
         <TablePagination
           currentPage={currentPage}
@@ -692,7 +695,6 @@ const DestinationManagement = () => {
         />
       )}
 
-      {/* Delete Confirmation Modal */}
       <ConfirmationModal
         isOpen={showDeleteConfirm}
         onClose={() => setShowDeleteConfirm(false)}
@@ -703,7 +705,6 @@ const DestinationManagement = () => {
         variant="danger"
       />
 
-      {/* Bulk Delete Confirmation Modal */}
       <ConfirmationModal
         isOpen={showBulkActions}
         onClose={() => setShowBulkActions(false)}
@@ -715,7 +716,6 @@ const DestinationManagement = () => {
         isLoading={bulkActionLoading}
       />
 
-      {/* View Destination Modal */}
       {showViewModal && (
         <ViewDestinationModal
           destination={viewingDestination}
@@ -726,7 +726,7 @@ const DestinationManagement = () => {
   );
 };
 
-// View Destination Modal Component
+// Read only modal that shows the stored fields for a single destination
 const ViewDestinationModal = ({ destination, onClose }) => {
   if (!destination) return null;
 
