@@ -71,8 +71,8 @@ app.use(
       const allowedOrigins = [
         "http://localhost:5173",
         "http://localhost:5175",
-        "https://exploreethiopiaapp.netlify.app",
-        "https://exploreproject.vercel.app"
+        "https://guzoapp.netlify.app",
+        "https://guzoproject.vercel.app"
       ];
 
       // Allow requests with no origin (like mobile apps or curl requests) and from deploy previews
@@ -180,7 +180,7 @@ mongoose.connect(process.env.MONGO_URI)
 
 // Default route
 app.get("/", (req, res) => {
-  res.send("ExploreEthiopia Backend Running");
+  res.send("Guzo Backend Running");
 });
 
 const PORT = process.env.PORT || 3001;

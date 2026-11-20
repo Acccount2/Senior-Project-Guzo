@@ -13,7 +13,7 @@ export async function generateBookingReceiptPDF(booking) {
       doc
         .fillColor("#065f46")
         .fontSize(22)
-        .text("Explore Ethiopia", { align: "right" })
+        .text("Guzo", { align: "right" })
         .moveDown(0.2)
         .fontSize(12)
         .fillColor("#111827")

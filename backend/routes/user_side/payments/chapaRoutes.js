@@ -63,7 +63,7 @@ router.get("/verify", async (req, res) => {
             <div style="font-family: Inter, Arial, sans-serif; background:#f9fafb; padding:24px;">
               <div style="max-width:640px; margin:0 auto; background:#ffffff; border-radius:12px; overflow:hidden; box-shadow:0 10px 20px rgba(2,6,23,0.05)">
                 <div style="background:linear-gradient(90deg, ${brandColor}, #0d9488); padding:20px 24px; color:#fff;">
-                  <h1 style="margin:0; font-size:20px; font-weight:700;">Explore Ethiopia</h1>
+                  <h1 style="margin:0; font-size:20px; font-weight:700;">Guzo</h1>
                   <p style="margin:4px 0 0; font-size:14px; opacity:.95;">Booking Confirmation</p>
                 </div>
                 <div style="padding:24px; color:#111827;">
@@ -78,7 +78,7 @@ router.get("/verify", async (req, res) => {
                     ${booking.departure ? `<p style=\"margin:0 0 6px;\"><strong>Departure:</strong> ${depDate || '—'}${tourTitle ? ` — ${tourTitle}` : ''}</p>` : ''}
                   </div>
                   <p style="margin:16px 0 0; color:#374151; font-size:14px;">We've attached a PDF receipt for your records.</p>
-                  <p style="margin:12px 0 0; color:#374151; font-size:14px;">We look forward to hosting you,<br/>— Explore Ethiopia</p>
+                  <p style="margin:12px 0 0; color:#374151; font-size:14px;">We look forward to hosting you,<br/>— Guzo</p>
                 </div>
               </div>
             </div>`;

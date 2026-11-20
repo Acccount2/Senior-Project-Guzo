@@ -63,7 +63,7 @@ export const getLocationById = async (id) => {
       limit: 1,
     },
     headers: {
-      'User-Agent': 'ExploreEthiopia/1.0 (enuahmed68@gmail.com)',
+      'User-Agent': 'Guzo/1.0 (enuahmed68@gmail.com)',
     },
   });
 

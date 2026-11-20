@@ -13,7 +13,7 @@ const transporter = nodemailer.createTransport({
 export default async function sendEmail({ to, subject, html, attachments }) {
   try {
     await transporter.sendMail({
-      from: `"Explore Ethiopia" <${process.env.SMTP_USER}>`,
+      from: `"Guzo" <${process.env.SMTP_USER}>`,
       to,
       subject,
       html,
@@ -30,7 +30,7 @@ export default async function sendEmail({ to, subject, html, attachments }) {
 export const sendVerificationEmail = async (to, code) => {
 
   const message = {
-    from: `"Explore Ethiopia" <${process.env.SMTP_USER}>`,
+    from: `"Guzo" <${process.env.SMTP_USER}>`,
     to,
     subject: "Your Verification Code",
     text: `Your verification code is: ${code}`,

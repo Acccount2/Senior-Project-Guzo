@@ -8,7 +8,7 @@ if (!globalThis.fetch) globalThis.fetch = fetch;
 
 const router = express.Router();
 
-const SYSTEM_INSTRUCTION = `You are the ExploreEthiopia AI assistant for a travel website focused on Ethiopia. Your purpose is to help users with:
+const SYSTEM_INSTRUCTION = `You are the Guzo AI assistant for a travel website focused on Ethiopia. Your purpose is to help users with:
 - Ethiopia-related travel questions (destinations, cities, culture, history).
 - Sites and attractions in Ethiopia.
 - Tours, packages, itineraries, departures, activities, providers, pricing and booking info found on this site.
