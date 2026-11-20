@@ -14,6 +14,7 @@ export const getAdminTours = async (query = {}) => {
     maxPrice,
     difficulty,
     isActive,
+    isFeatured,
     sortBy = "createdAt",
     sortOrder = "desc"
   } = query;
@@ -32,6 +33,9 @@ export const getAdminTours = async (query = {}) => {
   if (typeof isActive !== "undefined" && isActive !== "") {
     // allow "true"/"false" strings or boolean
     filter.isActive = isActive === "true" || isActive === true;
+  }
+  if (typeof isFeatured !== "undefined" && isFeatured !== "") {
+    filter.isFeatured = isFeatured === "true" || isFeatured === true;
   }
 
   const skip = (Math.max(1, Number(page)) - 1) * Number(limit);

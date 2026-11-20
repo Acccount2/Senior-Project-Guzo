@@ -655,6 +655,13 @@ export const culturalHeritageApi = {
     return response.data;
   },
 
+  toggleFeatured: async (id) => {
+    const response = await api.patch(`/admin/cultural-heritage/${id}/feature`, null, {
+      headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+    });
+    return response.data;
+  },
+
   uploadImages: async (id, images) => {
     const formData = new FormData();
     images.forEach((image) => formData.append("images", image));

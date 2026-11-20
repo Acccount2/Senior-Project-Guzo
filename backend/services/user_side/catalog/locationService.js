@@ -10,14 +10,25 @@ const OPENWEATHER_API_KEY = process.env.OPENWEATHER_API_KEY;
 
 // Get all locations with destination counts
 export const getLocations = async (query = {}) => {
-  const { region } = query;
+  const { region, search, sortBy = 'createdAt', sortOrder = 'desc' } = query;
   const filter = {};
 
   if (region) {
     filter.region = new RegExp(region, 'i');
   }
 
-  const locations = await Location.find(filter).sort({ city: 1 });
+  if (search) {
+    const regex = new RegExp(search, 'i');
+    filter.$or = [
+      { city: regex },
+      { region: regex },
+      { address: regex }
+    ];
+  }
+
+  const sort = { [sortBy]: sortOrder === 'asc' ? 1 : -1 };
+
+  const locations = await Location.find(filter).sort(sort);
 
   // Get destination count for each location
   const locationsWithCount = await Promise.all(

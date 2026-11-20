@@ -13,8 +13,12 @@ const CulturalHeritageList = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    fetchItems();
-  }, []);
+    const timer = setTimeout(() => {
+      fetchItems();
+    }, 300);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchTerm]);
 
   const fetchItems = async () => {
     setLoading(true);
@@ -85,11 +89,6 @@ const CulturalHeritageList = () => {
               placeholder="Search by title or tag..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  fetchItems();
-                }
-              }}
               className="pl-10 pr-4 py-2 border rounded-lg"
             />
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" size={20} />

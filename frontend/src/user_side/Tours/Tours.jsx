@@ -17,6 +17,19 @@ import {
   ChevronUp
 } from "lucide-react";
 
+// Extract a comparable number of days from a free-form duration value
+const parseDurationDays = (value) => {
+  if (value == null) return Infinity;
+  if (typeof value === "number") return value;
+  const text = String(value);
+  const rangeMatch = text.match(/(\d+)\s*-\s*(\d+)/);
+  if (rangeMatch) return Math.min(parseInt(rangeMatch[1], 10), parseInt(rangeMatch[2], 10));
+  const dayToken = text.match(/(\d+)\s*(d|day)/i);
+  if (dayToken) return parseInt(dayToken[1], 10);
+  const firstNumber = text.match(/\d+/);
+  return firstNumber ? parseInt(firstNumber[0], 10) : Infinity;
+};
+
 const Tours = () => {
   const navigate = useNavigate();
   const [destinations, setDestinations] = useState([]);
@@ -91,7 +104,6 @@ const Tours = () => {
     try {
       const params = {
         destination: selectedDestination || undefined,
-        search: search || undefined,
         minPrice: minPrice || undefined,
         maxPrice: maxPrice || undefined,
         provider: selectedProvider || undefined,
@@ -129,8 +141,12 @@ const Tours = () => {
 
   useEffect(() => {
     fetchTours();
+  }, [selectedDestination, selectedProvider, minPrice, maxPrice]);
+
+  // Reset to the first page whenever the visible result set changes
+  useEffect(() => {
     setCurrentPage(1);
-  }, [selectedDestination, selectedProvider, search, minPrice, maxPrice]);
+  }, [selectedDestination, selectedProvider, minPrice, maxPrice, search, duration, sortBy]);
 
   const clearFilters = () => {
     setSelectedDestination("");
@@ -224,6 +240,30 @@ const Tours = () => {
       });
     }
 
+    // Client-side text search across tour, package, destination and provider
+    if (search && search.trim()) {
+      const query = search.trim().toLowerCase();
+      pairs = pairs.filter(({ tour, pkg }) => {
+        const haystack = [
+          tour?.title,
+          tour?.subtitle,
+          tour?.description,
+          pkg?.name,
+          tour?.destination?.name,
+          tour?.provider?.name,
+          tour?.provider?.companyName,
+          tour?.providerName,
+          pkg?.provider?.name,
+          pkg?.provider?.companyName,
+          pkg?.providerName,
+        ]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase();
+        return haystack.includes(query);
+      });
+    }
+
     // Apply sorting
     switch (sortBy) {
       case "price-low":
@@ -235,13 +275,19 @@ const Tours = () => {
       case "rating":
         pairs.sort((a, b) => (b.tour.rating || 0) - (a.tour.rating || 0));
         break;
+      case "duration":
+        pairs.sort((a, b) => parseDurationDays(a.pkg.duration) - parseDurationDays(b.pkg.duration));
+        break;
+      case "featured":
+        pairs.sort((a, b) => (b.tour.isFeatured ? 1 : 0) - (a.tour.isFeatured ? 1 : 0));
+        break;
       default:
         // Featured order (keep original)
         break;
     }
 
     return pairs;
-  }, [tours, sortBy, selectedProvider, duration]);
+  }, [tours, sortBy, selectedProvider, duration, search]);
 
   // Pagination
   const totalPages = Math.ceil(processedTours.length / itemsPerPage);

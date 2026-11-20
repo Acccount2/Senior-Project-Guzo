@@ -10,6 +10,8 @@ export const getAdminDestinations = async (query = {}) => {
     category,
     region,
     search,
+    isActive,
+    isFeatured,
     sortBy = 'createdAt',
     sortOrder = 'desc',
     minPrice,
@@ -21,9 +23,17 @@ export const getAdminDestinations = async (query = {}) => {
 
   if (category) filter.categories = { $in: [category] };
   if (region) filter.region = new RegExp(region, 'i');
+  if (typeof isActive !== 'undefined' && isActive !== '') filter.isActive = isActive === 'true' || isActive === true;
+  if (typeof isFeatured !== 'undefined' && isFeatured !== '') filter.isFeatured = isFeatured === 'true' || isFeatured === true;
 
   if (search) {
-    filter.$text = { $search: search };
+    const regex = new RegExp(search, 'i');
+    filter.$or = [
+      { name: regex },
+      { description: regex },
+      { shortDescription: regex },
+      { tags: { $in: [regex] } }
+    ];
   }
 
   const sortOptions = {};

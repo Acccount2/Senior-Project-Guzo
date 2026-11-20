@@ -80,7 +80,7 @@ const UserManagement = () => {
   useEffect(() => {
     fetchUsers();
     fetchStats();
-  }, [currentPage, itemsPerPage, searchTerm, selectedRole]);
+  }, [currentPage, itemsPerPage, searchTerm, selectedRole, filters]);
 
   const fetchStats = async () => {
     try {
@@ -404,7 +404,10 @@ const UserManagement = () => {
             <select
               className="w-full px-4 py-3 border border-neutral-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent bg-white appearance-none"
               value={filters.isActive}
-              onChange={(e) => setFilters({ ...filters, isActive: e.target.value })}
+              onChange={(e) => {
+                setFilters({ ...filters, isActive: e.target.value });
+                setCurrentPage(1);
+              }}
             >
               <option value="">All Status</option>
               <option value="true">Active</option>

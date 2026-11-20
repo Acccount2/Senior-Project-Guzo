@@ -5,8 +5,11 @@ import AppError from '../../../utils/AppError.js';
 
 // @desc    Get all packages
 export const getAllPackages = async (query = {}) => {
-  const { page = 1, limit = 10, search = '' } = query;
-  const filter = search ? { name: { $regex: search, $options: 'i' } } : {};
+  const { page = 1, limit = 10, search = '', isActive, isFeatured } = query;
+  const filter = {};
+  if (search) filter.name = { $regex: search, $options: 'i' };
+  if (typeof isActive !== 'undefined' && isActive !== '') filter.isActive = isActive === 'true' || isActive === true;
+  if (typeof isFeatured !== 'undefined' && isFeatured !== '') filter.isFeatured = isFeatured === 'true' || isFeatured === true;
   const skip = (page - 1) * limit;
   const [packages, total, totalActive] = await Promise.all([
     Package.find(filter)

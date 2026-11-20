@@ -10,16 +10,29 @@ const router = express.Router();
 // GET /api/tour-providers - Get all providers
 router.get("/", async (req, res) => {
   try {
-    const { search, country, specialty, isVerified } = req.query;
+    const { search, country, specialty, isVerified, status, sort } = req.query;
     const filter = { isActive: true };
 
-    if (isVerified !== undefined) filter.isVerified = isVerified === 'true';
+    // Verification status filter ("all" leaves both verified and pending)
+    if (status === 'verified') filter.isVerified = true;
+    else if (status === 'pending') filter.isVerified = false;
+    else if (isVerified !== undefined) filter.isVerified = isVerified === 'true';
+
     if (search) filter.companyName = { $regex: search, $options: "i" };
     if (country) filter['businessAddress.country'] = { $regex: country, $options: "i" };
     if (specialty) filter.specialties = { $in: [new RegExp(specialty, 'i')] };
 
+    const sortMap = {
+      newest: { createdAt: -1 },
+      oldest: { createdAt: 1 },
+      rating: { rating: -1 },
+      name: { companyName: 1 },
+      name_desc: { companyName: -1 }
+    };
+
     const providers = await TourProvider.find(filter)
       .select('-businessRegistrationNumber')
+      .sort(sortMap[sort] || { createdAt: -1 });
     //   .populate('user', 'name email')
     //   .populate('createdBy', 'name email');
     

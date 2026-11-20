@@ -188,8 +188,9 @@ const Destinations = () => {
   }, []);
 
   const handleSortChange = (sortOption) => {
-    if (sortOption === "date") setFilters({ ...filters, sortBy: "createdAt", sortOrder: "desc" });
-    else if (sortOption === "name") setFilters({ ...filters, sortBy: "name", sortOrder: "asc" });
+    if (sortOption === "date") setFilters({ ...filters, sortBy: "createdAt", sortOrder: "desc", page: 1 });
+    else if (sortOption === "name") setFilters({ ...filters, sortBy: "name", sortOrder: "asc", page: 1 });
+    else if (sortOption === "popular") setFilters({ ...filters, sortBy: "ratingAvg", sortOrder: "desc", page: 1 });
   };
 
   const handleCategoryChange = (categoryId) => {
@@ -231,7 +232,11 @@ const Destinations = () => {
   };
 
   // Check if any filters are active
-  const hasActiveFilters = filters.search || filters.categoryId ;
+  const hasActiveFilters = filters.search || filters.categoryId;
+
+  // Map the active sort back to the dropdown value
+  const sortValue =
+    filters.sortBy === "name" ? "name" : filters.sortBy === "ratingAvg" ? "popular" : "date";
 
   if (error)
     return (
@@ -293,6 +298,7 @@ const Destinations = () => {
        {/* Sort Options */}
           <div className="relative">
             <select
+              value={sortValue}
               onChange={(e) => handleSortChange(e.target.value)}
               className="px-6 py-4 rounded-2xl text-sm font-medium transition-all duration-300 bg-white/80 border border-neutral-200 text-neutral-700 hover:bg-success-500 hover:text-white hover:border-success-500 appearance-none pr-8 cursor-pointer"
             >
