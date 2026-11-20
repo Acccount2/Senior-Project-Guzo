@@ -2,11 +2,13 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../shared/context/AuthContext";
 
+// Landing point after an OAuth redirect. Reads the token from the URL and finishes the authentication handshake.
 const AuthSuccess = () => {
   const navigate = useNavigate();
   const { authenticateWithToken } = useAuth();
   const [loading, setLoading] = useState(true);
 
+  // Runs once on mount to exchange the URL token for a session, then routes the user onward.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const token = params.get("token");

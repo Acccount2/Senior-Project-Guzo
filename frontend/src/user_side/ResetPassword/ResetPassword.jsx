@@ -3,12 +3,14 @@ import { useParams } from "react-router-dom";
 import axios from "axios";
 import { Eye, EyeOff } from "lucide-react";
 
+// Reset password page. Reads the token from the route and submits a new password to the reset endpoint.
 export default function ResetPassword() {
   const { token } = useParams();
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState("");
 
+  // Sends the new password with the route token and shows the server message on success or failure.
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {

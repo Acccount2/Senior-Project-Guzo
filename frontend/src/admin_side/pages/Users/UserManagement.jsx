@@ -1,3 +1,5 @@
+// Admin user management page for browsing, creating, and moderating user accounts.
+
 import React, { useState, useEffect } from 'react';
 import { toast } from 'react-hot-toast';
 import { adminUsersApi } from '../../../shared/api/api';
@@ -30,9 +32,9 @@ import {
   ShieldIcon,
 } from '../../icons/index';
 
-
+// Renders the user table with filters, summary stats, bulk actions, and edit dialogs.
 const UserManagement = () => {
-  // State
+  // Core list data plus loading flags for the table and the summary cards.
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [statsLoading, setStatsLoading] = useState(true);
@@ -42,9 +44,12 @@ const UserManagement = () => {
     verified: 0,
     byRole: {}
   });
+  // Free text search and the role selector that both drive the list query.
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedRole, setSelectedRole] = useState('');
+  // Row selection that powers the bulk action bar.
   const [selectedUsers, setSelectedUsers] = useState([]);
+  // Visibility flags and payloads for each dialog on the page.
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [userToDelete, setUserToDelete] = useState(null);
   const [showRoleModal, setShowRoleModal] = useState(false);
@@ -55,6 +60,7 @@ const UserManagement = () => {
   const [bulkUpdating, setBulkUpdating] = useState(false);
   const [showAddUserModal, setShowAddUserModal] = useState(false);
   const [creatingUser, setCreatingUser] = useState(false);
+  // Draft values for the add user form before submission.
   const [newUser, setNewUser] = useState({
     firstName: '',
     lastName: '',
@@ -63,25 +69,26 @@ const UserManagement = () => {
     password: '',
     role: 'user',
   });
-  
-  // Pagination
+
+  // Paging controls for the table query and the pager component.
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [totalItems, setTotalItems] = useState(0);
 
-  // Filters
+  // Boolean filters for account status and email verification.
   const [filters, setFilters] = useState({
     isActive: '',
     emailVerified: '',
     role: '',
   });
 
-  // Fetch data
+  // Reload users and stats whenever paging, search, role, or filter values change.
   useEffect(() => {
     fetchUsers();
     fetchStats();
   }, [currentPage, itemsPerPage, searchTerm, selectedRole, filters]);
 
+  // Load aggregate counters for the summary cards.
   const fetchStats = async () => {
     try {
       setStatsLoading(true);
@@ -96,6 +103,7 @@ const UserManagement = () => {
     }
   };
 
+  // Load the user list for the current page and hide admins unless that role is chosen.
   const fetchUsers = async () => {
     try {
       setLoading(true);
@@ -109,15 +117,15 @@ const UserManagement = () => {
       };
 
       const response = await adminUsersApi.getAll(params);
-      
+
       if (response.success) {
         const rawUsers = response.data.users || response.data || [];
-        const filteredUsers = selectedRole === 'admin' 
-          ? rawUsers 
+        const filteredUsers = selectedRole === 'admin'
+          ? rawUsers
           : rawUsers.filter((u) => u.role !== 'admin');
         setUsers(filteredUsers);
         setTotalItems(filteredUsers.length);
-        // Use stats from the same response if available to keep UI in sync
+        // Reuse the stats bundled with this response so the cards stay in sync.
         const s = response?.data?.stats;
         if (s) {
           setStats({
@@ -139,14 +147,14 @@ const UserManagement = () => {
     }
   };
 
-  // Handlers
+  // Remove a single user then refresh the list and counters.
   const handleDeleteUser = async (id) => {
     try {
       const response = await adminUsersApi.delete(id);
       if (response.success) {
         toast.success(response.message || 'User deleted successfully');
         fetchUsers();
-        fetchStats(); // Refresh stats
+        fetchStats();
       }
       setShowDeleteConfirm(false);
       setUserToDelete(null);
@@ -157,13 +165,14 @@ const UserManagement = () => {
     }
   };
 
+  // Apply the chosen role to the selected user then reload the list and counters.
   const handleUpdateRole = async () => {
     try {
       const response = await adminUsersApi.updateRole(userToUpdate._id, newRole);
       if (response.success) {
         toast.success(response.message || 'User role updated successfully');
         fetchUsers();
-        fetchStats(); // Refresh stats
+        fetchStats();
       }
       setShowRoleModal(false);
       setUserToUpdate(null);
@@ -175,6 +184,7 @@ const UserManagement = () => {
     }
   };
 
+  // Create a new account from the draft form then reset the form on success.
   const handleCreateUser = async () => {
     try {
       setCreatingUser(true);
@@ -194,13 +204,14 @@ const UserManagement = () => {
     }
   };
 
+  // Flip the active flag of one user and refresh the list afterward.
   const handleToggleStatus = async (user) => {
     try {
       const response = await adminUsersApi.updateStatus(user._id, !user.isActive);
       if (response.success) {
         toast.success(response.message || `User ${!user.isActive ? 'activated' : 'deactivated'} successfully`);
         fetchUsers();
-        fetchStats(); // Refresh stats
+        fetchStats();
       }
     } catch (error) {
       const errorMessage = error.response?.data?.message || 'Error updating user status';
@@ -209,7 +220,7 @@ const UserManagement = () => {
     }
   };
 
-  // Bulk operations
+  // Run a bulk action over every selected user then clear the selection.
   const handleBulkUpdate = async (action, value) => {
     try {
       setBulkUpdating(true);
@@ -229,14 +240,17 @@ const UserManagement = () => {
     }
   };
 
+  // Deactivate every selected user.
   const handleBulkDeactivate = () => {
     handleBulkUpdate('deactivate');
   };
 
+  // Activate every selected user.
   const handleBulkActivate = () => {
     handleBulkUpdate('activate');
   };
 
+  // Build and download a CSV file from the currently loaded users.
   const handleExportData = () => {
     const csvData = users.map(user => ({
       Name: `${user.firstName} ${user.lastName}`,
@@ -265,7 +279,7 @@ const UserManagement = () => {
     window.URL.revokeObjectURL(url);
   };
 
-  // Selection handlers
+  // Toggle the header checkbox to select or clear every row.
   const handleSelectAll = () => {
     if (selectedUsers.length === users.length) {
       setSelectedUsers([]);
@@ -274,14 +288,16 @@ const UserManagement = () => {
     }
   };
 
+  // Add or remove one row id from the selection.
   const handleSelectUser = (id) => {
-    setSelectedUsers(prev => 
-      prev.includes(id) 
+    setSelectedUsers(prev =>
+      prev.includes(id)
         ? prev.filter(userId => userId !== id)
         : [...prev, id]
     );
   };
 
+  // Map a role to its badge colors.
   const getRoleColor = (role) => {
     switch (role) {
       case 'admin': return 'bg-purple-100 text-purple-800';
@@ -291,14 +307,14 @@ const UserManagement = () => {
     }
   };
 
-  const displayedUsers = selectedRole === 'admin' 
-    ? users.filter(u => u.role === 'admin') 
+  // Keep admins out of the normal list and compute the number of pages.
+  const displayedUsers = selectedRole === 'admin'
+    ? users.filter(u => u.role === 'admin')
     : users.filter(u => u.role !== 'admin');
   const totalPages = Math.ceil((displayedUsers.length || totalItems) / itemsPerPage);
 
   return (
     <div className="p-6 space-y-6 overflow-x-hidden max-w-full">
-      {/* Header */}
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
         <div>
           <h1 className="text-3xl font-bold text-neutral-900">User Management</h1>
@@ -319,7 +335,6 @@ const UserManagement = () => {
         </div>
       </div>
 
-      {/* User Statistics */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div className="bg-white rounded-xl p-6 shadow-sm border border-neutral-100">
           <div className="flex items-center justify-between">
@@ -336,7 +351,7 @@ const UserManagement = () => {
             </div>
           </div>
         </div>
-        
+
         <div className="bg-white rounded-xl p-6 shadow-sm border border-neutral-100">
           <div className="flex items-center justify-between">
             <div>
@@ -352,10 +367,9 @@ const UserManagement = () => {
             </div>
           </div>
         </div>
-        
+
       </div>
 
-      {/* Filters and Search */}
       <div className="bg-white rounded-2xl p-6 shadow-lg border border-neutral-100">
         <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-4">
           <div>
@@ -417,7 +431,6 @@ const UserManagement = () => {
         </div>
       </div>
 
-      {/* Bulk Actions */}
       {selectedUsers.length > 0 && (
         <div className="bg-primary-50 border border-primary-200 rounded-lg p-4">
           <div className="flex items-center justify-between">
@@ -425,24 +438,24 @@ const UserManagement = () => {
               {selectedUsers.length} user{selectedUsers.length > 1 ? 's' : ''} selected
             </span>
             <div className="flex items-center space-x-2">
-              <Button 
-                size="sm" 
+              <Button
+                size="sm"
                 variant="outline"
                 onClick={handleBulkActivate}
                 disabled={bulkUpdating}
               >
                 {bulkUpdating ? 'Updating...' : 'Activate'}
               </Button>
-              <Button 
-                size="sm" 
+              <Button
+                size="sm"
                 variant="outline"
                 onClick={handleBulkDeactivate}
                 disabled={bulkUpdating}
               >
                 {bulkUpdating ? 'Updating...' : 'Deactivate'}
               </Button>
-              <Button 
-                size="sm" 
+              <Button
+                size="sm"
                 variant="outline"
                 onClick={() => {
                   const selectedUsersData = users.filter(user => selectedUsers.includes(user._id));
@@ -475,173 +488,168 @@ const UserManagement = () => {
         </div>
       )}
 
-      {/* Table */}
       <div className="bg-white rounded-xl shadow-sm border border-neutral-100 overflow-hidden w-full max-w-full">
         <div className="overflow-x-auto w-full max-w-full">
-      <Table className="w-full">
-        <TableHeader>
-          <TableRow>
-            <TableCell isHeader className="w-6 px-1">
-              <input
-                type="checkbox"
-                checked={selectedUsers.length === users.length && users.length > 0}
-                onChange={handleSelectAll}
-                className="rounded border-neutral-300 text-primary-600 focus:ring-primary-500"
-              />
-            </TableCell>
-            <TableCell isHeader className="pl-0">User</TableCell>
-            <TableCell isHeader className="hidden lg:table-cell">Contact</TableCell>
-            <TableCell isHeader>Role</TableCell>
-            <TableCell isHeader>Status</TableCell>
-            <TableCell isHeader className="hidden md:table-cell">Verification</TableCell>
-            <TableCell isHeader className="hidden md:table-cell">Joined</TableCell>
-            <TableCell isHeader className="hidden lg:table-cell">Last Login</TableCell>
-            <TableCell isHeader>Actions</TableCell>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {loading ? (
-            <TableLoading rows={itemsPerPage} columns={9} />
-          ) : users.length === 0 ? (
-            <TableEmpty message="No users found" />
-          ) : (
-            displayedUsers.map((user) => (
-              <TableRow key={user._id}>
-                <TableCell className="w-6 px-1">
+          <Table className="w-full">
+            <TableHeader>
+              <TableRow>
+                <TableCell isHeader className="w-6 px-1">
                   <input
                     type="checkbox"
-                    checked={selectedUsers.includes(user._id)}
-                    onChange={() => handleSelectUser(user._id)}
+                    checked={selectedUsers.length === users.length && users.length > 0}
+                    onChange={handleSelectAll}
                     className="rounded border-neutral-300 text-primary-600 focus:ring-primary-500"
                   />
                 </TableCell>
-                <TableCell className="pl-0 pr-3">
-                  <div className="flex items-center space-x-1">
-                    <div className="flex-shrink-0 h-9 w-9">
-                      <div className="h-9 w-9 rounded-full bg-neutral-200 flex items-center justify-center">
-                        <span className="text-sm font-medium text-neutral-600">
-                          {user.firstName[0]}{user.lastName[0]}
-                        </span>
-                      </div>
-                    </div>
-                    <div>
-                      <div className="text-sm font-small text-neutral-900 break-words max-w-[200px]">
-                        {user.firstName} {user.lastName}
-                      </div>
-                      {/* <div className="text-sm text-neutral-500 break-all max-w-[220px]">
-                        {user.email}
-                      </div> */}
-                    </div>
-                  </div>
-                </TableCell>
-                <TableCell className="hidden lg:table-cell">
-                  <div className="text-sm text-neutral-900">
-                    <div className="flex flex-col space-y-1.5">
-                      <div className="flex items-center text-neutral-700">
-                        <MailIcon className="w-4 h-4 mr-2 text-neutral-400" />
-                        <a
-                          href={`mailto:${user.email}`}
-                          className="truncate max-w-[320px] inline-block hover:underline"
-                          title={user.email}
-                        >
-                          {user.email}
-                        </a>
-                      </div>
-                      {user.phone && (
-                        <div className="flex items-center text-neutral-700">
-                          <PhoneIcon className="w-4 h-4 mr-2 text-neutral-400" />
-                          <span className="truncate max-w-[320px] inline-block" title={user.phone}>
-                            {user.phone}
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </TableCell>
-                <TableCell>
-                  <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getRoleColor(user.role)}`}>
-                    {user.role.charAt(0).toUpperCase() + user.role.slice(1)}
-                  </span>
-                </TableCell>
-                <TableCell>
-                  <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                    user.isActive
-                      ? 'bg-success-100 text-success-800'
-                      : 'bg-danger-100 text-danger-800'
-                  }`}>
-                    {user.isActive ? 'Active' : 'Inactive'}
-                  </span>
-                </TableCell>
-                <TableCell className="hidden md:table-cell">
-                  <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                    user.emailVerified
-                      ? 'bg-success-100 text-success-800'
-                      : 'bg-yellow-100 text-yellow-800'
-                  }`}>
-                    {user.emailVerified ? 'Verified' : 'Pending'}
-                  </span>
-                </TableCell>
-                <TableCell className="hidden md:table-cell">
-                  <div className="flex items-center text-sm text-neutral-500">
-                    <CalendarIcon className="w-4 h-4 mr-1" />
-                    {new Date(user.createdAt).toLocaleDateString()}
-                  </div>
-                </TableCell>
-                <TableCell className="hidden lg:table-cell">
-                  <span className="text-sm text-neutral-500">
-                    {user.lastLogin 
-                      ? new Date(user.lastLogin).toLocaleDateString()
-                      : 'Never'
-                    }
-                  </span>
-                </TableCell>
-                <TableActionCell>
-                  <button
-                    onClick={() => {
-                      setSelectedUser(user);
-                      setShowUserDetails(true);
-                    }}
-                    className="text-primary-600 hover:text-primary-900"
-                  >
-                    <ViewIcon />
-                  </button>
-                  
-                  <button
-                    onClick={() => {
-                      setUserToUpdate(user);
-                      setNewRole(user.role);
-                      setShowRoleModal(true);
-                    }}
-                    className="text-info-600 hover:text-info-900"
-                  >
-                    <EditIcon />
-                  </button>
-                  
-                  <button
-                    onClick={() => handleToggleStatus(user)}
-                    className="text-yellow-600 hover:text-yellow-900"
-                  >
-                    {user.isActive ? 'Deactivate' : 'Activate'}
-                  </button>
-                  <button
-                    onClick={() => {
-                      setUserToDelete(user);
-                      setShowDeleteConfirm(true);
-                    }}
-                    className="text-danger-600 hover:text-danger-900"
-                  >
-                    <DeleteIcon />
-                  </button>
-                </TableActionCell>
+                <TableCell isHeader className="pl-0">User</TableCell>
+                <TableCell isHeader className="hidden lg:table-cell">Contact</TableCell>
+                <TableCell isHeader>Role</TableCell>
+                <TableCell isHeader>Status</TableCell>
+                <TableCell isHeader className="hidden md:table-cell">Verification</TableCell>
+                <TableCell isHeader className="hidden md:table-cell">Joined</TableCell>
+                <TableCell isHeader className="hidden lg:table-cell">Last Login</TableCell>
+                <TableCell isHeader>Actions</TableCell>
               </TableRow>
-            ))
-          )}
-        </TableBody>
-      </Table>
-      </div>
+            </TableHeader>
+            <TableBody>
+              {loading ? (
+                <TableLoading rows={itemsPerPage} columns={9} />
+              ) : users.length === 0 ? (
+                <TableEmpty message="No users found" />
+              ) : (
+                displayedUsers.map((user) => (
+                  <TableRow key={user._id}>
+                    <TableCell className="w-6 px-1">
+                      <input
+                        type="checkbox"
+                        checked={selectedUsers.includes(user._id)}
+                        onChange={() => handleSelectUser(user._id)}
+                        className="rounded border-neutral-300 text-primary-600 focus:ring-primary-500"
+                      />
+                    </TableCell>
+                    <TableCell className="pl-0 pr-3">
+                      <div className="flex items-center space-x-1">
+                        <div className="flex-shrink-0 h-9 w-9">
+                          <div className="h-9 w-9 rounded-full bg-neutral-200 flex items-center justify-center">
+                            <span className="text-sm font-medium text-neutral-600">
+                              {user.firstName[0]}{user.lastName[0]}
+                            </span>
+                          </div>
+                        </div>
+                        <div>
+                          <div className="text-sm font-small text-neutral-900 break-words max-w-[200px]">
+                            {user.firstName} {user.lastName}
+                          </div>
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell className="hidden lg:table-cell">
+                      <div className="text-sm text-neutral-900">
+                        <div className="flex flex-col space-y-1.5">
+                          <div className="flex items-center text-neutral-700">
+                            <MailIcon className="w-4 h-4 mr-2 text-neutral-400" />
+                            <a
+                              href={`mailto:${user.email}`}
+                              className="truncate max-w-[320px] inline-block hover:underline"
+                              title={user.email}
+                            >
+                              {user.email}
+                            </a>
+                          </div>
+                          {user.phone && (
+                            <div className="flex items-center text-neutral-700">
+                              <PhoneIcon className="w-4 h-4 mr-2 text-neutral-400" />
+                              <span className="truncate max-w-[320px] inline-block" title={user.phone}>
+                                {user.phone}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getRoleColor(user.role)}`}>
+                        {user.role.charAt(0).toUpperCase() + user.role.slice(1)}
+                      </span>
+                    </TableCell>
+                    <TableCell>
+                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                        user.isActive
+                          ? 'bg-success-100 text-success-800'
+                          : 'bg-danger-100 text-danger-800'
+                      }`}>
+                        {user.isActive ? 'Active' : 'Inactive'}
+                      </span>
+                    </TableCell>
+                    <TableCell className="hidden md:table-cell">
+                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                        user.emailVerified
+                          ? 'bg-success-100 text-success-800'
+                          : 'bg-yellow-100 text-yellow-800'
+                      }`}>
+                        {user.emailVerified ? 'Verified' : 'Pending'}
+                      </span>
+                    </TableCell>
+                    <TableCell className="hidden md:table-cell">
+                      <div className="flex items-center text-sm text-neutral-500">
+                        <CalendarIcon className="w-4 h-4 mr-1" />
+                        {new Date(user.createdAt).toLocaleDateString()}
+                      </div>
+                    </TableCell>
+                    <TableCell className="hidden lg:table-cell">
+                      <span className="text-sm text-neutral-500">
+                        {user.lastLogin
+                          ? new Date(user.lastLogin).toLocaleDateString()
+                          : 'Never'
+                        }
+                      </span>
+                    </TableCell>
+                    <TableActionCell>
+                      <button
+                        onClick={() => {
+                          setSelectedUser(user);
+                          setShowUserDetails(true);
+                        }}
+                        className="text-primary-600 hover:text-primary-900"
+                      >
+                        <ViewIcon />
+                      </button>
+
+                      <button
+                        onClick={() => {
+                          setUserToUpdate(user);
+                          setNewRole(user.role);
+                          setShowRoleModal(true);
+                        }}
+                        className="text-info-600 hover:text-info-900"
+                      >
+                        <EditIcon />
+                      </button>
+
+                      <button
+                        onClick={() => handleToggleStatus(user)}
+                        className="text-yellow-600 hover:text-yellow-900"
+                      >
+                        {user.isActive ? 'Deactivate' : 'Activate'}
+                      </button>
+                      <button
+                        onClick={() => {
+                          setUserToDelete(user);
+                          setShowDeleteConfirm(true);
+                        }}
+                        className="text-danger-600 hover:text-danger-900"
+                      >
+                        <DeleteIcon />
+                      </button>
+                    </TableActionCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </div>
       </div>
 
-      {/* Pagination */}
       {!loading && users.length > 0 && (
         <TablePagination
           currentPage={currentPage}
@@ -656,7 +664,6 @@ const UserManagement = () => {
         />
       )}
 
-      {/* User Details Modal */}
       {selectedUser && (
         <Modal
           isOpen={showUserDetails}
@@ -686,14 +693,6 @@ const UserManagement = () => {
               <div>
                 <h4 className="font-medium text-neutral-900 mb-2">Travel Preferences</h4>
                 <div className="space-y-2">
-                  {/* <div>
-                    <span className="text-sm text-neutral-500">Travel Style:</span>
-                    <span className="text-sm text-neutral-900 ml-2">{selectedUser.preferences?.travelStyle || 'Not set'}</span>
-                  </div> */}
-                  {/* <div>
-                    <span className="text-sm text-neutral-500">Budget:</span>
-                    <span className="text-sm text-neutral-900 ml-2">{selectedUser.preferences?.budget || 'Not set'}</span>
-                  </div> */}
                   <div>
                     <span className="text-sm text-neutral-500">Favorite Destinations:</span>
                     <span className="text-sm text-neutral-900 ml-2">{selectedUser.preferences?.favoriteDestinations?.length || 0}</span>
@@ -705,7 +704,6 @@ const UserManagement = () => {
         </Modal>
       )}
 
-      {/* Role Update Modal */}
       <Modal
         isOpen={showRoleModal}
         onClose={() => setShowRoleModal(false)}
@@ -740,7 +738,6 @@ const UserManagement = () => {
         </div>
       </Modal>
 
-      {/* Delete Confirmation Modal */}
       <ConfirmationModal
         isOpen={showDeleteConfirm}
         onClose={() => setShowDeleteConfirm(false)}
@@ -751,7 +748,6 @@ const UserManagement = () => {
         variant="danger"
       />
 
-      {/* Add User Modal */}
       <Modal
         isOpen={showAddUserModal}
         onClose={() => setShowAddUserModal(false)}

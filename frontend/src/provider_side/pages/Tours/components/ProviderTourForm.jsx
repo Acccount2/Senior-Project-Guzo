@@ -5,7 +5,9 @@ import { toast } from "react-hot-toast";
 import { providerSideApi, categoriesApi, destinationsApi } from "../../../../shared/api/api";
 import { UploadCloud, X } from 'lucide-react';
 
-// Custom Input Component
+// Form used by the provider portal to create or update a tour.
+// It loads the global destinations and categories, manages image uploads,
+// and submits only the editable tour fields to the backend.
 const CustomInput = ({ register, placeholder, type = "text", className = "", ...props }) => (
   <input
     {...register}
@@ -16,7 +18,7 @@ const CustomInput = ({ register, placeholder, type = "text", className = "", ...
   />
 );
 
-// Custom TextArea Component
+// Styled text area bound to a react hook form field
 const CustomTextArea = ({ register, placeholder, className = "", ...props }) => (
   <textarea
     {...register}
@@ -27,7 +29,7 @@ const CustomTextArea = ({ register, placeholder, className = "", ...props }) => 
   />
 );
 
-// Custom Button Components
+// Primary action button used across the form
 const ButtonPrimary = ({ children, onClick, type = "button", className = "" }) => (
   <button
     type={type}
@@ -38,6 +40,7 @@ const ButtonPrimary = ({ children, onClick, type = "button", className = "" }) =
   </button>
 );
 
+// Secondary action button used for cancel and similar actions
 const ButtonSecondary = ({ children, onClick, type = "button", className = "" }) => (
   <button
     type={type}
@@ -48,7 +51,7 @@ const ButtonSecondary = ({ children, onClick, type = "button", className = "" })
   </button>
 );
 
-// Section Header Component
+// Reusable heading with an optional description shown above each card
 const SectionHeader = ({ title, description }) => (
   <div className="mb-6">
     <h3 className="text-xl font-semibold text-neutral-800">{title}</h3>
@@ -61,6 +64,7 @@ const ProviderTourForm = () => {
   const isEdit = Boolean(id);
   const navigate = useNavigate();
 
+  // Dropdown options plus submission and image state
   const [destinations, setDestinations] = useState([]);
   const [categories, setCategories] = useState([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -83,6 +87,7 @@ const ProviderTourForm = () => {
 
   const watchImages = watch("images");
 
+  // Marks the chosen image as primary and clears the flag on the others
   const setPrimaryImage = (index) => {
     const updatedImages = watchImages.map((img, idx) => ({
       ...img,
@@ -91,14 +96,13 @@ const ProviderTourForm = () => {
     setValue("images", updatedImages);
   };
 
+  // Loads the global destination and category options once on mount
   useEffect(() => {
-    // Load all destinations so a tour can be assigned to any destination
     destinationsApi.getAll({ limit: 1000 }).then(res => {
       if (res && res.success) {
         setDestinations(res.data?.destinations || res.data || []);
       }
     });
-    // Fetch global categories from the API
     categoriesApi.getAll().then(res => {
       if (res.success) {
         setCategories(res.data);
@@ -106,12 +110,12 @@ const ProviderTourForm = () => {
     });
   }, []);
 
+  // When editing, loads the tour and seeds the form with the raw ids
   useEffect(() => {
     if (isEdit) {
       providerSideApi.tours.getById(id).then(res => {
         const tour = res.data;
-        // When resetting the form, ensure we use the ID for reference fields
-        // to correctly select the dropdown option.
+        // Reference fields are reset to the id so the selects can match the options
         const formData = { ...tour, destination: tour.destination?._id, category: tour.category?._id };
         reset(formData);
         setImages(tour.images || []);
@@ -119,22 +123,24 @@ const ProviderTourForm = () => {
     }
   }, [id, isEdit, reset]);
 
+  // Appends the newly picked files to the current image list
   const handleImageUpload = (e) => {
     const files = Array.from(e.target.files);
     setImages((prev) => [...prev, ...files]);
   };
 
+  // Removes one image from the local list by index
   const handleRemoveImage = (index) => {
     setImages((prev) => prev.filter((_, i) => i !== index));
   };
 
+  // Builds the multipart payload and creates or updates the tour
   const onSubmit = async (data) => {
     setIsSubmitting(true);
     const payload = new FormData();
 
-    // Only send the editable tour fields. Never send internal fields
-    // (e.g. _id, timestamps) that the form was reset with, as they
-    // are immutable and will be rejected on update.
+    // Only the editable tour fields are sent. Internal fields such as ids and
+    // timestamps that the form was reset with are immutable and must be omitted.
     payload.append('title', data.title || '');
     payload.append('description', data.description || '');
     payload.append('destination', data.destination || '');
@@ -180,7 +186,6 @@ const ProviderTourForm = () => {
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
-        {/* Basic Info Card */}
         <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
           <SectionHeader title="Basic Information" description="The core details of your tour" />
 
@@ -202,7 +207,6 @@ const ProviderTourForm = () => {
           </div>
         </div>
 
-        {/* Category & Destination Card */}
         <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
           <SectionHeader title="Category & Destination" description="Categorize and assign your tour" />
 
@@ -236,7 +240,6 @@ const ProviderTourForm = () => {
           </div>
         </div>
 
-        {/* Images Card */}
         <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
           <SectionHeader
             title="Tour Images"
@@ -271,7 +274,6 @@ const ProviderTourForm = () => {
           </div>
         </div>
 
-        {/* Submit Button */}
         <div className="sticky bottom-6 bg-white rounded-xl shadow-lg p-4 border border-neutral-200">
           <ButtonPrimary
             type="submit"

@@ -1,3 +1,5 @@
+// Booking details card. It shows read only tour and package fields plus a
+// traveler counter and the ticket type selector inside the booking form.
 import { Card, CardContent, CardHeader, CardTitle } from "../../../shared/ui/vendor/paymentUi/ui/card.jsx";
 import { Label } from "../../../shared/ui/vendor/paymentUi/ui/label.jsx";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../../shared/ui/vendor/paymentUi/ui/select.jsx";
@@ -6,16 +8,17 @@ import { Button } from "../../../shared/ui/vendor/paymentUi/ui/button.jsx";
 import { CalendarIcon, MinusIcon, PlusIcon } from "lucide-react";
 
 export function BookingForm({ bookingData, updateBookingData, departure, selectedPackage, tour }) {
+  // Available ticket types offered by the booking form
   const ticketTypes = [
     'Adult'
-    // 'Student', 
-    // 'Child'
   ];
 
+  // Adds one traveler without passing the group size or the free slots
   const incrementTravelers = () => {
     updateBookingData('travelers', Math.min(bookingData.travelers + 1, selectedPackage.maxGroupSize, departure.slots_available));
   };
 
+  // Removes one traveler without dropping below a single traveler
   const decrementTravelers = () => {
     updateBookingData('travelers', Math.max(bookingData.travelers - 1, 1));
   };
@@ -27,7 +30,6 @@ export function BookingForm({ bookingData, updateBookingData, departure, selecte
       </CardHeader>
       <CardContent className="p-6 space-y-6">
         <div className="grid md:grid-cols-2 gap-6">
-          {/* Tour Name */}
           <div className="space-y-2">
             <Label htmlFor="tourName">Tour Name</Label>
             <Input
@@ -39,7 +41,6 @@ export function BookingForm({ bookingData, updateBookingData, departure, selecte
             />
           </div>
 
-          {/* Package Name */}
           <div className="space-y-2">
             <Label htmlFor="packageName">Package Name</Label>
             <Input
@@ -51,7 +52,6 @@ export function BookingForm({ bookingData, updateBookingData, departure, selecte
             />
           </div>
 
-          {/* Departure Date */}
           <div className="space-y-2">
             <Label>Departure Date</Label>
             <div className="relative">
@@ -65,7 +65,6 @@ export function BookingForm({ bookingData, updateBookingData, departure, selecte
             </div>
           </div>
 
-          {/* Duration (from package) */}
           <div className="space-y-2">
             <Label>Duration</Label>
             <Input
@@ -76,7 +75,6 @@ export function BookingForm({ bookingData, updateBookingData, departure, selecte
             />
           </div>
 
-          {/* Number of Travelers */}
           <div className="space-y-2">
             <Label>Number of Travelers</Label>
             <div className="flex items-center space-x-3">
@@ -105,7 +103,6 @@ export function BookingForm({ bookingData, updateBookingData, departure, selecte
             )}
           </div>
 
-          {/* Ticket Type */}
           <div className="space-y-2">
             <Label htmlFor="ticketType">Ticket Type</Label>
             <Select value={bookingData.ticketType} onValueChange={(value) => updateBookingData('ticketType', value)}

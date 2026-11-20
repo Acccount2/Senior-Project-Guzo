@@ -1,7 +1,10 @@
+// Public itinerary page. It loads a shared itinerary by share id and renders
+// each day grouped into morning, afternoon and evening activity slots.
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { MapPin, Calendar, DollarSign, Sun, Sunset, Moon, Package, Clock } from 'lucide-react';
 
+// Small presentational card wrapper used across the page
 const Card = ({ children, className = '' }) => (
   <div className={`bg-white rounded-xl border border-neutral-100 shadow-sm ${className}`}>
     {children}
@@ -10,11 +13,13 @@ const Card = ({ children, className = '' }) => (
 
 const PublicItineraryPage = () => {
   const { shareId } = useParams();
+  // Shared itinerary payload together with its loading and error states
   const [itinerary, setItinerary] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   useEffect(() => {
+    // Loads the public itinerary for the share id taken from the route
     const fetchPublicItinerary = async () => {
       try {
         setLoading(true);
@@ -52,7 +57,9 @@ const PublicItineraryPage = () => {
     return null;
   }
 
+  // Splits a day of activities into morning, afternoon and evening buckets
   const categorizeActivitiesByTime = (activities) => {
+    // Converts a time string such as 9 30 AM into a 24 hour number
     const get24Hour = (timeStr = '') => {
       const [time, modifier] = timeStr.split(' ');
       let [hours] = time.split(':');

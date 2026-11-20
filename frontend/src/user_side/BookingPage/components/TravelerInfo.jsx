@@ -1,3 +1,5 @@
+// Traveler information card. It renders controlled inputs for the traveler
+// name, email and phone inside the booking form.
 import { Card, CardContent, CardHeader, CardTitle } from "../../../shared/ui/vendor/paymentUi/ui/card.jsx";
 import { Label } from "../../../shared/ui/vendor/paymentUi/ui/label.jsx";
 import { Input } from "../../../shared/ui/vendor/paymentUi/ui/input.jsx";
@@ -11,7 +13,6 @@ export function TravelerInfo({ bookingData, updateBookingData }) {
       </CardHeader>
       <CardContent className="p-6 space-y-6">
         <div className="grid md:grid-cols-1 gap-6">
-          {/* Full Name */}
           <div className="space-y-2">
             <Label htmlFor="fullName">Full Name</Label>
             <div className="relative">
@@ -28,7 +29,6 @@ export function TravelerInfo({ bookingData, updateBookingData }) {
           </div>
 
           <div className="grid md:grid-cols-2 gap-6">
-            {/* Email */}
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
               <div className="relative">
@@ -44,7 +44,6 @@ export function TravelerInfo({ bookingData, updateBookingData }) {
               </div>
             </div>
 
-            {/* Phone Number */}
             <div className="space-y-2">
               <Label htmlFor="phone">Phone Number</Label>
               <div className="relative">

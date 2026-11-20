@@ -9,28 +9,36 @@ import { toast } from 'react-hot-toast';
 import { Table, TableHeader, TableBody, TableRow, TableCell, TableActionCell, TableEmpty, TableLoading, TablePagination } from '../../components/ui/Table';
 import { PlusIcon, EditIcon, DeleteIcon, RefreshIcon, FilterIcon, DollarSignIcon, CheckIcon, RouteIcon } from '../../icons/index';
 
+// Package management page for the provider portal.
+// Lists the provider's own packages with search and filters, and supports bulk
+// status changes, a departures modal, delete confirmation, and pagination.
 const PackageManagement = () => {
-  // Departure modal state
+  // Controls the departures modal and the package whose departures are shown
   const [showDepartureModal, setShowDepartureModal] = useState(false);
   const [departureModalPkg, setDepartureModalPkg] = useState(null);
+  // Core list data, loading flags, and aggregated stat values
   const [packages, setPackages] = useState([]);
   const [loading, setLoading] = useState(false);
   const [statsLoading, setStatsLoading] = useState(true);
   const [stats, setStats] = useState({ total: 0, active: 0, avgPrice: 0 });
+  // Active filter values, row selection, and confirmation toggles
   const [filters, setFilters] = useState({ search: '', tour: '', minPrice: '', maxPrice: '', isActive: '' });
   const [selectedPackages, setSelectedPackages] = useState([]);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [packageToDelete, setPackageToDelete] = useState(null);
   const [showFilters, setShowFilters] = useState(false);
+  // Pagination values sent to the backend query
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [totalItems, setTotalItems] = useState(0);
   const navigate = useNavigate();
 
+  // Loads the aggregated stats once on mount
   useEffect(() => {
     fetchStats();
   }, []);
 
+  // Refetches the package list whenever the page, page size, or filters change
   useEffect(() => {
     fetchPackages();
   }, [itemsPerPage, currentPage, filters]);
@@ -46,7 +54,7 @@ const PackageManagement = () => {
       if (res.success) {
         const pkgs = res.data.packages || res.data || [];
         setPackages(pkgs);
-        // Always use total from backend if available
+        // The backend total is preferred when it is present
         setTotalItems(typeof res.data.total === 'number' ? res.data.total : pkgs.length);
       }
     } catch (error) {
@@ -77,6 +85,7 @@ const PackageManagement = () => {
     }
   };
 
+  // Applies a new active state to every selected package
   const handleBulkStatusUpdate = async (status) => {
     if (selectedPackages.length === 0) return;
     try {
@@ -90,19 +99,23 @@ const PackageManagement = () => {
     }
   };
 
+  // Selects every row or clears the selection when all are already selected
   const handleSelectAll = () => {
     setSelectedPackages(prev => (prev.length === packages.length ? [] : packages.map(p => p._id)));
   };
 
+  // Adds or removes a single row from the current selection
   const handleSelectPackage = (id) => {
     setSelectedPackages(prev => prev.includes(id) ? prev.filter(p => p !== id) : [...prev, id]);
   };
 
+  // Stores new filter values and returns to the first page
   const handleFilterChange = (newFilters) => {
     setFilters(newFilters);
     setCurrentPage(1);
   };
 
+  // Deletes a single package and refreshes the list and stats
   const handleDelete = async (id) => {
     try {
       await providerSideApi.packages.delete(id);
@@ -121,7 +134,6 @@ const PackageManagement = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header & Stats */}
       <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-6 flex justify-between items-center">
         <div>
           <h1 className="text-2xl font-bold text-neutral-900">My Packages</h1>
@@ -135,14 +147,12 @@ const PackageManagement = () => {
         </div>
       </div>
 
-      {/* Statistics */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <StatCard icon={<RouteIcon />} label="Total Packages" value={stats.total} loading={statsLoading} />
         <StatCard icon={<CheckIcon />} label="Active Packages" value={stats.active} loading={statsLoading} />
         <StatCard icon={<DollarSignIcon />} label="Avg Price" value={`$${stats.avgPrice}`} loading={statsLoading} />
       </div>
 
-      {/* Filters */}
       <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-4 space-y-3">
         <div className="flex items-center justify-between">
           <Input placeholder="Search packages..." value={filters.search} onChange={(e) => handleFilterChange({ ...filters, search: e.target.value })} />
@@ -160,7 +170,6 @@ const PackageManagement = () => {
         )}
       </div>
 
-      {/* Bulk Actions */}
       {selectedPackages.length > 0 && (
         <div className="bg-primary-50 border border-primary-200 rounded-lg p-4 flex justify-between">
           <span className="text-sm font-medium text-primary-800">{selectedPackages.length} package{selectedPackages.length > 1 ? 's' : ''} selected</span>
@@ -171,7 +180,6 @@ const PackageManagement = () => {
         </div>
       )}
 
-      {/* Packages Table */}
       <div className="bg-white rounded-xl shadow-sm border border-neutral-200 overflow-hidden">
         <Table>
           <TableHeader>
@@ -229,7 +237,6 @@ const PackageManagement = () => {
         </Table>
       </div>
 
-      {/* Pagination */}
       {!loading && packages.length > 0 && (
         <TablePagination
           currentPage={currentPage}
@@ -244,7 +251,6 @@ const PackageManagement = () => {
         />
       )}
 
-      {/* Departure Details Modal */}
       {showDepartureModal && departureModalPkg && (
         <Modal
           isOpen={showDepartureModal}
@@ -266,7 +272,6 @@ const PackageManagement = () => {
         </Modal>
       )}
 
-      {/* Delete Confirmation Modal */}
       <ConfirmationModal
         isOpen={showDeleteConfirm}
         onClose={() => setShowDeleteConfirm(false)}

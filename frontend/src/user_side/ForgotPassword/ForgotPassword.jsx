@@ -1,10 +1,12 @@
 import { useState } from "react";
 import axios from "axios";
 
+// Password recovery page. Sends the entered email to the reset endpoint and shows the server response.
 export default function ForgotPassword() {
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
 
+  // Posts the email to the forgot password endpoint and surfaces the returned message to the user.
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {

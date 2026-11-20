@@ -1,4 +1,5 @@
-// EnhancedItineraryForm.jsx
+// Itinerary form. It collects trip details such as dates, destinations,
+// budget and interests and creates or updates an itinerary through the API.
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { 
@@ -21,7 +22,7 @@ import {
   TrendingUp
 } from 'lucide-react';
 
-// Modern Card Component
+// Rounded card wrapper used by every section of the form
 const Card = ({ children, className = '', hover = false, ...props }) => (
   <div 
     className={`bg-white rounded-2xl border border-neutral-100 shadow-sm transition-all duration-300 ${
@@ -33,7 +34,7 @@ const Card = ({ children, className = '', hover = false, ...props }) => (
   </div>
 );
 
-// Modern Button Component
+// Button with primary, secondary and ghost variants
 const Button = ({ children, variant = 'primary', size = 'md', className = '', ...props }) => {
   const baseStyles = 'inline-flex items-center justify-center font-semibold rounded-xl transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-offset-2';
   
@@ -59,7 +60,7 @@ const Button = ({ children, variant = 'primary', size = 'md', className = '', ..
   );
 };
 
-// Modern Input Component
+// Text input that can render a label and a leading icon
 const Input = ({ className = '', icon, label, ...props }) => (
   <div className="space-y-2">
     {label && (
@@ -83,7 +84,7 @@ const Input = ({ className = '', icon, label, ...props }) => (
   </div>
 );
 
-// Modern Select Component
+// Select input that can render a label and a leading icon
 const Select = ({ className = '', icon, label, children, ...props }) => (
   <div className="space-y-2">
     {label && (
@@ -114,7 +115,7 @@ const Select = ({ className = '', icon, label, children, ...props }) => (
   </div>
 );
 
-// Interest Chip Component
+// Selectable interest chip that maps an interest to its own icon
 const InterestChip = ({ interest, icon, selected, onChange }) => {
   const icons = {
     Adventure: <Mountain className="h-4 w-4" />,
@@ -150,6 +151,7 @@ const InterestChip = ({ interest, icon, selected, onChange }) => {
 };
 
 const ItineraryForm = ({ itineraryId: propItineraryId, onUpdate }) => {
+  // Every field collected by the itinerary form
   const [formData, setFormData] = useState({
     name: '',
     startDate: '',
@@ -163,6 +165,7 @@ const ItineraryForm = ({ itineraryId: propItineraryId, onUpdate }) => {
     transportation: 'mixed'
   });
   
+  // Destination options plus search, status and error state
   const [allDestinations, setAllDestinations] = useState([]);
   const [destinationSearch, setDestinationSearch] = useState('');
   const [error, setError] = useState('');
@@ -179,6 +182,7 @@ const ItineraryForm = ({ itineraryId: propItineraryId, onUpdate }) => {
     }
   }, [itineraryId]);
 
+  // Loads an existing itinerary and maps it into the form shape
   const fetchItineraryData = async (id) => {
     try {
       setLoading(true);
@@ -217,6 +221,7 @@ const ItineraryForm = ({ itineraryId: propItineraryId, onUpdate }) => {
     }
   };
 
+  // Loads the destination options that the selector offers
   const fetchAllDestinations = async () => {
     try {
       const token = localStorage.getItem('token');
@@ -231,6 +236,7 @@ const ItineraryForm = ({ itineraryId: propItineraryId, onUpdate }) => {
     }
   };
 
+  // Updates a form field and normalizes interests to lowercase values
   const handleInputChange = (field, value) => {
     let newValue = value;
 
@@ -246,6 +252,7 @@ const ItineraryForm = ({ itineraryId: propItineraryId, onUpdate }) => {
     }));
   };
 
+  // Submits the form to create a new itinerary or update the existing one
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -285,6 +292,7 @@ const ItineraryForm = ({ itineraryId: propItineraryId, onUpdate }) => {
     }
   };
 
+  // Counts the number of trip days from the start and end dates
   const calculateDuration = () => {
     if (formData.startDate && formData.endDate) {
       const start = new Date(formData.startDate);
@@ -302,11 +310,7 @@ const ItineraryForm = ({ itineraryId: propItineraryId, onUpdate }) => {
   return (
     <div className="max-w-4xl mx-auto">
       <Card className="p-8">
-        {/* Header */}
         <div className="text-center mb-4">
-          {/* <div className="w-16 h-10 bg-gradient-to-r from-success-500 to-success-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
-            <Sparkles className="h-8 w-8 text-white" />
-          </div> */}
           <h2 className="text-3xl font-bold text-neutral-900 mb-2">
             {itineraryId ? 'Edit Your Journey' : 'Craft Your Perfect Journey'}
           </h2>
@@ -316,7 +320,6 @@ const ItineraryForm = ({ itineraryId: propItineraryId, onUpdate }) => {
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-8">
-          {/* Basic Information Section */}
           <div className="space-y-6">
             <h3 className="text-xl font-bold text-neutral-900 flex items-center gap-3">
               <div className="w-2 h-2 bg-success-500 rounded-full"></div>
@@ -346,7 +349,6 @@ const ItineraryForm = ({ itineraryId: propItineraryId, onUpdate }) => {
             </div>
           </div>
 
-          {/* Dates Section */}
           <div className="space-y-6">
             <h3 className="text-xl font-bold text-neutral-900 flex items-center gap-3">
               <div className="w-2 h-2 bg-success-500 rounded-full"></div>
@@ -392,7 +394,6 @@ const ItineraryForm = ({ itineraryId: propItineraryId, onUpdate }) => {
             )}
           </div>
 
-          {/* Destinations Section */}
           <div className="space-y-6">
             <h3 className="text-xl font-bold text-neutral-900 flex items-center gap-3">
               <div className="w-2 h-2 bg-success-500 rounded-full"></div>
@@ -400,14 +401,6 @@ const ItineraryForm = ({ itineraryId: propItineraryId, onUpdate }) => {
             </h3>
             
             <div className="space-y-4">
-              {/* <Input
-                label="Search Destinations"
-                icon={<MapPin className="h-5 w-5" />}
-                value={destinationSearch}
-                onChange={(e) => setDestinationSearch(e.target.value)}
-                placeholder="Type to search destinations..."
-              /> */}
-              
               <Select
                 label="Select Destinations *"
                 icon={<Globe className="h-5 w-5" />}
@@ -442,7 +435,6 @@ const ItineraryForm = ({ itineraryId: propItineraryId, onUpdate }) => {
             </div>
           </div>
 
-          {/* Budget Section */}
           <div className="space-y-6">
             <h3 className="text-xl font-bold text-neutral-900 flex items-center gap-3">
               <div className="w-2 h-2 bg-success-500 rounded-full"></div>
@@ -473,32 +465,9 @@ const ItineraryForm = ({ itineraryId: propItineraryId, onUpdate }) => {
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* <Select
-                label="Accommodation Style"
-                icon={<Hotel className="h-5 w-5" />}
-                value={formData.accommodation}
-                onChange={(e) => handleInputChange('accommodation', e.target.value)}
-              >
-                <option value="budget"> Budget Friendly</option>
-                <option value="hostel"> Hostel & Social</option>
-                <option value="hotel"> Comfortable Hotel</option>
-                <option value="luxury"> Luxury & Premium</option>
-              </Select>
-               */}
-              {/* <Select
-                label="Transportation"
-                icon={<Car className="h-5 w-5" />}
-                value={formData.transportation}
-                onChange={(e) => handleInputChange('transportation', e.target.value)}
-              >
-                <option value="public">🚌 Public Transport</option>
-                <option value="mixed">🚗 Mixed & Flexible</option>
-                <option value="private">🚙 Private & Convenient</option>
-              </Select> */}
             </div>
           </div>
 
-          {/* Interests Section */}
           <div className="space-y-6">
             <h3 className="text-xl font-bold text-neutral-900 flex items-center gap-3">
               <div className="w-2 h-2 bg-success-500 rounded-full"></div>
@@ -522,7 +491,6 @@ const ItineraryForm = ({ itineraryId: propItineraryId, onUpdate }) => {
             </div>
           </div>
 
-          {/* Error Display */}
           {error && (
             <div className="bg-danger-50 border-2 border-danger-200 text-danger-700 px-4 py-3 rounded-xl">
               <div className="flex items-center gap-2">
@@ -534,7 +502,6 @@ const ItineraryForm = ({ itineraryId: propItineraryId, onUpdate }) => {
             </div>
           )}
 
-          {/* Submit Button */}
           <Button
             type="submit"
             disabled={loading || formData.destinations.length === 0}

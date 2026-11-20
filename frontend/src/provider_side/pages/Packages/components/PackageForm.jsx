@@ -5,6 +5,9 @@ import { providerSideApi } from "../../../../shared/api/api";
 import { toast } from "react-hot-toast";
 import { PlusIcon, Trash2Icon, X } from "lucide-react";
 
+// Package form for the provider portal.
+// Creates or edits a tour package with dynamic lists for inclusions,
+// exclusions, highlights, itinerary days, and departure dates.
 const Section = ({ title, description, children }) => (
   <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
     <div className="mb-6">
@@ -15,14 +18,17 @@ const Section = ({ title, description, children }) => (
   </div>
 );
 
+// Text input bound to a react hook form field by name
 const Input = ({ register, name, ...props }) => (
   <input id={name} {...register(name)} {...props} className="w-full px-4 py-3 rounded-lg border border-neutral-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-100" />
 );
 
+// Select input bound to a react hook form field by name
 const Select = ({ register, name, children, ...props }) => (
   <select id={name} {...register(name)} {...props} className="w-full px-4 py-3 rounded-lg border border-neutral-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-100 bg-white appearance-none">{children}</select>
 );
 
+// Form label bound to a field id
 const Label = ({ htmlFor, children }) => (
   <label htmlFor={htmlFor} className="block text-sm font-medium text-neutral-700 mb-1">{children}</label>
 );
@@ -65,6 +71,7 @@ const PackageForm = () => {
     }
   });
 
+  // Dropdown options plus load and submission flags
   const [tours, setTours] = useState([]);
   const [toursLoaded, setToursLoaded] = useState(false);
   const [packageData, setPackageData] = useState(null);
@@ -78,11 +85,11 @@ const PackageForm = () => {
   const { fields: itineraryFields, append: appendItinerary, remove: removeItinerary } = useFieldArray({ control, name: "itinerary" });
   const { fields: departureFields, append: appendDeparture, remove: removeDeparture } = useFieldArray({ control, name: "departures" });
 
-  // Inline expand/collapse for departures
+  // Inline toggle so only the next departure shows until the user expands it
   const [showAllDepartures, setShowAllDepartures] = useState(false);
 
   useEffect(() => {
-    // Fetch only the provider's own tours for the dropdown
+    // Only the provider's own tours are needed for the tour dropdown
     providerSideApi.tours.getAll({ limit: 100 })
       .then(res => {
         setTours(res.data?.tours || res.data || []);
@@ -104,12 +111,12 @@ const PackageForm = () => {
     }
   }, [id, isEdit]);
 
+  // Seeds the form only after both the tours and the package record are ready
   useEffect(() => {
-    // Only run when both tours and package data are loaded
     if (isEdit && toursLoaded && packageLoaded && packageData) {
       let departures = packageData.departures || [];
       if (departures.length && typeof departures[0] === "string") {
-        departures = departures; // If needed, fetch details here
+        departures = departures;
       }
       const selectedTourId = typeof packageData.tour === "object" ? packageData.tour._id : packageData.tour;
       if (selectedTourId) {
@@ -140,15 +147,15 @@ const PackageForm = () => {
     }
   }, [isEdit, toursLoaded, packageLoaded, packageData, tours, reset]);
 
+  // Shows the fixed submit bar only when the user reaches the page bottom
   useEffect(() => {
     const handleScroll = () => {
-      // Show the bar when user is near the bottom of the document
       const isAtBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 100;
       setShowSubmitBar(isAtBottom);
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
-    // Initial check in case the page isn't scrollable
+    // Run once in case the page is short enough that no scroll event fires
     handleScroll();
 
     return () => {
@@ -156,9 +163,9 @@ const PackageForm = () => {
     };
   }, []);
 
+  // Converts the field arrays back to plain string lists and saves the package
   const onSubmit = async (data) => {
     setLoading(true);
-    // Transform field arrays back to simple string arrays for the backend
     const payload = {
       ...data,
       inclusions: (data.inclusions || []).map(item => item.value),
@@ -250,7 +257,6 @@ const PackageForm = () => {
         </Section>
 
         <Section title="Departures" description="Manage available departure dates and slots.">
-          {/* Show only next departure by default */}
           <div className="space-y-4">
             {departureFields.length > 0 && !showAllDepartures ? (
               <div key={departureFields[0].id} className="flex items-center gap-4 p-3 bg-neutral-50 rounded-lg border">
@@ -265,7 +271,6 @@ const PackageForm = () => {
                 <button type="button" onClick={() => removeDeparture(0)} className="text-danger-500 p-2 hover:bg-danger-50 rounded-full self-end mb-1"><Trash2Icon size={16} /></button>
               </div>
             ) : null}
-            {/* Show all departures if expanded */}
             {showAllDepartures && departureFields.map((field, index) => (
               <div key={field.id} className="flex items-center gap-4 p-3 bg-neutral-50 rounded-lg border">
                 <div className="flex-1">
@@ -316,7 +321,6 @@ const PackageForm = () => {
 
         <Section title="What's Included/Excluded" description="List items that are part of the package and those that are not.">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {/* Inclusions */}
             <div>
               <h4 className="font-semibold mb-2 text-neutral-700">Inclusions</h4>
               {inclusionFields.map((field, index) => (
@@ -327,7 +331,6 @@ const PackageForm = () => {
               ))}
               <button type="button" onClick={() => appendInclusion({ value: '' })} className="text-sm text-primary-600 font-medium flex items-center gap-1"><PlusIcon size={16} /> Add Inclusion</button>
             </div>
-            {/* Exclusions */}
             <div>
               <h4 className="font-semibold mb-2 text-neutral-700">Exclusions</h4>
               {exclusionFields.map((field, index) => (
@@ -376,7 +379,6 @@ const PackageForm = () => {
           <button type="button" onClick={() => appendItinerary({ day: itineraryFields.length + 1, title: '', description: '', activities: '', accommodation: '', meals: '' })} className="mt-4 text-sm text-primary-600 font-medium flex items-center gap-1"><PlusIcon size={16} /> Add Itinerary Day</button>
         </Section>
 
-        {/* Move optional fields to the bottom */}
         <Section title="Seasonal Availability (Optional)" description="Months or seasons when this package is available.">
           <Input register={register} name="seasonalAvailability" placeholder="e.g., November, December, January" />
           <span className="text-xs text-neutral-500">Comma-separated months or seasons</span>
@@ -425,7 +427,6 @@ const PackageForm = () => {
 
       </form>
 
-      {/* Fixed Footer Action Bar */}
       {showSubmitBar && (
         <div className="fixed bottom-0 left-0 right-0 bg-white/80 backdrop-blur-sm border-t border-neutral-200 shadow-t-lg">
           <div className="max-w-6xl mx-auto px-6 py-3 flex items-center justify-end space-x-4">

@@ -1,4 +1,6 @@
-// src/pages/BookingPage.jsx
+// Booking page. It loads one tour departure, collects traveler details and
+// starts a Chapa payment, then polls the verify endpoint and routes to the
+// payment status screen.
 import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { bookingsApi, chapaPaymentsApi } from "../../shared/api/api";
@@ -12,10 +14,12 @@ export default function BookingPage() {
   const { departureId } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
+  // Loaded departure together with its loading and error states
   const [departure, setDeparture] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  // Form values for the booking, prefilled from the signed in user
   const [bookingData, setBookingData] = useState({
     departure: departureId,
     ticketType: "Adult",
@@ -27,17 +31,16 @@ export default function BookingPage() {
   });
 
   useEffect(() => {
+    // Loads the departure and prefills traveler details from the current user
     const fetchDeparture = async () => {
       try {
         setLoading(true);
         const res = await bookingsApi.getDepartureById(departureId);
         if (res.success) {
           setDeparture(res.data);
-          // Initialize bookingData with info from departure, package, and tour
           setBookingData((prev) => ({
             ...prev,
             departure: res.data._id,
-            // Pre-fill traveler info if user is logged in
             fullName: user ? `${user.firstName || ""} ${user.lastName || ""}`.trim() : "",
             email: user ? user.email || "" : "",
             phone: user ? user.phone || "" : "",
@@ -57,10 +60,12 @@ export default function BookingPage() {
     fetchDeparture();
   }, [departureId, user]);
 
+  // Updates a single field inside the booking form state
   const updateBookingData = (field, value) => {
     setBookingData((prev) => ({ ...prev, [field]: value }));
   };
 
+  // Validates the form, initializes the payment and polls its status
   const handlePayment = async () => {
     if (!departure || !departure.package || !departure.tour) {
       toast.error("Departure details not fully loaded.");
@@ -102,14 +107,13 @@ export default function BookingPage() {
           try { localStorage.setItem('last_tx_ref', res.tx_ref); } catch {}
         }
         setBookingData((prev) => ({ ...prev, paymentStatus: "pending", tx_ref: res.tx_ref }));
-        // Open checkout in a new tab so we can poll here
         const w = window.open(res.url, '_blank');
         if (!w) {
           window.location.href = res.url;
         }
-        // Poll verify endpoint until paid/failed, then navigate to receipt
+        // Polls the verify endpoint and stops on success, failure or timeout
         const startTime = Date.now();
-        const maxMs = 2 * 60 * 1000; // 2 minutes
+        const maxMs = 2 * 60 * 1000;
         const interval = setInterval(async () => {
           try {
             const tx = res.tx_ref || localStorage.getItem('last_tx_ref');
@@ -128,7 +132,7 @@ export default function BookingPage() {
               clearInterval(interval);
             }
           } catch (e) {
-            // ignore transient errors and continue polling
+            // Swallows transient errors so the polling loop keeps running
           }
         }, 5000);
       }

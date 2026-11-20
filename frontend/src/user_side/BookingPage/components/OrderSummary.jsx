@@ -1,4 +1,5 @@
-// src/components/OrderSummary.jsx
+// Order summary card. It shows the selected tour, package, departure date,
+// traveler count and a price breakdown with a service fee.
 import { Card, CardContent, CardHeader, CardTitle } from "../../../shared/ui/vendor/paymentUi/ui/card.jsx";
 import { Separator } from "../../../shared/ui/vendor/paymentUi/ui/separator.jsx";
 import { Badge } from "../../../shared/ui/vendor/paymentUi/ui/badge.jsx";
@@ -20,12 +21,13 @@ export function OrderSummary({ bookingData }) {
     );
   }
 
-  // Pricing from DB
+  // Computes the subtotal, the service fee and the total from the package price
   const ticketPrice = selectedPackage.price || 0;
   const subtotal = ticketPrice * (bookingData.travelers || 1);
   const serviceFee = 20/100 * subtotal;
   const total = subtotal + serviceFee;
 
+  // Formats a date string into a long readable date
   const formatDate = (dateString) => {
     if (!dateString) return "Select date";
     const date = new Date(dateString);
@@ -42,7 +44,6 @@ export function OrderSummary({ bookingData }) {
         <CardTitle className="text-xl">Order Summary</CardTitle>
       </CardHeader>
       <CardContent className="p-6 space-y-4">
-        {/* Destination */}
         <div className="flex items-start space-x-3">
           <MapPinIcon className="h-5 w-5 text-accent mt-0.5" />
           <div>
@@ -55,7 +56,6 @@ export function OrderSummary({ bookingData }) {
 
         <Separator />
 
-        {/* Departure Date */}
         <div className="flex items-center space-x-3">
           <CalendarIcon className="h-5 w-5 text-accent" />
           <div>
@@ -64,7 +64,6 @@ export function OrderSummary({ bookingData }) {
           </div>
         </div>
 
-        {/* Travelers */}
         <div className="flex items-center space-x-3">
           <UsersIcon className="h-5 w-5 text-accent" />
           <div>
@@ -82,7 +81,6 @@ export function OrderSummary({ bookingData }) {
 
         <Separator />
 
-        {/* Pricing Breakdown */}
         <div className="space-y-3">
           <div className="flex justify-between">
             <span className="text-neutral-600">Subtotal</span>
@@ -99,7 +97,6 @@ export function OrderSummary({ bookingData }) {
           </div>
         </div>
 
-        {/* Additional Info */}
         <div className="mt-6 p-4 bg-success-50 rounded-lg">
           <p className="text-sm text-success-800">
             <span className="font-medium">Free cancellation</span> up to 24
