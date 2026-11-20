@@ -1,68 +1,71 @@
+// Cultural insight section that converts a Gregorian date into the Ethiopian
+// calendar and shows interesting facts about the Ethiopian timekeeping system.
+// It keeps a live clock, converts the selected date, and renders the result
+// alongside supporting background information.
+
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Calendar, RefreshCw, Zap, History, Sun, Moon, ChevronRight } from 'lucide-react';
 
+// Renders the Ethiopian calendar converter and the surrounding fact cards.
 const Newsletter = () => {
+  // Holds the live clock, the date chosen by the user, and the converted result.
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [ethiopianDate, setEthiopianDate] = useState(null);
   const [isConverting, setIsConverting] = useState(false);
 
-  // Accurate Gregorian to Ethiopian date conversion (7 years 8 months behind)
-const convertToEthiopian = (gregorianDate) => {
-  const gYear = gregorianDate.getFullYear();
-  const gMonth = gregorianDate.getMonth() + 1; // 1-12
-  const gDay = gregorianDate.getDate();
+  // Converts a Gregorian date into an approximate Ethiopian day, month, and year.
+  const convertToEthiopian = (gregorianDate) => {
+    const gYear = gregorianDate.getFullYear();
+    const gMonth = gregorianDate.getMonth() + 1;
+    const gDay = gregorianDate.getDate();
 
-  // Determine Ethiopian New Year for this Gregorian year
-  const isLeapYear = (year) => (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
-  const newYearDay = isLeapYear(gYear) ? 12 : 11; // Sept 11 normally, Sept 12 in Gregorian leap year
+    // Works out the Ethiopian New Year day for the given Gregorian year.
+    const isLeapYear = (year) => (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
+    const newYearDay = isLeapYear(gYear) ? 12 : 11;
 
-  let ethYear = gYear - 8;
-  if (gMonth > 9 || (gMonth === 9 && gDay >= newYearDay)) {
-    ethYear = gYear - 7;
-  }
+    let ethYear = gYear - 8;
+    if (gMonth > 9 || (gMonth === 9 && gDay >= newYearDay)) {
+      ethYear = gYear - 7;
+    }
 
-  // Approximate Ethiopian month and day
-  // Start counting Meskerem 1 from Sep 11 (or 12) in Gregorian
-  const newYearDate = new Date(gYear, 8, newYearDay); // Sep = 8 (0-indexed)
-  let diffDays = Math.floor((gregorianDate - newYearDate) / (1000 * 60 * 60 * 24));
-  if (diffDays < 0) {
-    // Before Meskerem 1, count from previous Ethiopian year
-    const prevNewYearDay = isLeapYear(gYear - 1) ? 12 : 11;
-    const prevNewYearDate = new Date(gYear - 1, 8, prevNewYearDay);
-    diffDays = Math.floor((gregorianDate - prevNewYearDate) / (1000 * 60 * 60 * 24));
-  }
+    // Counts the days since the Ethiopian New Year to derive month and day.
+    const newYearDate = new Date(gYear, 8, newYearDay);
+    let diffDays = Math.floor((gregorianDate - newYearDate) / (1000 * 60 * 60 * 24));
+    if (diffDays < 0) {
+      // Before the New Year, count from the previous Ethiopian year instead.
+      const prevNewYearDay = isLeapYear(gYear - 1) ? 12 : 11;
+      const prevNewYearDate = new Date(gYear - 1, 8, prevNewYearDay);
+      diffDays = Math.floor((gregorianDate - prevNewYearDate) / (1000 * 60 * 60 * 24));
+    }
 
-  // Ethiopian months
-  const months = [
-    "Meskerem", "Tikimt", "Hidar", "Tahesas", "Tir", "Yekatit",
-    "Megabit", "Miyazya", "Ginbot", "Sene", "Hamle", "Nehase", "Pagume"
-  ];
+    const months = [
+      "Meskerem", "Tikimt", "Hidar", "Tahesas", "Tir", "Yekatit",
+      "Megabit", "Miyazya", "Ginbot", "Sene", "Hamle", "Nehase", "Pagume"
+    ];
 
-  // Day and month calculation
-  let ethMonth = Math.floor(diffDays / 30);
-  let ethDay = (diffDays % 30) + 1;
+    let ethMonth = Math.floor(diffDays / 30);
+    let ethDay = (diffDays % 30) + 1;
 
-  // Pagume special case
-  if (ethMonth > 12) {
-    ethMonth = 12; // Pagume
-    // 5 or 6 days depending on Ethiopian leap year
-    const ethLeap = ethYear % 4 === 3; // Ethiopian leap year every 4 years before Gregorian leap year
-    if (ethDay > (ethLeap ? 6 : 5)) ethDay = (ethLeap ? 6 : 5);
-  }
+    // Clamps the short thirteenth month to its five or six allowed days.
+    if (ethMonth > 12) {
+      ethMonth = 12;
+      const ethLeap = ethYear % 4 === 3;
+      if (ethDay > (ethLeap ? 6 : 5)) ethDay = (ethLeap ? 6 : 5);
+    }
 
-  return {
-    day: ethDay,
-    month: months[ethMonth],
-    monthNumber: ethMonth + 1,
-    year: ethYear,
-    fullDate: `${ethDay} ${months[ethMonth]} ${ethYear}`,
-    amharicDate: getAmharicDate(ethDay, months[ethMonth], ethYear)
+    return {
+      day: ethDay,
+      month: months[ethMonth],
+      monthNumber: ethMonth + 1,
+      year: ethYear,
+      fullDate: `${ethDay} ${months[ethMonth]} ${ethYear}`,
+      amharicDate: getAmharicDate(ethDay, months[ethMonth], ethYear)
+    };
   };
-};
 
-  // Get Amharic number representation
+  // Converts a small number into its Amharic numeral representation.
   const getAmharicNumber = (num) => {
     const amharicNumbers = ['፩', '፪', '፫', '፬', '፭', '፮', '፯', '፰', '፱', '፲'];
     if (num <= 10) return amharicNumbers[num - 1];
@@ -71,6 +74,7 @@ const convertToEthiopian = (gregorianDate) => {
     return num.toString();
   };
 
+  // Builds the full Amharic date string for the given day, month, and year.
   const getAmharicDate = (day, month, year) => {
     const amharicMonths = {
       'Meskerem': 'መስከረም',
@@ -90,11 +94,13 @@ const convertToEthiopian = (gregorianDate) => {
     return `${getAmharicNumber(day)} ${amharicMonths[month]} ${year}`;
   };
 
+  // Updates the live clock every second.
   useEffect(() => {
     const timer = setInterval(() => setCurrentDate(new Date()), 1000);
     return () => clearInterval(timer);
   }, []);
 
+  // Recomputes the Ethiopian date shortly after the selected date changes.
   useEffect(() => {
     setIsConverting(true);
     const timer = setTimeout(() => {
@@ -104,8 +110,10 @@ const convertToEthiopian = (gregorianDate) => {
     return () => clearTimeout(timer);
   }, [selectedDate]);
 
+  // Stores the date picked in the input.
   const handleDateChange = (event) => setSelectedDate(new Date(event.target.value));
 
+  // Fact cards that explain the Ethiopian calendar.
   const ethiopianFacts = [
     {
       icon: History,
@@ -151,7 +159,6 @@ const convertToEthiopian = (gregorianDate) => {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
-          {/* Left Column - Converter */}
           <motion.div initial={{ opacity: 0, x: -30 }} whileInView={{ opacity: 1, x: 0 }} transition={{ duration: 0.8 }} className="space-y-8">
             <div className="bg-white rounded-2xl shadow-lg p-8 border border-neutral-200">
               <div className="text-center mb-8">
@@ -207,7 +214,6 @@ const convertToEthiopian = (gregorianDate) => {
             </div>
           </motion.div>
 
-          {/* Right Column - Facts */}
           <motion.div initial={{ opacity: 0, x: 30 }} whileInView={{ opacity: 1, x: 0 }} transition={{ duration: 0.8 }} className="space-y-6">
             <div className="grid grid-cols-1 gap-6">
               {ethiopianFacts.map((fact, index) => {
