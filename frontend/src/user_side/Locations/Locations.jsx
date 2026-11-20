@@ -1,3 +1,5 @@
+// Locations screen. It loads Ethiopian locations, groups them by region and
+// renders a region filter together with a card grid for every region.
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin, ArrowRight } from 'lucide-react';
@@ -6,11 +8,13 @@ import LoadingSpinner from '../../shared/ui/LoadingSpinner';
 import ErrorMessage from '../../shared/ui/ErrorMessage';
 
 const Locations = () => {
+  // Location list, request status and the currently selected region filter
   const [locations, setLocations] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState(null);
   const [selectedRegion, setSelectedRegion] = React.useState('');
 
+  // Fetches locations for the selected region and reloads when it changes
   const fetchLocations = React.useCallback(async () => {
     try {
       setLoading(true);
@@ -28,12 +32,13 @@ const Locations = () => {
     fetchLocations();
   }, [fetchLocations]);
 
+  // Fixed list of Ethiopian regions used by the filter buttons
   const regions = [
     'Amhara', 'Oromia', 'Tigray', 'SNNPR', 'Afar', 'Somali', 
     'Benishangul-Gumuz', 'Gambela', 'Harari', 'Dire Dawa', 'Addis Ababa'
   ];
 
-  // Group locations by region
+  // Groups the loaded locations under their region name for rendering
   const locationsByRegion = locations.reduce((acc, location) => {
     if (!acc[location.region]) {
       acc[location.region] = [];
@@ -65,7 +70,6 @@ const Locations = () => {
   return (
     <div className="min-h-screen bg-neutral-50 py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
         <div className="mb-12 text-center">
           <h1 className="text-4xl font-bold text-neutral-900 mb-4">
             Explore by Location
@@ -76,7 +80,6 @@ const Locations = () => {
           </p>
         </div>
 
-        {/* Region Filter */}
         <div className="mb-8">
           <div className="flex flex-wrap gap-2 justify-center">
             <button
@@ -105,7 +108,6 @@ const Locations = () => {
           </div>
         </div>
 
-        {/* Locations by Region */}
         {Object.keys(locationsByRegion).length > 0 ? (
           <div className="space-y-12">
             {Object.entries(locationsByRegion).map(([region, regionLocations]) => (
@@ -117,7 +119,7 @@ const Locations = () => {
                     ({regionLocations.length} locations)
                   </span>
                 </h2>
-                
+
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {regionLocations.map((location) => (
                     <Link
@@ -148,7 +150,7 @@ const Locations = () => {
                             <p className="text-xs text-neutral-500">destinations</p>
                           </div>
                         </div>
-                        
+
                         <div className="flex items-center text-primary-600 font-medium group-hover:text-primary-700 transition-colors">
                           <span className="text-sm">Explore destinations</span>
                           <ArrowRight className="h-4 w-4 ml-2 group-hover:translate-x-1 transition-transform" />
@@ -183,7 +185,6 @@ const Locations = () => {
           </div>
         )}
 
-        {/* CTA Section */}
         <div className="mt-16 bg-primary-600 rounded-2xl p-8 text-center text-white">
           <h2 className="text-3xl font-bold mb-4">Ready to for Ethiopia with Guzo?</h2>
           <p className="text-primary-100 mb-6 max-w-2xl mx-auto">

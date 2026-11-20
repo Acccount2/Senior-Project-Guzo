@@ -1,5 +1,9 @@
+// Reusable button for the provider side. It supports several sizes and visual
+// variants and shows a spinner while a loading state is active.
+
 import React from 'react';
 
+// Renders a styled button with size, variant, optional icons, and loading state.
 const Button = ({
   children,
   size = 'md',
@@ -13,14 +17,14 @@ const Button = ({
   loading = false,
   ...props
 }) => {
-  // Size Classes
+  // Padding and font size for each supported size.
   const sizeClasses = {
     sm: 'px-4 py-2 text-sm',
     md: 'px-5 py-3 text-sm',
     lg: 'px-6 py-3 text-base',
   };
 
-  // Variant Classes
+  // Background, text, and border styles for each supported variant.
   const variantClasses = {
     primary:
       'bg-primary-500 text-white shadow-sm hover:bg-primary-600 disabled:bg-primary-300 border border-primary-500',

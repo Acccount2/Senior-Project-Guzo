@@ -1,6 +1,10 @@
+// Table building blocks for the provider side. It exports the table shell plus
+// header, body, row, cell, action cell, empty state, loading state, and a
+// pagination control.
+
 import React from 'react';
 
-// Main Table Component
+// Outer table wrapper that adds the rounded frame and horizontal scrolling.
 export const Table = ({ children, className = '' }) => {
   return (
     <div className="overflow-hidden bg-white border border-neutral-200 rounded-lg shadow">
@@ -13,7 +17,7 @@ export const Table = ({ children, className = '' }) => {
   );
 };
 
-// Table Header Component
+// Header section of the table.
 export const TableHeader = ({ children, className = '' }) => {
   return (
     <thead className={`bg-neutral-50 ${className}`}>
@@ -22,7 +26,7 @@ export const TableHeader = ({ children, className = '' }) => {
   );
 };
 
-// Table Body Component
+// Body section of the table.
 export const TableBody = ({ children, className = '' }) => {
   return (
     <tbody className={`bg-white divide-y divide-neutral-200 ${className}`}>
@@ -31,7 +35,7 @@ export const TableBody = ({ children, className = '' }) => {
   );
 };
 
-// Table Row Component
+// Table row that becomes clickable when an onClick handler is passed.
 export const TableRow = ({ children, className = '', onClick, ...props }) => {
   return (
     <tr
@@ -44,7 +48,7 @@ export const TableRow = ({ children, className = '', onClick, ...props }) => {
   );
 };
 
-// Table Cell Component
+// Table cell that renders a header cell or a body cell with alignment options.
 export const TableCell = ({
   children,
   isHeader = false,
@@ -75,7 +79,7 @@ export const TableCell = ({
   );
 };
 
-// Table Action Cell Component (for buttons/actions)
+// Right aligned cell used for row action buttons.
 export const TableActionCell = ({ children, className = '' }) => {
   return (
     <td className={`px-6 py-4 text-sm font-medium text-right ${className}`}>
@@ -86,7 +90,7 @@ export const TableActionCell = ({ children, className = '' }) => {
   );
 };
 
-// Table Empty State Component
+// Full width row shown when there are no records to display.
 export const TableEmpty = ({ message = 'No data available', icon, className = '' }) => {
   return (
     <tr>
@@ -100,7 +104,7 @@ export const TableEmpty = ({ message = 'No data available', icon, className = ''
   );
 };
 
-// Table Loading State Component
+// Skeleton rows shown while data is loading.
 export const TableLoading = ({ rows = 5, columns = 4 }) => {
   return (
     <>
@@ -119,8 +123,7 @@ export const TableLoading = ({ rows = 5, columns = 4 }) => {
   );
 };
 
-// Pagination Component
-// Pagination Component
+// Pagination control with a page size selector and page buttons.
 export const TablePagination = ({
   currentPage,
   totalPages,
@@ -130,6 +133,7 @@ export const TablePagination = ({
   onItemsPerPageChange,
   itemsPerPageOptions = [10, 25, 50, 100],
 }) => {
+  // Compute the first and last record numbers currently visible.
   const startItem =
     totalItems === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1;
   const endItem =
@@ -138,7 +142,6 @@ export const TablePagination = ({
   return (
     <div className="bg-white px-6 py-3 border-t border-neutral-200 flex items-center justify-between">
       <div className="flex items-center space-x-4">
-        {/* Items per page dropdown */}
         <div className="flex items-center space-x-2">
           <span className="text-sm text-neutral-700">Show</span>
           <select
@@ -155,13 +158,11 @@ export const TablePagination = ({
           <span className="text-sm text-neutral-700">entries</span>
         </div>
 
-        {/* Showing x–y of z */}
         <div className="text-sm text-neutral-700">
           Showing {startItem} to {endItem} of {totalItems} results
         </div>
       </div>
 
-      {/* Page navigation */}
       <div className="flex items-center space-x-2">
         <button
           onClick={() => onPageChange(currentPage - 1)}

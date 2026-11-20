@@ -4,34 +4,36 @@ import { RegisterForm } from './components/RegisterForm';
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../shared/context/AuthContext";
 
+// Authentication page. Chooses between the login and register forms and keeps the active tab aligned with the URL.
 export const AuthPage = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, isLoading } = useAuth();
 
-  // Initialize tab from query param (mode=login|register)
+  // Reads the mode query parameter and maps it to a boolean where true means the login tab.
   const getModeFromQuery = () => {
     const params = new URLSearchParams(location.search);
     const mode = params.get('mode');
-    return mode === 'register' ? false : true; // false => register, true => login
+    return mode === 'register' ? false : true;
   };
   const [isLogin, setIsLogin] = useState(getModeFromQuery());
 
-  // Keep state in sync when URL changes (back/forward)
+  // Recomputes the active tab whenever the URL query changes so browser back and forward still work.
   useEffect(() => {
     setIsLogin(getModeFromQuery());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.search]);
 
+  // Redirects an already authenticated user straight to the profile page.
   useEffect(() => {
     if (user) {
       navigate("/profile", { replace: true });
     }
   }, [user, navigate]);
 
-  // While the auth context is loading the user, don't render the form
+  // Renders nothing while the auth context is still resolving the current user.
   if (isLoading) {
-    return null; // or a loading spinner
+    return null;
   }
 
   return (

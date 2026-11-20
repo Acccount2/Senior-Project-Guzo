@@ -1,7 +1,12 @@
+// Travel guides preview section that shows the latest blog style articles.
+// The guide list is static local data rendered as a three column card grid.
+
 import React from 'react';
 import { Calendar, ArrowRight } from 'lucide-react';
 
+// Renders the travel guides card grid.
 const TravelGuides = () => {
+  // Static guide entries with a date, title, excerpt, image, and author.
   const guides = [
     {
       date: 'August 20, 2024',
@@ -42,7 +47,7 @@ const TravelGuides = () => {
           {guides.map((guide, index) => (
             <article key={index} className="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300 group">
               <div className="relative">
-                <img 
+                <img
                   src={guide.image}
                   alt={guide.title}
                   className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
@@ -75,5 +80,3 @@ const TravelGuides = () => {
 };
 
 export default TravelGuides;
-
-

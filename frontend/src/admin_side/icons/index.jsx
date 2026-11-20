@@ -1,8 +1,10 @@
-import { 
-  LayoutDashboard, 
-  MapPin, 
+// Icons re exports the small lucide based icon components used throughout the admin interface.
+
+import {
+  LayoutDashboard,
+  MapPin,
   Route,
-  Users, 
+  Users,
   Settings,
   BarChart3,
   PieChart,
@@ -48,7 +50,7 @@ import {
   Globe
 } from 'lucide-react';
 
-// Dashboard and Navigation Icons
+// Navigation and dashboard icons.
 export const GridIcon = () => <LayoutDashboard className="w-5 h-5" />;
 export const MapPinIcon = () => <MapPin className="w-5 h-5" />;
 export const RouteIcon = () => <Route className="w-5 h-5" />;
@@ -56,7 +58,7 @@ export const UsersIcon = () => <Users className="w-5 h-5" />;
 export const SettingsIcon = () => <Settings className="w-5 h-5" />;
 export const AnalyticsIcon = () => <BarChart3 className="w-5 h-5" />;
 export const PieChartIcon = () => <PieChart className="w-5 h-5" />;
-export const CalenderIcon = () => <Calendar className="w-5 h-5" />; // Fixed typo
+export const CalenderIcon = () => <Calendar className="w-5 h-5" />;
 export const CalendarIcon = () => <Calendar className="w-5 h-5" />;
 export const PackageIcon = () => <Package className="w-5 h-5" />;
 export const ImageIcon = () => <Image className="w-5 h-5" />;
@@ -65,7 +67,8 @@ export const MoreVertical = () => <MoreVertical className="w-5 h-5" />;
 export const UserX =() => <UserX className="w-5 h-5" />;
 export const UserCheck =() => <UserCheck className="w-5 h-5" />;
 export const CheckCircle = () => <Check className="w-5 h-5" />;
-// UI Icons
+
+// Shared interface icons.
 export const ChevronDownIcon = ({ className, ...props }) => (
   <ChevronDown className={`w-5 h-5 ${className}`} {...props} />
 );
@@ -80,7 +83,7 @@ export const UserIcon = () => <User className="w-5 h-5" />;
 export const LogOutIcon = () => <LogOut className="w-5 h-5" />;
 export const CulturalIcon = () => <Globe className="w-5 h-5" />;
 
-// Action Icons
+// Row and toolbar action icons.
 export const PlusIcon = () => <Plus className="w-4 h-4" />;
 export const EditIcon = () => <Edit className="w-4 h-4" />;
 export const DeleteIcon = () => <Trash2 className="w-4 h-4" />;
@@ -104,12 +107,11 @@ export const DocumentTextIcon = () => <Package className="w-5 h-5" />;
 export const GlobeAltIcon = () => <Globe className="w-5 h-5" />;
 export const BuildingOfficeIcon = () => <BuildingOfficeIcon className="w-5 h-5" />;
 
-
-// Status Icons
+// Status and feedback icons.
 export const AlertIcon = () => <AlertCircle className="w-5 h-5" />;
 export const InfoIcon = () => <Info className="w-5 h-5" />;
 
-// Travel specific Icons
+// Travel themed icons.
 export const HomeIcon = () => <Home className="w-5 h-5" />;
 export const StarIcon = () => <Star className="w-4 h-4" />;
 export const HeartIcon = () => <Heart className="w-4 h-4" />;
@@ -129,8 +131,7 @@ export const PencilIcon = () => <Edit className="w-4 h-4" />;
 export const ChartBarIcon = () => <BarChart3 className="w-5 h-5" />;
 export const CheckCircleIcon = () => <Check className="w-5 h-5" />;
 
-
-// Horizontal dots for collapsed sidebar
+// Horizontal dots shown as a placeholder when the sidebar is collapsed.
 export const HorizontaLDots = ({ className }) => (
   <div className={`flex justify-center space-x-1 ${className}`}>
     <div className="w-1 h-1 bg-neutral-400 rounded-full"></div>

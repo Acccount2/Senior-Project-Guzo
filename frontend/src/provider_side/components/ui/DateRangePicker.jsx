@@ -1,9 +1,14 @@
+// Dropdown date range picker. It offers quick preset ranges and lets the user
+// set a custom start and end date, then reports the range through onChange.
+
 import React, { useState } from 'react';
 import { Calendar, ChevronDown } from 'lucide-react';
 
+// Renders the date range dropdown that reports the selected range.
 const DateRangePicker = ({ value, onChange }) => {
   const [isOpen, setIsOpen] = useState(false);
 
+  // Quick ranges offered at the top of the dropdown.
   const presetRanges = [
     { label: 'Today', days: 0 },
     { label: 'Last 7 days', days: 7 },
@@ -12,15 +17,17 @@ const DateRangePicker = ({ value, onChange }) => {
     { label: 'This year', days: new Date().getDate() + (new Date().getMonth() * 30) }
   ];
 
+  // Builds a range that ends today and starts the given number of days back.
   const handlePresetSelect = (days) => {
     const endDate = new Date();
     const startDate = new Date();
     startDate.setDate(startDate.getDate() - days);
-    
+
     onChange({ startDate, endDate });
     setIsOpen(false);
   };
 
+  // Formats a date for display in the trigger button.
   const formatDate = (date) => {
     return date.toLocaleDateString('en-US', {
       month: 'short',

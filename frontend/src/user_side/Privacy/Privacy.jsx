@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { Shield, Lock, User, Globe, Mail, CheckCircle2, Database, Cookie, FileText, ChevronRight, Menu, X } from 'lucide-react';
 
+// Privacy policy page. Lays out the policy sections with a sticky quick navigation sidebar and a mobile menu toggle.
 export default function Privacy() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
     <section className="min-h-screen bg-white">
-      {/* Hero Section */}
+      {/* Hero banner with soft blurred shapes and the policy title. */}
       <div className="relative pt-28 pb-12 overflow-hidden bg-gradient-to-br from-primary-50 via-white to-primary-50/30">
         <div className="absolute inset-0 overflow-hidden">
           <div className="absolute -top-40 -right-32 w-80 h-80 bg-primary-200/20 rounded-full blur-3xl" />
@@ -38,10 +39,10 @@ export default function Privacy() {
         </div>
       </div>
 
-      {/* Body */}
+      {/* Policy body with the navigation sidebar and the stacked content sections. */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <div className="flex flex-col lg:flex-row gap-12">
-          {/* Mobile Menu Button */}
+          {/* Toggle button that reveals the section list on small screens. */}
           <div className="lg:hidden">
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -52,7 +53,7 @@ export default function Privacy() {
             </button>
           </div>
 
-          {/* Navigation Sidebar */}
+          {/* Sticky quick navigation. Anchors jump to each policy section and close the mobile menu. */}
           <aside className={`lg:sticky lg:top-24 lg:h-fit ${mobileMenuOpen ? 'block' : 'hidden lg:block'}`}>
             <div className="bg-white rounded-2xl border border-neutral-200 shadow-sm p-6 lg:w-80">
               <h3 className="font-semibold text-neutral-900 mb-4 text-lg">Quick Navigation</h3>
@@ -64,7 +65,6 @@ export default function Privacy() {
                   { id: 'cookies', icon: Cookie, label: 'Cookies & Tracking' },
                   { id: 'sharing', icon: Globe, label: 'Sharing & Third Parties' },
                   { id: 'rights', icon: FileText, label: 'Your Rights' },
-                  // { id: 'contact', icon: Mail, label: 'Contact Us' },
                 ].map((item) => (
                   <a
                     key={item.id}
@@ -85,10 +85,10 @@ export default function Privacy() {
             </div>
           </aside>
 
-          {/* Main Content */}
+          {/* Stacked policy sections. Each one describes a single aspect of how data is handled. */}
           <div className="flex-1">
             <div className="space-y-12">
-              {/* Information We Collect */}
+              {/* Lists the categories of personal data that are gathered. */}
               <section id="info" className="scroll-mt-24">
                 <div className="bg-white rounded-2xl border border-neutral-200 shadow-sm p-8">
                   <div className="flex items-center gap-4 mb-6">
@@ -115,7 +115,7 @@ export default function Privacy() {
                 </div>
               </section>
 
-              {/* How We Use Your Information */}
+              {/* Describes the purposes for which collected data is used. */}
               <section id="use" className="scroll-mt-24">
                 <div className="bg-white rounded-2xl border border-neutral-200 shadow-sm p-8">
                   <div className="flex items-center gap-4 mb-6">
@@ -141,7 +141,7 @@ export default function Privacy() {
                 </div>
               </section>
 
-              {/* Data Protection */}
+              {/* Summarizes the measures used to keep data secure. */}
               <section id="protect" className="scroll-mt-24">
                 <div className="bg-white rounded-2xl border border-neutral-200 shadow-sm p-8">
                   <div className="flex items-center gap-4 mb-6">
@@ -168,7 +168,7 @@ export default function Privacy() {
                 </div>
               </section>
 
-              {/* Cookies & Tracking */}
+              {/* Explains the use of cookies and analytics tracking. */}
               <section id="cookies" className="scroll-mt-24">
                 <div className="bg-white rounded-2xl border border-neutral-200 shadow-sm p-8">
                   <div className="flex items-center gap-4 mb-6">
@@ -186,7 +186,7 @@ export default function Privacy() {
                 </div>
               </section>
 
-              {/* Sharing & Third Parties */}
+              {/* Covers how data is shared with payment and other third party providers. */}
               <section id="sharing" className="scroll-mt-24">
                 <div className="bg-white rounded-2xl border border-neutral-200 shadow-sm p-8">
                   <div className="flex items-center gap-4 mb-6">
@@ -214,7 +214,7 @@ export default function Privacy() {
                 </div>
               </section>
 
-              {/* Your Rights */}
+              {/* Outlines the choices and rights available to the user over their data. */}
               <section id="rights" className="scroll-mt-24">
                 <div className="bg-white rounded-2xl border border-neutral-200 shadow-sm p-8">
                   <div className="flex items-center gap-4 mb-6">
@@ -227,7 +227,6 @@ export default function Privacy() {
                     {[
                       { title: "Access & Update", desc: "Manage your profile in account settings" },
                       { title: "Data Deletion", desc: "Request account deletion anytime" },
-                      // { title: "Communication Control", desc: "Unsubscribe from marketing emails" }
                     ].map((item, index) => (
                       <div key={index} className="text-center p-5 bg-primary-50 rounded-xl border border-primary-100">
                         <div className="w-10 h-10 bg-primary-100 rounded-lg flex items-center justify-center mx-auto mb-3">
@@ -241,45 +240,21 @@ export default function Privacy() {
                 </div>
               </section>
 
-              {/* Contact
-              <section id="contact" className="scroll-mt-24">
-                <div className="bg-gradient-to-br from-slate-900 to-neutral-900 rounded-2xl p-8 text-white">
-                  <div className="flex items-center gap-4 mb-6">
-                    <div className="flex items-center justify-center w-10 h-10 bg-white/10 rounded-xl backdrop-blur-sm">
-                      <Mail className="h-5 w-5 text-white" />
-                    </div>
-                    <h2 className="text-xl md:text-2xl font-bold text-white">Contact Us</h2>
-                  </div>
-                  <p className="text-neutral-300 text-base mb-5">
-                    If you have questions about this policy or your data, we're here to help.
-                  </p>
-                  <div className="bg-white/10 rounded-xl p-5 backdrop-blur-sm border border-white/20">
-                    <p className="text-white font-semibold text-base mb-2">Email Us</p>
-                    <a 
-                      href="mailto:hello@guzo.com" 
-                      className="text-primary-300 hover:text-primary-200 text-lg font-medium transition-colors"
-                    >
-                      hello@guzo.com
-                    </a>
-                  </div>
-                </div>
-              </section> */}
-
-              {/* Footer Note */}
+              {/* Closing note that states when the policy was last reviewed. */}
               <div className="text-center">
                 <div className="inline-flex items-center gap-3 px-6 py-4 bg-primary-50 rounded-2xl border border-primary-100 shadow-sm">
                   <CheckCircle2 className="h-5 w-5 text-primary-600" />
                   <span className="text-neutral-700 font-medium">We strive to keep this policy clear and simple to understand.</span>
-                 <div className="flex items-center gap-4 text-sm text-neutral-500">
-              <div className="flex items-center gap-2">
-                <div className="w-2 h-2 bg-primary-500 rounded-full"></div>
-                Last updated: {new Date().toLocaleDateString()}
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-2 h-2 bg-primary-400 rounded-full"></div>
-                Regularly reviewed and updated
-              </div>
-            </div>
+                  <div className="flex items-center gap-4 text-sm text-neutral-500">
+                    <div className="flex items-center gap-2">
+                      <div className="w-2 h-2 bg-primary-500 rounded-full"></div>
+                      Last updated: {new Date().toLocaleDateString()}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <div className="w-2 h-2 bg-primary-400 rounded-full"></div>
+                      Regularly reviewed and updated
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>

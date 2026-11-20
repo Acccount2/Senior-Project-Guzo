@@ -25,12 +25,13 @@ import {
   Crown
 } from 'lucide-react';
 
+// About page. Presents the Guzo story through a hero, a mission block and a grid of facts about Ethiopia.
 const About = () => {
   const navigate = useNavigate();
   const [activeExperience, setActiveExperience] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
 
-  // Ethiopia's Unique Facts Section - Updated with less flashy colors
+  // Static list of distinctive facts used to build the info cards in the uniqueness section.
   const ethiopiaFacts = [
     {
       icon: CalendarIcon,
@@ -76,7 +77,7 @@ const About = () => {
 
   return (
     <div className="min-h-screen bg-white">
-      {/* Hero Section */}
+      {/* Full height hero banner with a photographic background and the page title. */}
       <section className="relative h-[70vh] min-h-[600px] flex items-center justify-center overflow-hidden">
         <div 
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
@@ -98,7 +99,7 @@ const About = () => {
         <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-white to-transparent"></div>
       </section>
 
-      {/* Mission Section */}
+      {/* Mission statement paired with a collage of landscape and culture images. */}
       <section className="py-20 px-4">
         <div className="max-w-6xl mx-auto">
           <div className="grid lg:grid-cols-2 gap-16 items-center">
@@ -160,7 +161,7 @@ const About = () => {
         </div>
       </section>
 
-      {/* Ethiopia's Unique Facts - Updated with less flashy colors */}
+      {/* Uniqueness section that renders the facts list beside a second image collage. */}
       <section className="py-20 px-4 bg-gradient-to-br from-neutral-50 to-white">
         <div className="max-w-6xl mx-auto">
           <div className="grid lg:grid-cols-2 gap-16 items-center">

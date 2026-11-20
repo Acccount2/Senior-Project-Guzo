@@ -1,5 +1,9 @@
+// Reusable text input for the provider side. It renders an optional label,
+// optional start and end icons, and success or error styling with a message.
+
 import React from 'react';
 
+// Renders a labelled input with icons and validation styling.
 const Input = ({
   type = 'text',
   id,
@@ -22,11 +26,13 @@ const Input = ({
   endIcon,
   ...props
 }) => {
+  // Base classes shared by every state, then extended by the state below.
   let inputClasses = `
     w-full px-3 py-2 border rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-0 placeholder:text-neutral-400
     ${className}
   `;
 
+  // Extend the base classes for the disabled, error, success, or default state.
   if (disabled) {
     inputClasses += ' bg-neutral-100 text-neutral-500 cursor-not-allowed border-neutral-300';
   } else if (error) {
@@ -45,14 +51,14 @@ const Input = ({
           {required && <span className="text-danger-500 ml-1">*</span>}
         </label>
       )}
-      
+
       <div className="relative">
         {startIcon && (
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
             <span className="text-neutral-400">{startIcon}</span>
           </div>
         )}
-        
+
         <input
           type={type}
           id={id}
@@ -68,7 +74,7 @@ const Input = ({
           className={`${inputClasses} ${startIcon ? 'pl-10' : ''} ${endIcon ? 'pr-10' : ''}`}
           {...props}
         />
-        
+
         {endIcon && (
           <div className="absolute inset-y-0 right-0 pr-3 flex items-center">
             <span className="text-neutral-400">{endIcon}</span>

@@ -15,12 +15,14 @@ const schema = yup.object({
     .required("Password is required"),
 });
 
+// Login form. Validates credentials, submits them through the auth context and routes the user based on role.
 export const LoginForm = ({ onSwitchToRegister }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
-  // Build server origin from API base to avoid duplicated /api
+
+  // Derives the server origin from the API base so the Google auth link does not repeat the api segment.
   const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001/api';
   const SERVER_ORIGIN = API_BASE.endsWith('/api') ? API_BASE.slice(0, -4) : API_BASE;
   const googleAuthUrl = `${SERVER_ORIGIN}/api/auth/google`;
@@ -33,40 +35,41 @@ export const LoginForm = ({ onSwitchToRegister }) => {
     resolver: yupResolver(schema),
   });
 
- const onSubmit = async (data) => {
-  setIsLoading(true);
-  try {
-    console.log('LoginForm: Submitting data:', {
-      email: data.email,
-      hasPassword: !!data.password
-    });
-    
-    const result = await login(data.email, data.password);
-    console.log('LoginForm: Login result:', result);
-    
-    if (result && result.user) {
-      await new Promise(resolve => setTimeout(resolve, 100));
-      
-      if (result.redirectTo) {
-        navigate(result.redirectTo);
-      } else if (result.user.role === 'admin') {
-        navigate('/admin/dashboard');
-      } else {
-        navigate('/profile');
+  // Submits the credentials and sends the user to a redirect target or a role based default page.
+  const onSubmit = async (data) => {
+    setIsLoading(true);
+    try {
+      console.log('LoginForm: Submitting data:', {
+        email: data.email,
+        hasPassword: !!data.password
+      });
+
+      const result = await login(data.email, data.password);
+      console.log('LoginForm: Login result:', result);
+
+      if (result && result.user) {
+        await new Promise(resolve => setTimeout(resolve, 100));
+
+        if (result.redirectTo) {
+          navigate(result.redirectTo);
+        } else if (result.user.role === 'admin') {
+          navigate('/admin/dashboard');
+        } else {
+          navigate('/profile');
+        }
       }
+    } catch (error) {
+      console.error("LoginForm: Login error:", error);
+      const errorMessage = error.response?.data?.message || error.message || "Login failed";
+      alert(errorMessage);
+    } finally {
+      setIsLoading(false);
     }
-  } catch (error) {
-    console.error("LoginForm: Login error:", error);
-    const errorMessage = error.response?.data?.message || error.message || "Login failed";
-    alert(errorMessage);
-  } finally {
-    setIsLoading(false);
-  }
-};
+  };
 
   return (
     <div className="min-h-screen flex">
-      {/* Left side - Form */}
+      {/* Form column with the branded header, credential fields and alternative sign in options. */}
       <div className="flex-1 flex items-center justify-center px-4 sm:px-6 lg:px-8 bg-white">
         <div className="max-w-md w-full space-y-8">
           <div className="text-center">
@@ -131,7 +134,7 @@ export const LoginForm = ({ onSwitchToRegister }) => {
               )}
             </div>
             
-            {/* Forgot */}
+            {/* Remember me checkbox and the link that opens the password recovery page. */}
             <div className="flex items-center justify-between">
               <div className="flex items-center">
                 <input
@@ -166,7 +169,7 @@ export const LoginForm = ({ onSwitchToRegister }) => {
 
             <hr></hr>
 
-            {/* Continue with google */}
+            {/* Alternate sign in option that hands off to the Google OAuth endpoint. */}
             <a href={googleAuthUrl}>
               <button
                 type="button" 
@@ -196,7 +199,7 @@ export const LoginForm = ({ onSwitchToRegister }) => {
         </div>
       </div>
 
-      {/* Right side - Hero Image */}
+      {/* Decorative hero image column shown only on large screens. */}
       <div className="hidden lg:block lg:flex-1 relative">
         <div className="absolute inset-0 bg-gradient-to-br from-primary-500/20 to-teal-600/20 z-10" />
         <img

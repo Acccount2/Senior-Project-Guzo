@@ -1,8 +1,14 @@
+// Pie chart wrapper around recharts. It maps booking statuses to colors, shows a
+// custom tooltip with counts and percentages, and renders a custom legend. A
+// placeholder is shown when there is no data.
+
 import React from 'react';
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { primary, info, warning, danger, violet, cyan } from '../../../shared/theme/colors.js';
 
+// Draws the provider pie chart and paints each slice based on its status name.
 const CustomPieChart = ({ data, height = 300, showLegend = true }) => {
+  // Render a placeholder when the dataset is empty.
   if (!data || data.length === 0) {
     return (
       <div className="flex items-center justify-center h-64 bg-neutral-50 rounded-lg">
@@ -13,7 +19,7 @@ const CustomPieChart = ({ data, height = 300, showLegend = true }) => {
 
   const DEFAULT_COLOR = cyan[500];
 
-  // Expanded mapping to match backend keys and synonyms
+  // Maps backend status keys and their synonyms to theme colors.
   const statusColors = {
     completed: primary[500],
     paid: primary[500],
@@ -26,6 +32,7 @@ const CustomPieChart = ({ data, height = 300, showLegend = true }) => {
     refund_requested: violet[500],
   };
 
+  // Cleans a raw status label and resolves known synonyms to a canonical key.
   const normalizeStatus = (name) => {
     const raw = String(name || '').toLowerCase().trim();
     const base = raw
@@ -44,11 +51,13 @@ const CustomPieChart = ({ data, height = 300, showLegend = true }) => {
     return synonyms[base] || base;
   };
 
+  // Picks a slice color and falls back to the default color when unknown.
   const colorFor = (name) => {
     const key = normalizeStatus(name);
     return statusColors[key] || DEFAULT_COLOR;
   };
 
+  // Tooltip shown on hover with the slice name, count, and share of the total.
   const CustomTooltip = ({ active, payload }) => {
     if (active && payload && payload.length) {
       return (
@@ -68,12 +77,13 @@ const CustomPieChart = ({ data, height = 300, showLegend = true }) => {
     return null;
   };
 
+  // Legend that lists every slice with its color dot and label.
   const CustomLegend = ({ payload }) => (
     <div className="flex flex-wrap justify-center gap-4 mt-4">
       {payload.map((entry, index) => (
         <div key={`legend-${index}`} className="flex items-center">
-          <div 
-            className="w-3 h-3 rounded-full mr-2" 
+          <div
+            className="w-3 h-3 rounded-full mr-2"
             style={{ backgroundColor: entry.color }}
           />
           <span className="text-sm text-neutral-600">{entry.value}</span>
@@ -98,9 +108,9 @@ const CustomPieChart = ({ data, height = 300, showLegend = true }) => {
             labelLine={false}
           >
             {data.map((entry, index) => (
-              <Cell 
-                key={`cell-${index}`} 
-                fill={colorFor(entry.name)} 
+              <Cell
+                key={`cell-${index}`}
+                fill={colorFor(entry.name)}
               />
             ))}
           </Pie>

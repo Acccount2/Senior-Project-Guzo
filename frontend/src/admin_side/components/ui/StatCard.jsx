@@ -1,5 +1,8 @@
+// StatCard renders a compact summary card with an icon, a value and an optional trend percentage.
+
 import React from 'react';
 
+// Renders the metric card and colors it based on the chosen accent and trend direction.
 const StatCard = ({ title, value, icon: Icon, trend, color = 'neutral' }) => {
   const colorClasses = {
     primary: 'bg-primary-100 text-primary-600',
@@ -10,6 +13,7 @@ const StatCard = ({ title, value, icon: Icon, trend, color = 'neutral' }) => {
     neutral: 'bg-neutral-100 text-neutral-600'
   };
 
+  // Chooses the trend text color and arrow based on whether the trend is positive.
   const trendColor = trend >= 0 ? 'text-primary-600' : 'text-danger-600';
   const trendIcon = trend >= 0 ? '↗' : '↘';
 

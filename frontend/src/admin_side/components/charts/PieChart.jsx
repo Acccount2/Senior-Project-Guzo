@@ -1,7 +1,10 @@
+// PieChart renders a status distribution donut that maps each status to a theme color.
+
 import React from 'react';
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { primary, info, warning, danger, violet, cyan } from '../../../shared/theme/colors.js';
 
+// Renders the donut chart and shows an empty state when there is no data.
 const CustomPieChart = ({ data, height = 300, showLegend = true }) => {
   if (!data || data.length === 0) {
     return (
@@ -13,7 +16,7 @@ const CustomPieChart = ({ data, height = 300, showLegend = true }) => {
 
   const DEFAULT_COLOR = cyan[500];
 
-  // Expanded mapping to match backend keys and synonyms
+  // Maps each booking status to a theme color, matching the backend status keys.
   const statusColors = {
     completed: primary[500],
     paid: primary[500],
@@ -26,6 +29,7 @@ const CustomPieChart = ({ data, height = 300, showLegend = true }) => {
     refund_requested: violet[500],
   };
 
+  // Cleans a raw status label and maps common synonyms to a known status key.
   const normalizeStatus = (name) => {
     const raw = String(name || '').toLowerCase().trim();
     const base = raw
@@ -44,11 +48,13 @@ const CustomPieChart = ({ data, height = 300, showLegend = true }) => {
     return synonyms[base] || base;
   };
 
+  // Returns the color for a status name, falling back to the default color.
   const colorFor = (name) => {
     const key = normalizeStatus(name);
     return statusColors[key] || DEFAULT_COLOR;
   };
 
+  // Renders the tooltip shown when hovering a slice.
   const CustomTooltip = ({ active, payload }) => {
     if (active && payload && payload.length) {
       return (
@@ -68,12 +74,13 @@ const CustomPieChart = ({ data, height = 300, showLegend = true }) => {
     return null;
   };
 
+  // Renders the legend entries shown below the chart.
   const CustomLegend = ({ payload }) => (
     <div className="flex flex-wrap justify-center gap-4 mt-4">
       {payload.map((entry, index) => (
         <div key={`legend-${index}`} className="flex items-center">
-          <div 
-            className="w-3 h-3 rounded-full mr-2" 
+          <div
+            className="w-3 h-3 rounded-full mr-2"
             style={{ backgroundColor: entry.color }}
           />
           <span className="text-sm text-neutral-600">{entry.value}</span>
@@ -98,9 +105,9 @@ const CustomPieChart = ({ data, height = 300, showLegend = true }) => {
             labelLine={false}
           >
             {data.map((entry, index) => (
-              <Cell 
-                key={`cell-${index}`} 
-                fill={colorFor(entry.name)} 
+              <Cell
+                key={`cell-${index}`}
+                fill={colorFor(entry.name)}
               />
             ))}
           </Pie>

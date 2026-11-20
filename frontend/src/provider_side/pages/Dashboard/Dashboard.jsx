@@ -1,3 +1,6 @@
+// Provider dashboard page. It loads the provider profile and the resource counts
+// and shows them as a grid of statistic cards.
+
 import React, { useState, useEffect } from 'react';
 import { toast } from 'react-hot-toast';
 import StatCard from '../../components/ui/StatCard';
@@ -11,6 +14,7 @@ import {
 } from '../../icons/index';
 import { providerSideApi } from '../../../shared/api/api';
 
+// Fetches the dashboard summary and renders the provider welcome header.
 const Dashboard = () => {
   const [loading, setLoading] = useState(true);
   const [companyName, setCompanyName] = useState('');
@@ -23,6 +27,7 @@ const Dashboard = () => {
     bookings: 0,
   });
 
+  // Load the profile and the resource counts once when the page mounts.
   useEffect(() => {
     const fetchDashboard = async () => {
       try {
@@ -33,11 +38,10 @@ const Dashboard = () => {
           providerSideApi.stats.profile(),
         ]);
 
-        // Profile: business name is exposed as companyName
+        // The business name is exposed on the profile as companyName.
         const profile = profileRes?.data ?? profileRes ?? {};
         setCompanyName(profile.companyName || '');
 
-        // Stats: counts per resource
         const data = statsRes?.data ?? statsRes ?? {};
 
         setCounts({
@@ -61,7 +65,6 @@ const Dashboard = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
         <h1 className="text-2xl font-bold text-neutral-900">Provider Dashboard</h1>
         <p className="text-neutral-600 mt-1">
@@ -69,7 +72,6 @@ const Dashboard = () => {
         </p>
       </div>
 
-      {/* Statistics */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <StatCard
           title="Destinations"

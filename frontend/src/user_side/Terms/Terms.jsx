@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { ShieldCheck, FileText, User, CreditCard, Globe, Lock, AlertTriangle, Slash, RefreshCcw, Mail, ChevronRight, Menu, X } from 'lucide-react';
 
+// Terms of service page. Presents the legal sections alongside a sticky quick navigation sidebar and a mobile menu toggle.
 export default function Terms() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
     <section className="min-h-screen bg-white">
-      {/* Hero Section */}
+      {/* Hero banner with soft blurred shapes and the terms heading. */}
       <div className="relative pt-28 pb-12 overflow-hidden bg-gradient-to-br from-primary-50 via-white to-primary-50/30">
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <div className="absolute -top-40 -right-32 w-80 h-80 bg-primary-200/20 rounded-full blur-3xl" />
@@ -36,10 +37,10 @@ export default function Terms() {
         </div>
       </div>
 
-      {/* Body */}
+      {/* Terms body with the navigation sidebar and the stacked content sections. */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <div className="flex flex-col lg:flex-row gap-12">
-          {/* Mobile Menu Button */}
+          {/* Toggle button that reveals the section list on small screens. */}
           <div className="lg:hidden">
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -50,7 +51,7 @@ export default function Terms() {
             </button>
           </div>
 
-          {/* Navigation Sidebar */}
+          {/* Sticky quick navigation. Anchors jump to each terms section and close the mobile menu. */}
           <aside className={`lg:sticky lg:top-24 lg:h-fit ${mobileMenuOpen ? 'block' : 'hidden lg:block'}`}>
             <div className="bg-white rounded-2xl border border-neutral-200 shadow-sm p-6 lg:w-80">
               <h3 className="font-semibold text-neutral-900 mb-4 text-lg">Quick Navigation</h3>
@@ -86,10 +87,10 @@ export default function Terms() {
             </div>
           </aside>
 
-          {/* Main Content */}
+          {/* Stacked terms sections. Each one covers a single topic of the agreement. */}
           <div className="flex-1">
             <div className="space-y-12">
-              {/* Introduction */}
+              {/* Opening statement that explains acceptance of the terms. */}
               <section id="intro" className="scroll-mt-24">
                 <div className="bg-white rounded-2xl border border-neutral-200 shadow-sm p-8">
                   <h2 className="text-xl md:text-2xl font-bold text-neutral-900 mb-3 flex items-center gap-3">
@@ -102,7 +103,7 @@ export default function Terms() {
                 </div>
               </section>
 
-              {/* Using the Service */}
+              {/* Explains the acceptable use of the service. */}
               <section id="use" className="scroll-mt-24">
                 <div className="bg-white rounded-2xl border border-neutral-200 shadow-sm p-8">
                   <h2 className="text-xl md:text-2xl font-bold text-neutral-900 mb-3 flex items-center gap-3">
@@ -116,7 +117,7 @@ export default function Terms() {
                 </div>
               </section>
 
-              {/* Accounts */}
+              {/* Covers account responsibilities and security. */}
               <section id="accounts" className="scroll-mt-24">
                 <div className="bg-white rounded-2xl border border-neutral-200 shadow-sm p-8">
                   <h2 className="text-xl md:text-2xl font-bold text-neutral-900 mb-3 flex items-center gap-3">
@@ -130,7 +131,7 @@ export default function Terms() {
                 </div>
               </section>
 
-              {/* Bookings & Payments */}
+              {/* Describes how bookings and payment processing are handled. */}
               <section id="payments" className="scroll-mt-24">
                 <div className="bg-white rounded-2xl border border-neutral-200 shadow-sm p-8">
                   <h2 className="text-xl md:text-2xl font-bold text-neutral-900 mb-3 flex items-center gap-3">
@@ -144,7 +145,7 @@ export default function Terms() {
                 </div>
               </section>
 
-              {/* Cancellations & Refunds */}
+              {/* Explains the cancellation and refund policies. */}
               <section id="cancellations" className="scroll-mt-24">
                 <div className="bg-white rounded-2xl border border-neutral-200 shadow-sm p-8">
                   <h2 className="text-xl md:text-2xl font-bold text-neutral-900 mb-3 flex items-center gap-3">
@@ -157,7 +158,7 @@ export default function Terms() {
                 </div>
               </section>
 
-              {/* Content & IP */}
+              {/* Covers ownership of site content and intellectual property. */}
               <section id="content" className="scroll-mt-24">
                 <div className="bg-white rounded-2xl border border-neutral-200 shadow-sm p-8">
                   <h2 className="text-xl md:text-2xl font-bold text-neutral-900 mb-3 flex items-center gap-3">
@@ -171,7 +172,7 @@ export default function Terms() {
                 </div>
               </section>
 
-              {/* Prohibited Activities */}
+              {/* Lists activities that are not allowed on the service. */}
               <section id="prohibited" className="scroll-mt-24">
                 <div className="bg-white rounded-2xl border border-neutral-200 shadow-sm p-8">
                   <h2 className="text-xl md:text-2xl font-bold text-neutral-900 mb-3 flex items-center gap-3">
@@ -185,7 +186,7 @@ export default function Terms() {
                 </div>
               </section>
 
-              {/* Disclaimers & Liability */}
+              {/* States the disclaimers and limits of liability. */}
               <section id="disclaimers" className="scroll-mt-24">
                 <div className="bg-white rounded-2xl border border-neutral-200 shadow-sm p-8">
                   <h2 className="text-xl md:text-2xl font-bold text-neutral-900 mb-3 flex items-center gap-3">
@@ -199,7 +200,7 @@ export default function Terms() {
                 </div>
               </section>
 
-              {/* Changes to Terms */}
+              {/* Explains how updates to the terms are handled. */}
               <section id="changes" className="scroll-mt-24">
                 <div className="bg-white rounded-2xl border border-neutral-200 shadow-sm p-8">
                   <h2 className="text-xl md:text-2xl font-bold text-neutral-900 mb-3 flex items-center gap-3">
@@ -212,7 +213,7 @@ export default function Terms() {
                 </div>
               </section>
 
-              {/* Contact */}
+              {/* Contact block for questions about the terms. */}
               <section id="contact" className="scroll-mt-24">
                 <div className="bg-gradient-to-br from-slate-900 to-neutral-900 rounded-2xl p-8 text-white">
                   <div className="flex items-center gap-4 mb-6">
@@ -233,7 +234,7 @@ export default function Terms() {
                 </div>
               </section>
 
-              {/* Footer Note */}
+              {/* Closing note thanking the user for reading the terms. */}
               <div className="text-center">
                 <div className="inline-flex items-center gap-3 px-6 py-4 bg-primary-50 rounded-2xl border border-primary-100 shadow-sm">
                   <ShieldCheck className="h-5 w-5 text-primary-600" />

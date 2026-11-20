@@ -1,6 +1,11 @@
+// Partners strip that shows the logos of companies the site collaborates with.
+// The partner list is static local data rendered as a simple responsive grid.
+
 import React from 'react';
 
+// Renders the partner logos section.
 const Partners = () => {
+  // Static partner entries with a display name and an emoji logo.
   const partners = [
     { name: 'Partner 1', logo: '🏛️' },
     { name: 'Partner 2', logo: '✈️' },
@@ -29,5 +34,3 @@ const Partners = () => {
 };
 
 export default Partners;
-
-

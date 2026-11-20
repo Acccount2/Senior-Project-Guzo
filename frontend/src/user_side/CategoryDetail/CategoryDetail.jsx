@@ -1,3 +1,5 @@
+// Category detail screen. It loads one category by id and lists every
+// destination that belongs to it, with a back link and an empty state.
 import React from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
@@ -9,10 +11,12 @@ import * as Icons from 'lucide-react';
 
 const CategoryDetail = () => {
   const { id } = useParams();
+  // Category payload together with its loading and error states
   const [categoryData, setCategoryData] = React.useState(null);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState(null);
 
+  // Fetches the category document and its destinations for the route id
   const fetchCategory = React.useCallback(async () => {
     if (!id) return;
     
@@ -32,6 +36,7 @@ const CategoryDetail = () => {
     fetchCategory();
   }, [fetchCategory]);
 
+  // Resolves a lucide icon name into a component and falls back to a map pin
   const getIcon = (iconName) => {
     const IconComponent = Icons[iconName] || Icons.MapPin;
     return IconComponent;
@@ -61,7 +66,6 @@ const CategoryDetail = () => {
 
   return (
     <div className="min-h-screen bg-neutral-50">
-      {/* Back Button */}
       <div className="bg-white border-b border-neutral-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <Link
@@ -74,7 +78,6 @@ const CategoryDetail = () => {
         </div>
       </div>
 
-      {/* Header */}
       <div className="bg-white border-b border-neutral-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="flex items-center space-x-6">
@@ -96,7 +99,6 @@ const CategoryDetail = () => {
         </div>
       </div>
 
-      {/* Destinations */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {categoryData.destinations.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">

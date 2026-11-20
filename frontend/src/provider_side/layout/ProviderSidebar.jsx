@@ -1,3 +1,6 @@
+// Collapsible sidebar for the provider portal. It renders the navigation tree
+// with expandable submenus, highlights the active route, and shows provider info.
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
@@ -12,6 +15,7 @@ import {
 import { useSidebar } from "../context/SidebarContext";
 import { useAuth } from "../../shared/context/AuthContext";
 
+// Navigation entries with optional nested subitems.
 const navItems = [
   {
     icon: <GridIcon />,
@@ -51,20 +55,24 @@ const navItems = [
   },
 ];
 
+// Renders the sidebar navigation and its expandable submenus.
 const ProviderSidebar = () => {
   const { isExpanded, isMobileOpen, isHovered, setIsHovered } = useSidebar();
   const { user } = useAuth();
   const location = useLocation();
 
+  // Track which submenu is open and the measured height of each submenu panel.
   const [openSubmenu, setOpenSubmenu] = useState(null);
   const [subMenuHeight, setSubMenuHeight] = useState({});
   const subMenuRefs = useRef({});
 
+  // Check whether the given path matches the current route.
   const isActive = useCallback(
     (path) => location.pathname === path,
     [location.pathname]
   );
 
+  // Open the submenu that contains the currently active route.
   useEffect(() => {
     let submenuMatched = false;
     ["main"].forEach((menuType) => {
@@ -89,6 +97,7 @@ const ProviderSidebar = () => {
     }
   }, [location, isActive]);
 
+  // Measure the open submenu so its height can be animated.
   useEffect(() => {
     if (openSubmenu !== null) {
       const key = `${openSubmenu.type}-${openSubmenu.index}`;
@@ -101,6 +110,7 @@ const ProviderSidebar = () => {
     }
   }, [openSubmenu]);
 
+  // Open a submenu or close it when the same one is clicked again.
   const handleSubmenuToggle = (index, menuType) => {
     setOpenSubmenu((prevOpenSubmenu) => {
       if (
@@ -114,6 +124,7 @@ const ProviderSidebar = () => {
     });
   };
 
+  // Render a list of navigation entries with their nested submenus.
   const renderMenuItems = (items, menuType) => (
     <ul className="flex flex-col gap-3">
       {items.map((nav, index) => (
@@ -232,7 +243,6 @@ const ProviderSidebar = () => {
       onMouseLeave={() => setIsHovered(false)}
     >
       <div className="flex flex-col h-full">
-        {/* Logo */}
         <div
           className={`flex items-center px-6 py-6 border-b border-neutral-200 ${
             !isExpanded && !isHovered ? "lg:justify-center" : "justify-start"
@@ -256,7 +266,6 @@ const ProviderSidebar = () => {
           </Link>
         </div>
 
-        {/* Navigation */}
         <div className="flex-1 px-4 py-6 overflow-y-auto">
           <nav className="space-y-8">
             <div>
@@ -280,7 +289,6 @@ const ProviderSidebar = () => {
           </nav>
         </div>
 
-        {/* Provider Info */}
         {(isExpanded || isHovered || isMobileOpen) && (
           <div className="px-6 py-4 border-t border-neutral-200">
             <div className="flex items-center">

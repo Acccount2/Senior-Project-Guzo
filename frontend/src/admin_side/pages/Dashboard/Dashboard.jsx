@@ -1,3 +1,5 @@
+// Dashboard renders the admin landing page with key stats, quick actions and recent content.
+
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
@@ -5,7 +7,7 @@ import { MapPinIcon, RouteIcon, UsersIcon, AnalyticsIcon, PlusIcon, ViewIcon, Tr
 import { dashboardApi, adminDestinationsApi, toursApi, adminUsersApi, analyticsApi, assetBase } from '../../../shared/api/api';
 import { useAuth } from '../../../shared/context/AuthContext';
 
-// Stat Card Component
+// Summary tile that shows a single dashboard metric with an optional trend indicator.
 const StatCard = ({ title, value, icon, trend, trendValue, color = 'primary', loading = false }) => {
   const colorClasses = {
     emerald: 'bg-primary-50 text-primary-600',
@@ -55,7 +57,7 @@ const StatCard = ({ title, value, icon, trend, trendValue, color = 'primary', lo
   );
 };
 
-// Quick Actions Component
+// Grid of shortcut links that jump to the most common admin tasks.
 const QuickActions = () => {
   const actions = [
     {
@@ -112,11 +114,12 @@ const QuickActions = () => {
   );
 };
 
-// Recent Activities Component
+// List of the most recent platform activities with an icon per activity type.
 const RecentActivities = () => {
   const [activities, setActivities] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  // Loads the recent activity feed once when the panel mounts.
   useEffect(() => {
     const fetchActivities = async () => {
       try {
@@ -128,14 +131,14 @@ const RecentActivities = () => {
             : Array.isArray(response?.data)
               ? response.data
               : [];
-        // Ensure only valid activity objects are kept
+        // Keeps only entries that carry at least one useful field.
         const cleaned = Array.isArray(data)
           ? data.filter(a => a && (a.message || a.type || a.timeAgo))
           : [];
         setActivities(cleaned);
       } catch (error) {
         console.error('Error fetching activities:', error);
-        // Do not inject mock data; rely on empty state for accuracy
+        // Leaves the list empty on failure so the empty state stays honest.
         setActivities([]);
       } finally {
         setLoading(false);
@@ -145,6 +148,7 @@ const RecentActivities = () => {
     fetchActivities();
   }, []);
 
+  // Maps an activity type to its icon.
   const getActivityIcon = (type) => {
     switch (type) {
       case 'destination': return <MapPinIcon />;
@@ -216,9 +220,11 @@ const RecentActivities = () => {
   );
 };
 
+// Admin landing page that summarizes the platform and links to recent content.
 const Dashboard = () => {
   const { user } = useAuth();
   const API_BASE = import.meta.env.VITE_API_BASE_URL || assetBase;
+  // Holds the dashboard statistics and the recent content lists.
   const [stats, setStats] = useState({
     destinations: { total: 0, active: 0, trend: { direction: 'neutral', percentage: '0' } },
     tours: { total: 0, active: 0, trend: { direction: 'neutral', percentage: '0' } },
@@ -229,19 +235,20 @@ const Dashboard = () => {
   const [recentDestinations, setRecentDestinations] = useState([]);
   const [recentTours, setRecentTours] = useState([]);
 
+  // Loads the dashboard stats and recent content once when the page mounts.
   useEffect(() => {
     const fetchDashboardData = async () => {
       try {
         setLoading(true);
-        
-        // Check if user is authenticated
+
+        // Stops early and warns the user when no auth token is present.
         const token = localStorage.getItem('token');
         if (!token) {
           toast.error('Please log in to access the dashboard');
           return;
         }
-        
-        // Fetch all data in parallel
+
+        // Fetches the dashboard stats and recent lists together.
         const [dashboardStats, destinationsRes, toursRes, usersRes] = await Promise.allSettled([
           dashboardApi.getStats(),
           adminDestinationsApi.getAll({ limit: 5, sort: '-createdAt' }),
@@ -249,7 +256,7 @@ const Dashboard = () => {
           adminUsersApi.getAll({ limit: 1000 })
         ]);
 
-        // Process dashboard stats
+        // Uses the combined stats response when it is present.
         if (
           dashboardStats.status === 'fulfilled' &&
           (dashboardStats.value?.success || dashboardStats.value?.data?.stats)
@@ -257,7 +264,7 @@ const Dashboard = () => {
           const ds = dashboardStats.value?.data?.stats || dashboardStats.value?.stats || dashboardStats.value?.data;
           if (ds) setStats(ds);
         } else {
-          // Fallback to individual API calls
+          // Falls back to counting individual collections when stats are missing.
           const [destinations, tours, users] = await Promise.allSettled([
             adminDestinationsApi.getAll({ limit: 1000 }),
             toursApi.getAll({ limit: 1000 }),
@@ -282,26 +289,26 @@ const Dashboard = () => {
           const userData = normList(users);
 
           setStats({
-            destinations: { 
-              total: destData.length || 0, 
+            destinations: {
+              total: destData.length || 0,
               active: destData.filter(d => d.isActive).length || 0,
-              trend: { direction: 'up', percentage: '12.0' } 
+              trend: { direction: 'up', percentage: '12.0' }
             },
-            tours: { 
-              total: tourData.length || 0, 
+            tours: {
+              total: tourData.length || 0,
               active: tourData.filter(t => t.isActive).length || 0,
-              trend: { direction: 'up', percentage: '8.0' } 
+              trend: { direction: 'up', percentage: '8.0' }
             },
-            users: { 
-              total: userData.length || 0, 
+            users: {
+              total: userData.length || 0,
               active: userData.filter(u => u.isActive).length || 0,
-              trend: { direction: 'up', percentage: '15.0' } 
+              trend: { direction: 'up', percentage: '15.0' }
             },
             bookings: { total: 48, trend: { direction: 'down', percentage: '3.0' } },
           });
         }
 
-        // Set recent data
+        // Stores the recent destination and tour lists for the side panels.
         if (destinationsRes.status === 'fulfilled') {
           const dVal = destinationsRes.value;
           const dList = Array.isArray(dVal)
@@ -325,7 +332,7 @@ const Dashboard = () => {
           setRecentTours(tList);
         }
 
-        // Derive users stats from usersRes when dashboard stats are unavailable or incomplete
+        // Overrides the user counts when a fuller users list is available.
         if (usersRes.status === 'fulfilled') {
           const uVal = usersRes.value;
           const usersList = Array.isArray(uVal)
@@ -349,17 +356,15 @@ const Dashboard = () => {
 
       } catch (error) {
         console.error('Error fetching dashboard data:', error);
-        
-        // Check if it's an authentication error
+
+        // Shows an auth specific message when the request was rejected.
         if (error.response?.data?.message === 'Invalid user ID' || error.response?.status === 401) {
           toast.error('Authentication required. Please log in again.');
-          // Optionally redirect to login
-          // window.location.href = '/login';
         } else {
           toast.error('Failed to load dashboard data');
         }
-        
-        // Fallback to mock data
+
+        // Shows placeholder numbers so the layout still renders on failure.
         setStats({
           destinations: { total: 12, active: 10, trend: { direction: 'up', percentage: '12.0' } },
           tours: { total: 8, active: 6, trend: { direction: 'up', percentage: '8.0' } },
@@ -372,7 +377,7 @@ const Dashboard = () => {
     };
 
     fetchDashboardData();
-  }, []); // Empty dependency array to run only once on mount
+  }, []);
 
   if (loading) {
     return (
@@ -384,7 +389,6 @@ const Dashboard = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
         <div className="flex items-center justify-between">
           <div>
@@ -407,7 +411,6 @@ const Dashboard = () => {
         </div>
       </div>
 
-      {/* Statistics Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <StatCard
           title="Total Destinations"
@@ -447,15 +450,12 @@ const Dashboard = () => {
         />
       </div>
 
-      {/* Main Content Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <QuickActions />
         <RecentActivities />
       </div>
 
-      {/* Recent Content */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Recent Destinations */}
         <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-lg font-semibold text-neutral-900">Recent Destinations</h3>
@@ -503,7 +503,6 @@ const Dashboard = () => {
           </div>
         </div>
 
-        {/* Recent Tours (modernized, robust, improved UI) */}
         <div className="bg-white rounded-2xl shadow-lg border border-neutral-100 p-8">
           <div className="flex items-center justify-between mb-6">
             <h3 className="text-xl font-bold text-neutral-900">Recent Tours</h3>
@@ -551,7 +550,6 @@ const Dashboard = () => {
         </div>
       </div>
 
-      {/* Performance Chart Placeholder */}
       <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-semibold text-neutral-900">Platform Analytics</h3>
@@ -568,8 +566,8 @@ const Dashboard = () => {
             <p className="text-sm text-neutral-500 mt-1">
               View detailed metrics, user behavior, and performance insights
             </p>
-            <Link 
-              to="/admin/analytics" 
+            <Link
+              to="/admin/analytics"
               className="inline-flex items-center px-4 py-2 mt-4 bg-primary-500 text-white text-sm font-medium rounded-lg hover:bg-primary-600 transition-colors"
             >
               <AnalyticsIcon />

@@ -1,3 +1,6 @@
+// Destination detail screen. It loads one destination together with its tours,
+// then renders a hero image, a quick info panel, a photo gallery, location and
+// rating side panels and full width carousels for tours and similar places.
 import React from 'react';
 import { assetBase } from '../../shared/api/api';
 import { useParams, Link } from 'react-router-dom';
@@ -23,12 +26,15 @@ import { useNavigate } from 'react-router-dom';
 const DestinationDetail = () => {
   const { id } = useParams();
   const { user, addToFavorites, removeFromFavorites } = useAuth();
+  // Core destination document together with its loading and error flags
   const [destination, setDestination] = React.useState(null);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState(null);
+  // Tours that belong to this destination plus their own loading state
   const [tours, setTours] = React.useState([]);
   const [toursLoading, setToursLoading] = React.useState(false);
   const [toursError, setToursError] = React.useState(null);
+  // Gallery selection, favorite flag and share popup state
   const [selectedImageIndex, setSelectedImageIndex] = React.useState(0);
   const [isFavorited, setIsFavorited] = React.useState(false);
   const [favoriteLoading, setFavoriteLoading] = React.useState(false);
@@ -37,6 +43,7 @@ const DestinationDetail = () => {
   const [shareData, setShareData] = React.useState(null);
   const API_BASE = import.meta.env.VITE_API_BASE_URL || assetBase;
   const navigate = useNavigate();
+  // Fetches the destination document for the id taken from the route
   const fetchDestination = React.useCallback(async () => {
     if (!id) return;
     
@@ -51,27 +58,28 @@ const DestinationDetail = () => {
       setLoading(false);
     }
   }, [id, user]);
+  // Fetches every tour that is linked to the current destination
   const fetchTours = React.useCallback(async () => {
-  if (!id) return;
-  try {
-    setToursLoading(true);
-    setToursError(null);
-    const response = await toursApi.getAll({ destination: id });
-    if (response.success) {
-      setTours(response.data);
-    } else {
+    if (!id) return;
+    try {
+      setToursLoading(true);
+      setToursError(null);
+      const response = await toursApi.getAll({ destination: id });
+      if (response.success) {
+        setTours(response.data);
+      } else {
+        setTours([]);
+        setToursError(response.message);
+      }
+    } catch (err) {
       setTours([]);
-      setToursError(response.message);
+      setToursError(err.response?.data?.message || 'Failed to fetch tours');
+    } finally {
+      setToursLoading(false);
     }
-  } catch (err) {
-    setTours([]);
-    setToursError(err.response?.data?.message || 'Failed to fetch tours');
-  } finally {
-    setToursLoading(false);
-  }
-}, [id]);
+  }, [id]);
 
-  // Handle like/favorite functionality
+  // Adds or removes the destination from the favorite list of the current user
   const handleLike = async () => {
     if (!user) return toast.error("Please login to add favorites");
     if (!destination) return;
@@ -83,8 +91,6 @@ const DestinationDetail = () => {
       } else {
         await addToFavorites(destination._id);
       }
-      // Note: addToFavorites and removeFromFavorites in AuthContext already call refreshUser()
-      // The useEffect below will update the favorite state when user changes
     } catch (err) {
       toast.error("Failed to update favorites");
     } finally {
@@ -92,8 +98,7 @@ const DestinationDetail = () => {
     }
   };
 
-
-  // Handle share functionality
+  // Builds the share payload and opens the share popup
   const handleShare = () => {
     if (!destination) return;
 
@@ -116,23 +121,12 @@ const DestinationDetail = () => {
     fetchTours();
   }, [fetchTours]);
 
-  // Update favorite status when user or destination changes
+  // Keeps the favorite flag in sync with the favorites saved for the user
   React.useEffect(() => {
     if (user && destination) {
       setIsFavorited(favoritesApi.isFavorite(user, destination._id));
     }
   }, [user, destination]);
-
-
-{/*  const getDifficultyColor = (difficulty) => {
-    switch (difficulty) {
-      case 'Easy': return 'bg-success-100 text-success-800 border-success-200';
-      case 'Moderate': return 'bg-yellow-100 text-yellow-800 border-yellow-200';
-      case 'Challenging': return 'bg-orange-100 text-orange-800 border-orange-200';
-      case 'Expert': return 'bg-danger-100 text-danger-800 border-danger-200';
-      default: return 'bg-neutral-100 text-neutral-800 border-neutral-200';
-    }
-  };*/}
 
   if (loading) {
     return (
@@ -159,20 +153,18 @@ const DestinationDetail = () => {
   return (
     <div className="min-h-screen bg-neutral-50 text-sm">
 
-      {/* Hero Section */}
       <div className="relative h-[80vh] min-h-[450px] overflow-hidden">
         <img
-            src={
-              primaryImage?.url?.startsWith('http')
-                ? primaryImage.url
-                : primaryImage?.url ? `${API_BASE}${primaryImage.url}` : 'https://images.pexels.com/photos/417074/pexels-photo-417074.jpeg'
-            }
+          src={
+            primaryImage?.url?.startsWith('http')
+              ? primaryImage.url
+              : primaryImage?.url ? `${API_BASE}${primaryImage.url}` : 'https://images.pexels.com/photos/417074/pexels-photo-417074.jpeg'
+          }
           alt={primaryImage?.alt || destination.name}
           className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/30 to-black/60" />
-        
-        {/* Hero Content */}
+
         <div className="absolute bottom-0 left-0 right-0 p-6 text-white">
           <div className="max-w-7xl mx-auto">
             <div className="flex flex-wrap items-center gap-2 mb-4">
@@ -200,51 +192,47 @@ const DestinationDetail = () => {
                 <span className="font-medium">{destination.ratingAvg.toFixed(1)} ({destination.ratingCount} reviews)</span>
               </div>
 
-
-          <div className="flex ml-[1220px] space-x-3">
-          <button 
-            onClick={handleShare}
-            disabled={shareLoading}
-            className="bg-white/20 backdrop-blur-sm p-2 rounded-full text-white hover:bg-white/30 transition-all duration-200 hover:scale-105 active:scale-95 disabled:opacity-50 group"
-            title="Share destination"
-          >
-            {shareLoading ? (
-              <div className="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full" />
-            ) : (
-              <Share2 className="h-6 w-6 group-hover:scale-110 transition-transform" />
-            )}
-          </button>
-          <button 
-            onClick={handleLike}
-            disabled={favoriteLoading}
-            className={`backdrop-blur-sm p-2 rounded-full transition-all duration-200 hover:scale-105 active:scale-95 disabled:opacity-50 group ${
-              isFavorited 
-                ? 'bg-danger-500/90 text-white hover:bg-danger-600/90' 
-                : 'bg-white/20 text-white hover:bg-white/30'
-            }`}
-            title={isFavorited ? 'Remove from favorites' : 'Add to favorites'}
-          >
-            {favoriteLoading ? (
-              <div className="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full" />
-            ) : (
-              <Heart className={`h-6 w-6 group-hover:scale-110 transition-transform ${
-                isFavorited ? 'fill-current' : ''
-              }`} />
-            )}
-          </button>
-        </div>
+              <div className="flex ml-[1220px] space-x-3">
+                <button
+                  onClick={handleShare}
+                  disabled={shareLoading}
+                  className="bg-white/20 backdrop-blur-sm p-2 rounded-full text-white hover:bg-white/30 transition-all duration-200 hover:scale-105 active:scale-95 disabled:opacity-50 group"
+                  title="Share destination"
+                >
+                  {shareLoading ? (
+                    <div className="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full" />
+                  ) : (
+                    <Share2 className="h-6 w-6 group-hover:scale-110 transition-transform" />
+                  )}
+                </button>
+                <button
+                  onClick={handleLike}
+                  disabled={favoriteLoading}
+                  className={`backdrop-blur-sm p-2 rounded-full transition-all duration-200 hover:scale-105 active:scale-95 disabled:opacity-50 group ${
+                    isFavorited 
+                      ? 'bg-danger-500/90 text-white hover:bg-danger-600/90' 
+                      : 'bg-white/20 text-white hover:bg-white/30'
+                  }`}
+                  title={isFavorited ? 'Remove from favorites' : 'Add to favorites'}
+                >
+                  {favoriteLoading ? (
+                    <div className="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full" />
+                  ) : (
+                    <Heart className={`h-6 w-6 group-hover:scale-110 transition-transform ${
+                      isFavorited ? 'fill-current' : ''
+                    }`} />
+                  )}
+                </button>
+              </div>
             </div>
           </div>
         </div>
-        
+
       </div>
 
-      {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Main Content */}
           <div className="lg:col-span-2 space-y-6">
-            {/* Quick Info */}
             <div className="bg-white rounded-xl shadow-md border border-neutral-100 p-6 hover:shadow-lg transition-shadow">
               <h2 className="text-lg font-semibold text-neutral-900 mb-4 flex items-center uppercase tracking-wide text-neutral-700">
                 <div className="w-1 h-6 bg-primary-500 rounded-full mr-3"></div>
@@ -258,11 +246,10 @@ const DestinationDetail = () => {
                   <p className="text-xs text-neutral-600 mb-1">Best Time</p>
                   <p className="font-bold text-neutral-900">{destination.bestTimeToVisit}</p>
                 </div>
-               
+
               </div>
             </div>
 
-            {/* Description */}
             <div className="bg-white rounded-xl shadow-md border border-neutral-100 p-6 hover:shadow-lg transition-shadow">
               <h2 className="text-lg font-semibold text-neutral-900 mb-4 flex items-center uppercase tracking-wide text-neutral-700">
                 <div className="w-1 h-6 bg-primary-500 rounded-full mr-3"></div>
@@ -275,7 +262,6 @@ const DestinationDetail = () => {
               </div>
             </div>
 
-            {/* Features */}
             {destination.features.length > 0 && (
               <div className="bg-white rounded-xl shadow-md border border-neutral-100 p-6 hover:shadow-lg transition-shadow">
                 <h2 className="text-lg font-semibold text-neutral-900 mb-4 flex items-center uppercase tracking-wide text-neutral-700">
@@ -294,7 +280,6 @@ const DestinationDetail = () => {
                 </div>
               </div>
             )}
-            {/* Image Gallery */}
             {destination.images.length > 1 && (
               <div className="bg-white rounded-xl shadow-md border border-neutral-100 p-6 hover:shadow-lg transition-shadow">
                 <h2 className="text-lg font-semibold text-neutral-900 mb-4 flex items-center uppercase tracking-wide text-neutral-700">
@@ -332,11 +317,9 @@ const DestinationDetail = () => {
             )}
           </div>
 
-          {/* Sidebar */}
           <div className="lg:col-span-1 space-y-6">
-            {/* Location Info */}
             <div className="bg-white rounded-xl shadow-md border border-neutral-100 p-5 hover:shadow-lg transition-shadow">
-              <Link to={`/destinations/locations/${destination.location._id}`} className="group">  
+              <Link to={`/destinations/locations/${destination.location._id}`} className="group">
                 <h3 className="text-base font-semibold text-success-700 mb-3 group-hover:text-primary-600 transition-colors flex items-center">
                   Location Details
                   <ExternalLink className="h-3 w-3 ml-1 transition-opacity" />
@@ -356,7 +339,6 @@ const DestinationDetail = () => {
               </div>
             </div>
 
-            {/* Rating */}
             <div className="bg-white rounded-xl shadow-md border border-neutral-100 p-5 hover:shadow-lg transition-shadow">
               <h3 className="text-base font-semibold text-neutral-900 mb-3">Visitor Rating</h3>
               <div className="text-center">
@@ -381,13 +363,12 @@ const DestinationDetail = () => {
               </div>
             </div>
 
-            {/* Contact CTA */}
             <div className="bg-gradient-to-br from-primary-50 to-primary-100 rounded-xl border border-primary-200 p-5 hover:shadow-md transition-shadow">
               <h3 className="text-base font-semibold text-neutral-900 mb-2">Ready to Visit?</h3>
               <p className="text-xs text-neutral-700 mb-4 leading-relaxed">
                 Contact us to plan your trip to {destination.name} and create unforgettable memories.
               </p>
-              <button className="w-full bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white py-2 px-3 rounded-lg font-semibold transition-all duration-200 hover:scale-105 active:scale-95 shadow-md text-sm"  onClick={() => navigate('/itinerary-builder')}>
+              <button className="w-full bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white py-2 px-3 rounded-lg font-semibold transition-all duration-200 hover:scale-105 active:scale-95 shadow-md text-sm" onClick={() => navigate('/itinerary-builder')}>
                 Plan Your Trip
               </button>
             </div>
@@ -396,68 +377,66 @@ const DestinationDetail = () => {
 
 
       </div>
-       {/* Full-width Available Tours Section */}
-        
-        <div className="bg-success-50 py-14 mt-12">
-          <div className="max-w-full mx-auto px-10 sm:px-6 lg:px-8">
-            <div className="text-center mb-10">
-              <h2 className="text-3xl font-bold text-neutral-900 mb-3">
-                Tours & Packages in {destination.name}
-              </h2>
-              <p className="text-neutral-600 max-w-2xl mx-auto">
-                Explore curated experiences that bring you closer to the heart of this incredible destination.
+
+      <div className="bg-success-50 py-14 mt-12">
+        <div className="max-w-full mx-auto px-10 sm:px-6 lg:px-8">
+          <div className="text-center mb-10">
+            <h2 className="text-3xl font-bold text-neutral-900 mb-3">
+              Tours & Packages in {destination.name}
+            </h2>
+            <p className="text-neutral-600 max-w-2xl mx-auto">
+              Explore curated experiences that bring you closer to the heart of this incredible destination.
+            </p>
+          </div>
+
+          {toursLoading ? (
+            <div className="flex items-center justify-center py-16">
+              <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary-500"></div>
+              <span className="ml-3 text-neutral-600">Finding best experiences...</span>
+            </div>
+          ) : toursError ? (
+            <div className="text-center py-10 bg-danger-50 rounded-xl border border-danger-200">
+              <p className="text-danger-600 font-medium mb-3">{toursError}</p>
+              <button
+                onClick={fetchTours}
+                className="bg-danger-500 text-white px-4 py-2 rounded-lg hover:bg-danger-600 transition-colors text-sm font-medium"
+              >
+                Try Again
+              </button>
+            </div>
+          ) : tours.length === 0 ? (
+            <div className="text-center py-16 bg-white rounded-2xl shadow-sm border">
+              <Camera className="h-16 w-16 text-neutral-300 mx-auto mb-4" />
+              <h3 className="text-xl font-semibold text-neutral-800 mb-2">No Packages Available Yet</h3>
+              <p className="text-neutral-500 max-w-md mx-auto">
+                We are currently curating the best experiences for {destination.name}. Please check back soon!
               </p>
             </div>
-
-            {toursLoading ? (
-              <div className="flex items-center justify-center py-16">
-                <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary-500"></div>
-                <span className="ml-3 text-neutral-600">Finding best experiences...</span>
-              </div>
-            ) : toursError ? (
-              <div className="text-center py-10 bg-danger-50 rounded-xl border border-danger-200">
-                <p className="text-danger-600 font-medium mb-3">{toursError}</p>
-                <button 
-                  onClick={fetchTours}
-                  className="bg-danger-500 text-white px-4 py-2 rounded-lg hover:bg-danger-600 transition-colors text-sm font-medium"
-                >
-                  Try Again
-                </button>
-              </div>
-            ) : tours.length === 0 ? (
-              <div className="text-center py-16 bg-white rounded-2xl shadow-sm border">
-                <Camera className="h-16 w-16 text-neutral-300 mx-auto mb-4" />
-                <h3 className="text-xl font-semibold text-neutral-800 mb-2">No Packages Available Yet</h3>
-                <p className="text-neutral-500 max-w-md mx-auto">
-                  We are currently curating the best experiences for {destination.name}. Please check back soon!
-                </p>
-              </div>
-            ) : (
-              <Swiper
-                modules={[FreeMode, Mousewheel]}
-                spaceBetween={24}
-                slidesPerView={'auto'}
-                freeMode={true}
-                mousewheel={{
-                  forceToAxis: true,
-                }}
-                className="!py-4 !px-1"
-              >
-                {tours.map((tour) => (
-                  <SwiperSlide key={tour._id} className="!w-[90vw] sm:!w-[45vw] md:!w-[35vw] lg:!w-[28vw] xl:!w-[24vw]">
-                    <TourPackageCard tour={tour} />
-                  </SwiperSlide>
-                ))}
-              </Swiper>
-            )}
-          </div>
+          ) : (
+            <Swiper
+              modules={[FreeMode, Mousewheel]}
+              spaceBetween={24}
+              slidesPerView={'auto'}
+              freeMode={true}
+              mousewheel={{
+                forceToAxis: true,
+              }}
+              className="!py-4 !px-1"
+            >
+              {tours.map((tour) => (
+                <SwiperSlide key={tour._id} className="!w-[90vw] sm:!w-[45vw] md:!w-[35vw] lg:!w-[28vw] xl:!w-[24vw]">
+                  <TourPackageCard tour={tour} />
+                </SwiperSlide>
+              ))}
+            </Swiper>
+          )}
         </div>
-      
+      </div>
 
-        {/* Similar Destinations */}
-        {destination.similarDestinations && destination.similarDestinations.length > 0 && (
-          <div className="bg-neutral-50 py-14 mt-12">
-            <div className="max-w-full mx-auto px-10 sm:px-6 lg:px-8">
+
+      {destination.similarDestinations && destination.similarDestinations.length > 0 && (
+        <div className="bg-neutral-50 py-14 mt-12">
+          <div className="max-w-full mx-auto px-10 sm:px-6 lg:px-8">
             <div className="text-center mb-8">
               <h2 className="text-2xl font-black text-neutral-900 mb-3">You Might Also Like</h2>
               <p className="text-neutral-600 text-sm max-w-2xl mx-auto">
@@ -480,15 +459,13 @@ const DestinationDetail = () => {
                 </SwiperSlide>
               ))}
             </Swiper>
-            </div>
           </div>
-        )}
+        </div>
+      )}
 
-        <div className=" h-20 bg-neutral-50"></div>
-      
+      <div className="h-20 bg-neutral-50"></div>
 
-      {/* Share Popup */}
-      <SharePopup 
+      <SharePopup
         isOpen={showSharePopup}
         onClose={() => setShowSharePopup(false)}
         shareData={shareData}

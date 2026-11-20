@@ -1,3 +1,6 @@
+// Cultural heritage detail screen. It loads one heritage record and shows a
+// gallery, metadata, tabbed sections for overview, itinerary and practical info
+// together with a share popup.
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence, useIsPresent } from 'framer-motion';
@@ -12,6 +15,7 @@ import { assetBase, culturalHeritageApi } from '../../shared/api/api';
 const CulturalHeritageDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  // Gallery selection, like flag, active tab and expandable UI state
   const [selectedImage, setSelectedImage] = useState(0);
   const [isLiked, setIsLiked] = useState(false);
   const [activeTab, setActiveTab] = useState('overview');
@@ -20,11 +24,13 @@ const CulturalHeritageDetail = () => {
   const [showSharePopup, setShowSharePopup] = useState(false);
   const [copySuccess, setCopySuccess] = useState(false);
 
+  // Heritage payload together with its loading and error states
   const [culturalHeritage, setCulturalHeritage] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(null);
 
   useEffect(() => {
+    // Loads the heritage record for the id taken from the route
     const fetchHeritage = async () => {
       if (!id) return;
       setIsLoading(true);
@@ -40,6 +46,7 @@ const CulturalHeritageDetail = () => {
     fetchHeritage();
   }, [id]);
 
+  // Shares through the native dialog when available and opens the popup otherwise
   const handleShare = async () => {
     if (navigator.share) {
       try {
@@ -56,6 +63,7 @@ const CulturalHeritageDetail = () => {
     }
   };
 
+  // Copies the current url to the clipboard and closes the popup after a delay
   const copyToClipboard = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
@@ -69,6 +77,7 @@ const CulturalHeritageDetail = () => {
     }
   };
 
+  // Toggles a single expandable itinerary section by its key
   const toggleSection = (section) => {
     setExpandedSections(prev => ({
       ...prev,
@@ -76,6 +85,7 @@ const CulturalHeritageDetail = () => {
     }));
   };
 
+  // Closes the popup on escape and locks page scroll while it is open
   useEffect(() => {
     const handleEscape = (e) => {
       if (e.key === 'Escape') setShowSharePopup(false);
@@ -125,13 +135,13 @@ const CulturalHeritageDetail = () => {
     );
   }
 
+  // Shows every highlight or only the first four depending on the toggle
   const displayedHighlights = showAllHighlights
     ? culturalHeritage.highlights
     : culturalHeritage.highlights.slice(0, 4);
 
   return (
     <div className="min-h-screen bg-white text-neutral-900">
-      {/* Navigation Header */}
       <motion.header
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -169,7 +179,6 @@ const CulturalHeritageDetail = () => {
         </div>
       </motion.header>
 
-      {/* Main Content */}
       <section className="pt-20 pb-16">
         <div className="max-w-6xl mx-auto px-6">
           <motion.div
@@ -177,24 +186,23 @@ const CulturalHeritageDetail = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
           >
-            {/* Image Gallery */}
             {culturalHeritage.images && culturalHeritage.images.length > 0 && (
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-12">
                 <div className="lg:col-span-2">
-                  <div className="relative overflow-hidden rounded-2xl bg-neutral-100">                   
+                  <div className="relative overflow-hidden rounded-2xl bg-neutral-100">
                     <img src={
                         culturalHeritage.images?.[selectedImage]?.url?.startsWith('http') 
                           ? culturalHeritage.images[selectedImage].url 
                           : `${assetBase}${culturalHeritage.images[selectedImage]?.url}`
                       }
-                       alt={culturalHeritage.title}
-                       className="w-full h-80 lg:h-96 object-cover" />
+                      alt={culturalHeritage.title}
+                      className="w-full h-80 lg:h-96 object-cover" />
                     <div className="absolute top-4 right-4 bg-black/20 backdrop-blur-sm rounded-lg p-2">
                       <Camera size={18} className="text-white" />
                     </div>
                   </div>
                 </div>
-                
+
                 <div className="grid grid-cols-1 gap-3">
                   {culturalHeritage.images.slice(0, 4).map((image, index) => (
                     <button
@@ -211,15 +219,14 @@ const CulturalHeritageDetail = () => {
                             ? image.url 
                             : `${assetBase}${image.url}`
                         }
-                         alt={`${culturalHeritage.title} ${index + 1}`}
-                         className="w-full h-36 object-cover" />
+                        alt={`${culturalHeritage.title} ${index + 1}`}
+                        className="w-full h-36 object-cover" />
                     </button>
                   ))}
                 </div>
               </div>
             )}
 
-            {/* Content Header */}
             <div className="mb-8">
               <div className="flex items-center gap-3 mb-4">
                 <span className="inline-flex items-center gap-2 bg-success-100 text-success-700 text-sm font-medium px-3 py-1 rounded-full">
@@ -240,7 +247,6 @@ const CulturalHeritageDetail = () => {
                 {culturalHeritage.subtitle}
               </p>
 
-              {/* Tags */}
               {culturalHeritage.tags && culturalHeritage.tags.length > 0 && (
                 <div className="flex flex-wrap gap-2 mb-6">
                   {culturalHeritage.tags.map((tag, index) => (
@@ -251,7 +257,6 @@ const CulturalHeritageDetail = () => {
                 </div>
               )}
 
-              {/* Rating */}
               <div className="flex items-center gap-4 mb-8">
                 <div className="flex items-center gap-2">
                   <div className="flex items-center gap-1">
@@ -271,7 +276,6 @@ const CulturalHeritageDetail = () => {
                 </div>
               </div>
 
-              {/* Quick Info */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8 p-6 bg-neutral-50 rounded-2xl">
                 <div className="flex items-center gap-3">
                   <div className="bg-white p-2 rounded-lg shadow-sm">
@@ -305,7 +309,6 @@ const CulturalHeritageDetail = () => {
               </div>
             </div>
 
-            {/* Navigation Tabs */}
             <div className="border-b border-neutral-200 mb-8">
               <nav className="flex space-x-8">
                 {['overview', 'itinerary', 'practical'].map((tab) => (
@@ -326,9 +329,7 @@ const CulturalHeritageDetail = () => {
               </nav>
             </div>
 
-            {/* Tab Content */}
             <div className="space-y-8">
-              {/* Overview Tab */}
               {activeTab === 'overview' && (
                 <>
                   <section className="prose prose-lg max-w-none">
@@ -338,7 +339,6 @@ const CulturalHeritageDetail = () => {
                     </p>
                   </section>
 
-                  {/* Highlights */}
                   <section>
                     <div className="flex items-center justify-between mb-6">
                       <h2 className="text-2xl font-semibold text-neutral-900">Key Highlights</h2>
@@ -361,7 +361,6 @@ const CulturalHeritageDetail = () => {
                     </div>
                   </section>
 
-                  {/* Cultural Significance */}
                   {culturalHeritage.culturalSignificance && (
                     <section className="prose prose-lg max-w-none">
                       <h2 className="text-2xl font-semibold text-neutral-900 mb-4">Cultural Significance</h2>
@@ -371,7 +370,6 @@ const CulturalHeritageDetail = () => {
                     </section>
                   )}
 
-                  {/* Historical Context */}
                   {culturalHeritage.historicalContext && (
                     <section className="prose prose-lg max-w-none">
                       <h2 className="text-2xl font-semibold text-neutral-900 mb-4">Historical Context</h2>
@@ -383,7 +381,6 @@ const CulturalHeritageDetail = () => {
                 </>
               )}
 
-              {/* Itinerary Tab */}
               {activeTab === 'itinerary' && culturalHeritage.itinerary && (
                 <section>
                   <h2 className="text-2xl font-semibold text-neutral-900 mb-6">Experience Itinerary</h2>
@@ -404,7 +401,7 @@ const CulturalHeritageDetail = () => {
 
                         <AnimatePresence>
                           {(expandedSections[`day-${index}`] || index === 0) && (
-                            <motion.ul 
+                            <motion.ul
                               className="mt-4 space-y-2"
                               initial={{ opacity: 0, height: 0 }}
                               animate={{ opacity: 1, height: 'auto' }}
@@ -426,7 +423,6 @@ const CulturalHeritageDetail = () => {
                 </section>
               )}
 
-              {/* Practical Info Tab */}
               {activeTab === 'practical' && culturalHeritage.practicalInfo && (
                 <section>
                   <h2 className="text-2xl font-semibold text-neutral-900 mb-6">Practical Information</h2>
@@ -449,7 +445,6 @@ const CulturalHeritageDetail = () => {
         </div>
       </section>
 
-      {/* Share Popup */}
       <AnimatePresence>
         {showSharePopup && (
           <>
@@ -460,7 +455,7 @@ const CulturalHeritageDetail = () => {
               className="fixed inset-0 bg-black/40 z-50"
               onClick={() => setShowSharePopup(false)}
             />
-            
+
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -478,7 +473,7 @@ const CulturalHeritageDetail = () => {
                       <X size={20} className="text-neutral-500" />
                     </button>
                   </div>
-                  
+
                   <div className="space-y-4">
                     <div>
                       <p className="text-sm text-neutral-600 mb-2">Copy link</p>

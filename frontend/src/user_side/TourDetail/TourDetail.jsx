@@ -1,16 +1,19 @@
+// Tour detail screen. It loads a single tour together with its packages,
+// upcoming departures and reviews, lets the signed in user save or share the
+// tour, and routes the user into the booking flow once a departure is chosen.
 import React, { useEffect, useState } from "react";
 import { assetBase } from "../../shared/api/api";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
-import { 
-  Heart, 
-  Share2, 
-  Calendar, 
-  Users, 
-  ChevronDown, 
-  Check, 
-  Star, 
-  MapPin, 
-  Clock, 
+import {
+  Heart,
+  Share2,
+  Calendar,
+  Users,
+  ChevronDown,
+  Check,
+  Star,
+  MapPin,
+  Clock,
   Shield,
   Award,
   Sparkles,
@@ -49,31 +52,45 @@ const TourDetail = () => {
   const [providerName, setProviderName] = useState("");
   const API_BASE = import.meta.env.VITE_API_BASE_URL || assetBase;
 
+  // Loads the tour by id and selects a package plus its first upcoming departure
   const fetchTour = async () => {
-  try {
-    setLoading(true);
-    const response = await toursApi.getById(tourId);
+    try {
+      setLoading(true);
+      const response = await toursApi.getById(tourId);
 
-    if (response && response.success && response.data) {
-      const fetchedTour = response.data;
-      setTour(fetchedTour);
+      if (response && response.success && response.data) {
+        const fetchedTour = response.data;
+        setTour(fetchedTour);
 
-      // Helper to check if departure is in the future
-      const isValidDeparture = (dateString) => {
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        const departureDate = new Date(dateString);
-        departureDate.setHours(0, 0, 0, 0);
-        return departureDate >= today;
-      };
+        // Checks whether a departure date is today or later
+        const isValidDeparture = (dateString) => {
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+          const departureDate = new Date(dateString);
+          departureDate.setHours(0, 0, 0, 0);
+          return departureDate >= today;
+        };
 
-      if (packageId && fetchedTour.packages && fetchedTour.packages.length > 0) {
-        const pkg = fetchedTour.packages.find(p => p._id === packageId);
-        if (pkg) {
-          setSelectedPackage(pkg);
+        if (packageId && fetchedTour.packages && fetchedTour.packages.length > 0) {
+          const pkg = fetchedTour.packages.find(p => p._id === packageId);
+          if (pkg) {
+            setSelectedPackage(pkg);
 
-          if (pkg.departures && pkg.departures.length > 0) {
-            const validDepartures = pkg.departures.filter(d => isValidDeparture(d.date));
+            if (pkg.departures && pkg.departures.length > 0) {
+              const validDepartures = pkg.departures.filter(d => isValidDeparture(d.date));
+              if (validDepartures.length > 0) {
+                setSelectedDeparture(validDepartures[0]);
+              } else {
+                setSelectedDeparture(null);
+              }
+            }
+          }
+        } else if (fetchedTour.packages && fetchedTour.packages.length > 0) {
+          const firstPkg = fetchedTour.packages[0];
+          setSelectedPackage(firstPkg);
+
+          if (firstPkg.departures && firstPkg.departures.length > 0) {
+            const validDepartures = firstPkg.departures.filter(d => isValidDeparture(d.date));
             if (validDepartures.length > 0) {
               setSelectedDeparture(validDepartures[0]);
             } else {
@@ -81,40 +98,26 @@ const TourDetail = () => {
             }
           }
         }
-      } else if (fetchedTour.packages && fetchedTour.packages.length > 0) {
-        const firstPkg = fetchedTour.packages[0];
-        setSelectedPackage(firstPkg);
-
-        if (firstPkg.departures && firstPkg.departures.length > 0) {
-          const validDepartures = firstPkg.departures.filter(d => isValidDeparture(d.date));
-          if (validDepartures.length > 0) {
-            setSelectedDeparture(validDepartures[0]);
-          } else {
-            setSelectedDeparture(null);
-          }
-        }
+      } else if (response && !response.success) {
+        setError(response.message || 'Failed to load tour details');
+      } else {
+        setError('Failed to load tour details');
       }
-    } else if (response && !response.success) {
-      setError(response.message || 'Failed to load tour details');
-    } else {
+    } catch (err) {
       setError('Failed to load tour details');
+      console.error('Error fetching tour:', err);
+    } finally {
+      setLoading(false);
     }
-  } catch (err) {
-    setError('Failed to load tour details');
-    console.error('Error fetching tour:', err);
-  } finally {
-    setLoading(false);
-  }
-};
+  };
 
-
+  // Reloads the tour whenever the id, the package or the user changes
   useEffect(() => {
     fetchTour();
   }, [tourId, packageId, user]);
 
-  // Resolve provider name from available fields only (no backend fetch)
+  // Derives the provider name from whichever field the API has populated
   useEffect(() => {
-    // Accept many shapes
     const tProv = tour?.provider || tour?.tourProvider;
     const pProv = selectedPackage?.provider;
 
@@ -140,6 +143,7 @@ const TourDetail = () => {
     setProviderName(name);
   }, [tour, selectedPackage]);
 
+  // Loads the reviews that belong to this tour
   const fetchReviews = async () => {
     if (!tourId) return;
     try {
@@ -156,15 +160,16 @@ const TourDetail = () => {
     }
   };
 
+  // Loads reviews first and then reloads the tour so its rating stays fresh
   useEffect(() => {
     const loadReviews = async () => {
       await fetchReviews();
-      await fetchTour(); // Refetch tour to get updated rating
+      await fetchTour();
     };
     loadReviews();
   }, [tourId, user]);
 
-  // Close date picker when clicking outside
+  // Closes the date picker whenever the user clicks outside of its container
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (!event.target.closest('.date-picker-container')) {
@@ -176,12 +181,14 @@ const TourDetail = () => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  // Keeps the favorite flag in sync with the signed in user
   useEffect(() => {
     if (user && tour) {
       setIsFavorited(favoritesApi.isTourFavorite(user, tour._id));
     }
   }, [user, tour]);
 
+  // Toggles the tour favorite state for the signed in user
   const handleLike = async () => {
     if (!user) return toast.error("Please login to add favorites");
     if (!tour) return;
@@ -205,12 +212,13 @@ const TourDetail = () => {
     }
   };
 
+  // Opens the share popup with the current tour link and blurb
   const handleShare = () => {
     if (!tour || !selectedPackage) return;
 
     const shareUrl = window.location.href;
     const shareText = `Check out this amazing tour package: ${tour.title} - ${selectedPackage.name} - ${selectedPackage.description?.substring(0, 120) || tour.description?.substring(0, 120)}... 🎯 #Guzo`;
-    
+
     setShareData({
       title: `${tour.title} - ${selectedPackage.name} | Tour Package`,
       text: shareText,
@@ -219,6 +227,7 @@ const TourDetail = () => {
     setShowSharePopup(true);
   };
 
+  // Validates login and departure then moves the user to the booking page
   const handleBookNow = () => {
     if (!user) {
       navigate('/auth');
@@ -232,10 +241,12 @@ const TourDetail = () => {
     navigate(`/booking/${selectedDeparture._id}`);
   };
 
+  // Returns the user to the tours list
   const handleBackToTours = () => {
     navigate('/destinations/tours');
   };
 
+  // Formats a date string for the departure picker
   const formatDate = (dateString) => {
     const date = new Date(dateString);
     return date.toLocaleDateString('en-US', {
@@ -246,27 +257,25 @@ const TourDetail = () => {
     });
   };
 
+  // Checks whether the departure is at least three days away
+  const isValidDeparture = (dateString) => {
+    const today = new Date();
+    const departureDate = new Date(dateString);
 
+    const diffTime = departureDate.getTime() - today.getTime();
+    const diffDays = diffTime / (1000 * 60 * 60 * 24);
 
-const isValidDeparture = (dateString) => {
-  const today = new Date();
-  const departureDate = new Date(dateString);
+    return diffDays >= 3;
+  };
 
-  // Calculate days difference
-  const diffTime = departureDate.getTime() - today.getTime();
-  const diffDays = diffTime / (1000 * 60 * 60 * 24);
-
-  return diffDays >= 3; // Only valid if 3 or more days ahead
-};
-
-
-
+  // Maps the remaining slots to a label and its colour classes
   const getAvailabilityStatus = (slots) => {
     if (slots === 0) return { text: 'Sold Out', class: 'text-danger-600 bg-danger-50 border-danger-200' };
     if (slots <= 5) return { text: 'Few Spots', class: 'text-orange-600 bg-orange-50 border-orange-200' };
     return { text: 'Available', class: 'text-success-600 bg-success-50 border-success-200' };
   };
 
+  // Builds the image list and falls back to the single image url when needed
   const getImages = () => {
     if (!tour) return [];
     const images = tour.images || [];
@@ -339,7 +348,6 @@ const isValidDeparture = (dateString) => {
 
   return (
     <div className="min-h-screen bg-neutral-50 pt-20">
-      {/* Header Section */}
       <div className="bg-white border-b border-neutral-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="py-6">
@@ -350,7 +358,7 @@ const isValidDeparture = (dateString) => {
               <ArrowLeft className="w-5 h-5 mr-2 group-hover:-translate-x-1 transition-transform" />
               Back to Tours
             </button>
-            
+
             <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
               <div className="flex-1">
                 <div className="flex items-center gap-3 mb-3">
@@ -363,7 +371,7 @@ const isValidDeparture = (dateString) => {
                     <span className="text-neutral-500">({tour.reviewCount || 0} reviews)</span>
                   </div>
                 </div>
-                
+
                 <h2 className="text-3xl font-bold text-neutral-900 mb-1 leading-tight">
                   {tour.title}
                 </h2>
@@ -375,7 +383,7 @@ const isValidDeparture = (dateString) => {
                     </span>
                   </div>
                 )}
-                
+
                 <div className="flex items-center gap-4 text-neutral-600">
                   <div className="flex items-center gap-2">
                     <MapPin className="w-5 h-5" />
@@ -386,41 +394,39 @@ const isValidDeparture = (dateString) => {
                     <span>{selectedPackage.duration}</span>
                   </div>
 
-              {/* Action Buttons */}
-              <div className="flex items-center gap-3">
-                <button 
-                  onClick={handleShare}
-                  disabled={shareLoading}
-                  className="flex items-center gap-2 px-4 py-3 bg-white border border-neutral-300 hover:border-neutral-400 text-neutral-700 rounded-xl font-medium transition-all duration-200 hover:shadow-md active:scale-95 disabled:opacity-50"
-                >
-                  {shareLoading ? (
-                    <div className="animate-spin h-5 w-5 border-2 border-neutral-400 border-t-transparent rounded-full" />
-                  ) : (
-                    <Share2 className="w-5 h-5" />
-                  )}
-                  Share
-                </button>
-                <button 
-                  onClick={handleLike}
-                  disabled={favoriteLoading}
-                  className={`flex items-center gap-2 px-4 py-3 border rounded-xl font-medium transition-all duration-200 hover:shadow-md active:scale-95 disabled:opacity-50 ${
-                    isFavorited 
-                      ? 'bg-danger-500 border-danger-500 text-white hover:bg-danger-600' 
-                      : 'bg-white border-neutral-300 text-neutral-700 hover:border-danger-300 hover:text-danger-500'
-                  }`}
-                >
-                  {favoriteLoading ? (
-                    <div className="animate-spin h-5 w-5 border-2 border-current border-t-transparent rounded-full" />
-                  ) : (
-                    <Heart className={`w-5 h-5 ${isFavorited ? 'fill-current' : ''}`} />
-                  )}
-                  {isFavorited ? 'Saved' : 'Save'}
-                </button>
-              </div>
+                  <div className="flex items-center gap-3">
+                    <button
+                      onClick={handleShare}
+                      disabled={shareLoading}
+                      className="flex items-center gap-2 px-4 py-3 bg-white border border-neutral-300 hover:border-neutral-400 text-neutral-700 rounded-xl font-medium transition-all duration-200 hover:shadow-md active:scale-95 disabled:opacity-50"
+                    >
+                      {shareLoading ? (
+                        <div className="animate-spin h-5 w-5 border-2 border-neutral-400 border-t-transparent rounded-full" />
+                      ) : (
+                        <Share2 className="w-5 h-5" />
+                      )}
+                      Share
+                    </button>
+                    <button
+                      onClick={handleLike}
+                      disabled={favoriteLoading}
+                      className={`flex items-center gap-2 px-4 py-3 border rounded-xl font-medium transition-all duration-200 hover:shadow-md active:scale-95 disabled:opacity-50 ${isFavorited
+                        ? 'bg-danger-500 border-danger-500 text-white hover:bg-danger-600'
+                        : 'bg-white border-neutral-300 text-neutral-700 hover:border-danger-300 hover:text-danger-500'
+                        }`}
+                    >
+                      {favoriteLoading ? (
+                        <div className="animate-spin h-5 w-5 border-2 border-current border-t-transparent rounded-full" />
+                      ) : (
+                        <Heart className={`w-5 h-5 ${isFavorited ? 'fill-current' : ''}`} />
+                      )}
+                      {isFavorited ? 'Saved' : 'Save'}
+                    </button>
+                  </div>
                 </div>
-              
+
               </div>
-              
+
             </div>
           </div>
         </div>
@@ -428,13 +434,10 @@ const isValidDeparture = (dateString) => {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Main content */}
           <div className="lg:col-span-2 space-y-8">
-            {/* Image Gallery */}
             <div className="bg-white rounded-2xl shadow-sm border border-neutral-200 overflow-hidden">
               {images.length > 0 ? (
                 <div className="relative">
-                  {/* Main Image */}
                   <div className="aspect-w-16 aspect-h-9 bg-neutral-100">
                     <img
                       src={images[currentImageIndex]?.url?.startsWith("http") ? images[currentImageIndex].url : `${API_BASE}${images[currentImageIndex].url}`}
@@ -442,8 +445,7 @@ const isValidDeparture = (dateString) => {
                       className="w-full h-96 object-cover"
                     />
                   </div>
-                  
-                  {/* Image Navigation */}
+
                   {images.length > 1 && (
                     <>
                       <button
@@ -458,17 +460,15 @@ const isValidDeparture = (dateString) => {
                       >
                         <ChevronRight className="w-6 h-6 text-neutral-700" />
                       </button>
-                      
-                      {/* Image Thumbnails */}
+
                       <div className="p-4 bg-white border-t border-neutral-200">
                         <div className="flex gap-2 overflow-x-auto">
                           {images.map((image, index) => (
                             <button
                               key={index}
                               onClick={() => setCurrentImageIndex(index)}
-                              className={`flex-shrink-0 w-20 h-16 rounded-lg overflow-hidden border-2 transition-all duration-200 ${
-                                index === currentImageIndex ? 'border-success-500' : 'border-transparent hover:border-neutral-300'
-                              }`}
+                              className={`flex-shrink-0 w-20 h-16 rounded-lg overflow-hidden border-2 transition-all duration-200 ${index === currentImageIndex ? 'border-success-500' : 'border-transparent hover:border-neutral-300'
+                                }`}
                             >
                               <img
                                 src={image.url?.startsWith("http") ? image.url : `${API_BASE}${image.url}`}
@@ -492,7 +492,6 @@ const isValidDeparture = (dateString) => {
               )}
             </div>
 
-            {/* Package Overview */}
             <div className="bg-white rounded-2xl shadow-sm border border-neutral-200 p-8">
               <div className="flex items-start gap-4 mb-6">
                 <div className="w-12 h-12 bg-gradient-to-br from-success-500 to-primary-600 rounded-xl flex items-center justify-center flex-shrink-0">
@@ -504,7 +503,6 @@ const isValidDeparture = (dateString) => {
                 </div>
               </div>
 
-              {/* Key Features Grid */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
                 <div className="text-center p-4 bg-neutral-50 rounded-xl">
                   <Clock className="w-8 h-8 text-success-600 mx-auto mb-2" />
@@ -532,7 +530,6 @@ const isValidDeparture = (dateString) => {
                 </div>
               </div>
 
-              {/* Package Highlights */}
               {selectedPackage.highlights && selectedPackage.highlights.length > 0 && (
                 <div className="mb-8">
                   <h3 className="text-xl font-bold text-neutral-900 mb-4">Experience Highlights</h3>
@@ -550,7 +547,6 @@ const isValidDeparture = (dateString) => {
               )}
             </div>
 
-            {/* Itinerary Section */}
             {selectedPackage.itinerary && selectedPackage.itinerary.length > 0 && (
               <div className="bg-white rounded-2xl shadow-sm border border-neutral-200 p-8">
                 <h3 className="text-2xl font-bold text-neutral-900 mb-6">Detailed Itinerary</h3>
@@ -593,7 +589,6 @@ const isValidDeparture = (dateString) => {
               </div>
             )}
 
-            {/* Inclusions & Exclusions */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {selectedPackage.inclusions && selectedPackage.inclusions.length > 0 && (
                 <div className="bg-success-50 rounded-2xl shadow-sm border border-neutral-200 p-6">
@@ -615,7 +610,7 @@ const isValidDeparture = (dateString) => {
                   </ul>
                 </div>
               )}
-              
+
               {selectedPackage.exclusions && selectedPackage.exclusions.length > 0 && (
                 <div className="bg-danger-50 rounded-2xl shadow-sm border border-neutral-200 p-6">
                   <h4 className="text-lg font-semibold text-neutral-900 mb-4 flex items-center gap-2">
@@ -638,7 +633,6 @@ const isValidDeparture = (dateString) => {
               )}
             </div>
 
-            {/* Additional Information */}
             {(() => {
               const pd = selectedPackage?.packageDetails;
               if (!pd) return null;
@@ -701,7 +695,6 @@ const isValidDeparture = (dateString) => {
               );
             })()}
 
-            {/* Reviews Section */}
             <div className="bg-white rounded-2xl shadow-sm border border-neutral-200 p-8">
               <div className="flex items-center justify-between mb-8">
                 <div>
@@ -714,7 +707,7 @@ const isValidDeparture = (dateString) => {
                   <span className="text-warning-600">({tour.reviewCount || 0} reviews)</span>
                 </div>
               </div>
-              
+
               {reviewsLoading ? (
                 <div className="text-center py-8">
                   <div className="animate-spin h-8 w-8 border-2 border-success-600 border-t-transparent rounded-full mx-auto"></div>
@@ -725,162 +718,150 @@ const isValidDeparture = (dateString) => {
               {user && <ReviewForm tourId={tourId} onReviewSubmit={async () => {
                 await fetchReviews();
                 await fetchTour();
-              }} 
+              }}
               />}
             </div>
           </div>
 
-          {/* Booking Sidebar */}
           <div className="lg:col-span-1">
             <div className="sticky top-24 space-y-6">
-              {/* Booking Card */}
               <div className="bg-white rounded-2xl shadow-lg border border-neutral-200 overflow-hidden">
-                {/* Price Header */}
                 <div className="bg-success-100 p-6 text-grey-700">
                   <div className="text-2xl font-bold mb-1">ETB {selectedPackage.price}</div>
                   <p className="text-grey-600">per person</p>
                 </div>
 
                 <div className="p-6">
-                  {/* Date Picker */}
                   <div className="mb-6 date-picker-container">
                     <label className="block text-sm font-semibold text-neutral-900 mb-3">
                       Select Departure Date
                     </label>
-                    
-                  {selectedPackage.departures && selectedPackage.departures.length > 0 ? (
-  (() => {
-    // Filter valid departures (must be in the future)
-    const validDepartures = selectedPackage.departures.filter((departure) => {
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      const departureDate = new Date(departure.date);
-      departureDate.setHours(0, 0, 0, 0);
-      return departureDate >= today;
-    });
 
-    return validDepartures.length > 0 ? (
-      <div className="relative">
-        <button
-          onClick={() => setShowDatePicker(!showDatePicker)}
-          className="w-full p-4 border-2 border-neutral-200 rounded-xl bg-white hover:border-success-500 focus:border-success-500 transition-all duration-200 flex items-center justify-between group"
-        >
-          <div className="flex items-center space-x-3">
-            <Calendar className="h-5 w-5 text-neutral-500 group-hover:text-success-600 transition-colors" />
-            <div className="text-left">
-              {selectedDeparture ? (
-                <>
-                  <div className="font-semibold text-neutral-800">
-                    {formatDate(selectedDeparture.date)}
-                  </div>
-                  <div className={`text-xs px-2 py-1 rounded-full border ${getAvailabilityStatus(selectedDeparture.slots_available).class}`}>
-                    {getAvailabilityStatus(selectedDeparture.slots_available).text}
-                  </div>
-                </>
-              ) : (
-                <span className="text-neutral-500">Choose departure date</span>
-              )}
-            </div>
-          </div>
-          <ChevronDown 
-            className={`h-5 w-5 text-neutral-400 transition-transform duration-200 ${
-              showDatePicker ? 'rotate-180' : ''
-            }`} 
-          />
-        </button>
+                    {selectedPackage.departures && selectedPackage.departures.length > 0 ? (
+                      (() => {
+                        const validDepartures = selectedPackage.departures.filter((departure) => {
+                          const today = new Date();
+                          today.setHours(0, 0, 0, 0);
+                          const departureDate = new Date(departure.date);
+                          departureDate.setHours(0, 0, 0, 0);
+                          return departureDate >= today;
+                        });
 
-        {showDatePicker && (
-          <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-neutral-200 rounded-xl shadow-2xl z-50 max-h-80 overflow-y-auto">
-            <div className="p-2">
-              {validDepartures.map((departure) => {
-                const availability = getAvailabilityStatus(departure.slots_available);
-                const isSelected = selectedDeparture?._id === departure._id;
-                const isDisabled = departure.slots_available <= 0;
+                        return validDepartures.length > 0 ? (
+                          <div className="relative">
+                            <button
+                              onClick={() => setShowDatePicker(!showDatePicker)}
+                              className="w-full p-4 border-2 border-neutral-200 rounded-xl bg-white hover:border-success-500 focus:border-success-500 transition-all duration-200 flex items-center justify-between group"
+                            >
+                              <div className="flex items-center space-x-3">
+                                <Calendar className="h-5 w-5 text-neutral-500 group-hover:text-success-600 transition-colors" />
+                                <div className="text-left">
+                                  {selectedDeparture ? (
+                                    <>
+                                      <div className="font-semibold text-neutral-800">
+                                        {formatDate(selectedDeparture.date)}
+                                      </div>
+                                      <div className={`text-xs px-2 py-1 rounded-full border ${getAvailabilityStatus(selectedDeparture.slots_available).class}`}>
+                                        {getAvailabilityStatus(selectedDeparture.slots_available).text}
+                                      </div>
+                                    </>
+                                  ) : (
+                                    <span className="text-neutral-500">Choose departure date</span>
+                                  )}
+                                </div>
+                              </div>
+                              <ChevronDown
+                                className={`h-5 w-5 text-neutral-400 transition-transform duration-200 ${showDatePicker ? 'rotate-180' : ''
+                                  }`}
+                              />
+                            </button>
 
-                return (
-                  <button
-                    key={departure._id}
-                    onClick={() => {
-                      if (!isDisabled) {
-                        setSelectedDeparture(departure);
-                        setShowDatePicker(false);
-                      }
-                    }}
-                    disabled={isDisabled}
-                    className={`w-full p-4 rounded-lg text-left transition-all duration-200 mb-2 last:mb-0 ${
-                      isSelected
-                        ? 'bg-success-50 border-2 border-success-500'
-                        : isDisabled
-                        ? 'bg-neutral-100 border border-neutral-200 cursor-not-allowed opacity-60'
-                        : 'bg-white border border-neutral-200 hover:border-success-500 hover:bg-success-50'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center space-x-3">
-                        <Calendar className={`h-5 w-5 ${
-                          isSelected ? 'text-success-600' : 
-                          isDisabled ? 'text-neutral-400' : 'text-neutral-500'
-                        }`} />
-                        <div>
-                          <div className={`font-semibold ${
-                            isSelected ? 'text-success-800' : 
-                            isDisabled ? 'text-neutral-500' : 'text-neutral-800'
-                          }`}>
-                            {formatDate(departure.date)}
+                            {showDatePicker && (
+                              <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-neutral-200 rounded-xl shadow-2xl z-50 max-h-80 overflow-y-auto">
+                                <div className="p-2">
+                                  {validDepartures.map((departure) => {
+                                    const availability = getAvailabilityStatus(departure.slots_available);
+                                    const isSelected = selectedDeparture?._id === departure._id;
+                                    const isDisabled = departure.slots_available <= 0;
+
+                                    return (
+                                      <button
+                                        key={departure._id}
+                                        onClick={() => {
+                                          if (!isDisabled) {
+                                            setSelectedDeparture(departure);
+                                            setShowDatePicker(false);
+                                          }
+                                        }}
+                                        disabled={isDisabled}
+                                        className={`w-full p-4 rounded-lg text-left transition-all duration-200 mb-2 last:mb-0 ${isSelected
+                                          ? 'bg-success-50 border-2 border-success-500'
+                                          : isDisabled
+                                            ? 'bg-neutral-100 border border-neutral-200 cursor-not-allowed opacity-60'
+                                            : 'bg-white border border-neutral-200 hover:border-success-500 hover:bg-success-50'
+                                          }`}
+                                      >
+                                        <div className="flex items-center justify-between">
+                                          <div className="flex items-center space-x-3">
+                                            <Calendar className={`h-5 w-5 ${isSelected ? 'text-success-600' :
+                                              isDisabled ? 'text-neutral-400' : 'text-neutral-500'
+                                              }`} />
+                                            <div>
+                                              <div className={`font-semibold ${isSelected ? 'text-success-800' :
+                                                isDisabled ? 'text-neutral-500' : 'text-neutral-800'
+                                                }`}>
+                                                {formatDate(departure.date)}
+                                              </div>
+                                              <div className="flex items-center space-x-2 mt-1">
+                                                <div className={`text-xs px-2 py-1 rounded-full border ${availability.class}`}>
+                                                  {availability.text}
+                                                </div>
+                                                <div className="flex items-center text-xs text-neutral-500">
+                                                  <Users className="h-3 w-3 mr-1" />
+                                                  {departure.slots_available} slots
+                                                </div>
+                                              </div>
+                                            </div>
+                                          </div>
+                                          {isSelected && (
+                                            <Check className="h-5 w-5 text-success-600" />
+                                          )}
+                                        </div>
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            )}
                           </div>
-                          <div className="flex items-center space-x-2 mt-1">
-                            <div className={`text-xs px-2 py-1 rounded-full border ${availability.class}`}>
-                              {availability.text}
-                            </div>
-                            <div className="flex items-center text-xs text-neutral-500">
-                              <Users className="h-3 w-3 mr-1" />
-                              {departure.slots_available} slots
-                            </div>
+                        ) : (
+                          <div className="text-center p-4 bg-danger-50 border border-danger-200 rounded-xl">
+                            <Calendar className="h-8 w-8 text-danger-400 mx-auto mb-2" />
+                            <p className="text-danger-600 font-medium">No available departures</p>
+                            <p className="text-danger-500 text-sm mt-1">Please check back later</p>
                           </div>
-                        </div>
+                        );
+                      })()
+                    ) : (
+                      <div className="text-center p-4 bg-danger-50 border border-danger-200 rounded-xl">
+                        <Calendar className="h-8 w-8 text-danger-400 mx-auto mb-2" />
+                        <p className="text-danger-600 font-medium">No available departures</p>
+                        <p className="text-danger-500 text-sm mt-1">Please check back later</p>
                       </div>
-                      {isSelected && (
-                        <Check className="h-5 w-5 text-success-600" />
-                      )}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-      </div>
-    ) : (
-      <div className="text-center p-4 bg-danger-50 border border-danger-200 rounded-xl">
-        <Calendar className="h-8 w-8 text-danger-400 mx-auto mb-2" />
-        <p className="text-danger-600 font-medium">No available departures</p>
-        <p className="text-danger-500 text-sm mt-1">Please check back later</p>
-      </div>
-    );
-  })()
-) : (
-  <div className="text-center p-4 bg-danger-50 border border-danger-200 rounded-xl">
-    <Calendar className="h-8 w-8 text-danger-400 mx-auto mb-2" />
-    <p className="text-danger-600 font-medium">No available departures</p>
-    <p className="text-danger-500 text-sm mt-1">Please check back later</p>
-  </div>
-)}
-</div>
+                    )}
+                  </div>
 
-
-                  {/* Book Button */}
                   <button
                     onClick={handleBookNow}
                     disabled={!selectedDeparture || selectedDeparture.slots_available <= 0}
-                    className={`w-full py-4 px-6 rounded-xl font-bold text-lg transition-all duration-200 mb-4 ${
-                      !selectedDeparture || selectedDeparture.slots_available <= 0
-                        ? 'bg-neutral-300 text-neutral-500 cursor-not-allowed'
-                        : 'bg-gradient-to-r from-success-500 to-primary-600 hover:from-success-600 hover:to-primary-700 text-white shadow-lg hover:shadow-xl transform hover:-translate-y-0.5'
-                    }`}
+                    className={`w-full py-4 px-6 rounded-xl font-bold text-lg transition-all duration-200 mb-4 ${!selectedDeparture || selectedDeparture.slots_available <= 0
+                      ? 'bg-neutral-300 text-neutral-500 cursor-not-allowed'
+                      : 'bg-gradient-to-r from-success-500 to-primary-600 hover:from-success-600 hover:to-primary-700 text-white shadow-lg hover:shadow-xl transform hover:-translate-y-0.5'
+                      }`}
                   >
-                    {!user ? "Login to Book" : 
-                     !selectedDeparture ? "Select a Date" : 
-                     selectedDeparture.slots_available <= 0 ? "Fully Booked" : "Book Now"}
+                    {!user ? "Login to Book" :
+                      !selectedDeparture ? "Select a Date" :
+                        selectedDeparture.slots_available <= 0 ? "Fully Booked" : "Book Now"}
                   </button>
 
                   {!user && (
@@ -889,7 +870,6 @@ const isValidDeparture = (dateString) => {
                     </p>
                   )}
 
-                  {/* Trust Badges */}
                   <div className="border-t pt-4 mt-4">
                     <div className="flex items-center justify-center gap-4 text-xs text-neutral-500">
                       <div className="flex items-center gap-1">
@@ -905,7 +885,6 @@ const isValidDeparture = (dateString) => {
                 </div>
               </div>
 
-              {/* Quick Info Card */}
               <div className="bg-white rounded-2xl shadow-sm border border-neutral-200 p-6">
                 <h4 className="font-normal text-neutral-900 mb-4">Tour Details</h4>
                 <div className="space-y-3">
@@ -934,7 +913,6 @@ const isValidDeparture = (dateString) => {
                 </div>
               </div>
 
-              {/* Support Card */}
               <div className="bg-gradient-to-br from-info-50 to-cyan-50 rounded-2xl border border-info-200 p-6">
                 <h4 className="font-semibold text-info-900 mb-2">Need Help?</h4>
                 <p className="text-info-700 text-sm mb-4">
@@ -948,9 +926,8 @@ const isValidDeparture = (dateString) => {
           </div>
         </div>
       </div>
-      
-      {/* Share Popup */}
-      <SharePopup 
+
+      <SharePopup
         isOpen={showSharePopup}
         onClose={() => setShowSharePopup(false)}
         shareData={shareData}

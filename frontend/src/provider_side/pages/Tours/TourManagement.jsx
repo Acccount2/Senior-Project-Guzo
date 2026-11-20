@@ -20,12 +20,16 @@ import { PlusIcon, EditIcon, DeleteIcon, EyeIcon, RefreshIcon, DownloadIcon, Che
 import { providerSideApi, destinationsApi } from '../../../shared/api/api';
 import { ConfirmationModal } from '../../components/ui/Modal';
 
+// Tour management page for the provider portal.
+// Lists the provider's own tours with search and filters, and supports bulk
+// status changes, featured toggling, CSV export, a details modal, and delete.
 const TourManagement = () => {
-  // State
+  // Core tour list plus loading flags for the table and the stat cards
   const [tours, setTours] = useState([]);
   const [destinations, setDestinations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [statsLoading, setStatsLoading] = useState(true);
+  // Search text, row selection, and confirmation toggles
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedTours, setSelectedTours] = useState([]);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
@@ -34,23 +38,23 @@ const TourManagement = () => {
   const [bulkActionLoading, setBulkActionLoading] = useState(false);
   const [updatingFeatured, setUpdatingFeatured] = useState(null);
 
-  // View modal
+  // Controls the details modal and the tour currently shown in it
   const [showViewModal, setShowViewModal] = useState(false);
   const [viewingTour, setViewingTour] = useState(null);
 
-  // Pagination
+  // Pagination values sent to the backend query
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [totalItems, setTotalItems] = useState(0);
 
-  // Stats
+  // Aggregated counts shown in the stat cards
   const [stats, setStats] = useState({
     total: 0,
     active: 0,
     featured: 0,
   });
 
-  // Filters
+  // Active filter values sent with every list request
   const [filters, setFilters] = useState({
     destination: '',
     difficulty: '',
@@ -62,7 +66,7 @@ const TourManagement = () => {
 
   const navigate = useNavigate();
 
-  // Fetch destinations for filters (all destinations)
+  // Loads all destinations once so the destination filter can list every option
   useEffect(() => {
     const fetchDestinations = async () => {
       try {
@@ -75,7 +79,7 @@ const TourManagement = () => {
     fetchDestinations();
   }, []);
 
-  // Fetch tours whenever filters, search, or pagination change
+  // Refetches the tour list whenever the page, page size, search, or filters change
   useEffect(() => {
     fetchTours();
   }, [currentPage, itemsPerPage, searchTerm, filters]);
@@ -91,11 +95,11 @@ const TourManagement = () => {
       };
 
       const res = await providerSideApi.tours.getAll(params);
-      // support either shape: { success:true, data:{tours, total} } or { success: true, data: tours } or raw array
+      // The API can return a wrapped object, a wrapped list, or a raw array
       if (!res) throw new Error('No response');
 
       if (res.success && res.data) {
-        // res.data might be {tours, total} or an array
+        // The data field can be an object holding tours and total, or a plain list
         if (Array.isArray(res.data)) {
           setTours(res.data);
           setTotalItems(res.total ?? res.data.length);
@@ -105,7 +109,7 @@ const TourManagement = () => {
           setTotalItems(res.data.total ?? (Array.isArray(toursList) ? toursList.length : 0));
         }
       } else {
-        // fallback if api returns raw array
+        // Fallback when the API returns an array directly
         if (Array.isArray(res)) {
           setTours(res);
           setTotalItems(res.length);
@@ -145,14 +149,14 @@ const TourManagement = () => {
     fetchStats();
   }, []);
 
-  // Handlers
+  // Deletes a single tour and refreshes the list and stats
   const handleDeleteTour = async (id) => {
     try {
       if (id) {
         const res = await providerSideApi.tours.delete(id);
         if (res && res.success) {
           toast.success('Tour deleted successfully');
-          // if last item on page deleted, go to previous page if needed
+          // Step back a page when the deleted row was the last one on this page
           const newTotal = Math.max(0, totalItems - 1);
           const newTotalPages = Math.ceil(newTotal / itemsPerPage) || 1;
           if (currentPage > newTotalPages) setCurrentPage(newTotalPages);
@@ -171,6 +175,7 @@ const TourManagement = () => {
     }
   };
 
+  // Toggles a single tour between active and inactive
   const handleToggleActive = async (tour) => {
     try {
       const res = await providerSideApi.tours.update(tour._id, { isActive: !tour.isActive });
@@ -187,6 +192,7 @@ const TourManagement = () => {
     }
   };
 
+  // Toggles the featured flag for a single tour
   const handleToggleFeatured = async (tour) => {
     try {
       setUpdatingFeatured(tour._id);
@@ -208,6 +214,7 @@ const TourManagement = () => {
     }
   };
 
+  // Applies a new active state to every selected tour
   const handleBulkStatusUpdate = async (status) => {
     if (selectedTours.length === 0) return;
     try {
@@ -225,20 +232,23 @@ const TourManagement = () => {
     }
   };
 
+  // Selects every row or clears the selection when all are already selected
   const handleSelectAll = () => {
     setSelectedTours(prev => (prev.length === tours.length ? [] : tours.map(t => t._id)));
   };
 
+  // Adds or removes a single row from the current selection
   const handleSelectTour = (id) => {
     setSelectedTours(prev => prev.includes(id) ? prev.filter(t => t !== id) : [...prev, id]);
   };
 
+  // Stores new filter values and returns to the first page
   const handleFilterChange = (newFilters) => {
     setFilters(newFilters);
     setCurrentPage(1);
   };
 
-  // View single tour in modal
+  // Loads one tour and opens the details modal
   const handleViewTour = async (id) => {
     try {
       const res = await providerSideApi.tours.getById(id);
@@ -254,11 +264,12 @@ const TourManagement = () => {
     }
   };
 
-  // Handle edit tour
+  // Sends the user to the edit form for the chosen tour
   const handleEditTour = (id) => {
     navigate(`/provider/tours/${id}/edit`);
   };
 
+  // Builds a CSV file from the currently loaded tours and downloads it
   const handleExportData = () => {
     if (!tours || tours.length === 0) {
       toast('No tours to export');
@@ -288,14 +299,13 @@ const TourManagement = () => {
 
   const totalPages = Math.max(1, Math.ceil(totalItems / itemsPerPage));
 
+  // Keeps the current page in range when the page size or totals change
   useEffect(() => {
-    // clamp page number if user changes itemsPerPage
     if (currentPage > totalPages) setCurrentPage(totalPages);
   }, [itemsPerPage, totalItems, currentPage, totalPages]);
 
   return (
     <div className="space-y-6">
-      {/* Header & Stats */}
       <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-6 flex justify-between items-center">
         <div>
           <h1 className="text-2xl font-bold text-neutral-900">My Tours</h1>
@@ -308,14 +318,12 @@ const TourManagement = () => {
         </div>
       </div>
 
-      {/* Statistics */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <StatCard icon={<RouteIcon />} label="Total Tours" value={stats.total} loading={statsLoading} />
         <StatCard icon={<CheckIcon />} label="Active Tours" value={stats.active} loading={statsLoading} />
         <StatCard icon={<StarIcon />} label="Featured Tours" value={stats.featured} loading={statsLoading} />
       </div>
 
-      {/* Filters & Search */}
       <FiltersSection
         searchTerm={searchTerm}
         setSearchTerm={setSearchTerm}
@@ -326,7 +334,6 @@ const TourManagement = () => {
         destinations={destinations}
       />
 
-      {/* Bulk Actions */}
       {selectedTours.length > 0 && (
         <div className="bg-primary-50 border border-primary-200 rounded-lg p-4 flex justify-between">
           <span className="text-sm font-medium text-primary-800">{selectedTours.length} tour{selectedTours.length > 1 ? 's' : ''} selected</span>
@@ -337,7 +344,6 @@ const TourManagement = () => {
         </div>
       )}
 
-      {/* Tours Table */}
       <Table>
         <TableHeader>
           <TableRow>
@@ -392,7 +398,6 @@ const TourManagement = () => {
         </TableBody>
       </Table>
 
-      {/* Pagination controls (also allow items per page) */}
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-2">
           <span>Items per page:</span>
@@ -415,7 +420,6 @@ const TourManagement = () => {
         )}
       </div>
 
-      {/* Modals */}
       <ConfirmationModal
         isOpen={showDeleteConfirm}
         onClose={() => setShowDeleteConfirm(false)}
@@ -437,6 +441,7 @@ const TourManagement = () => {
   );
 };
 
+// Search bar and collapsible filter panel for the tours table
 const FiltersSection = ({ searchTerm, setSearchTerm, filters, handleFilterChange, showFilters, setShowFilters, destinations }) => {
   return (
     <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-4 space-y-3">
@@ -472,6 +477,7 @@ const FiltersSection = ({ searchTerm, setSearchTerm, filters, handleFilterChange
   );
 };
 
+// Read only modal that shows the stored fields for a single tour
 const ViewTourModal = ({ isOpen, onClose, tour }) => {
   if (!tour) return null;
 

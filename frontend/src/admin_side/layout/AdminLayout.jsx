@@ -1,8 +1,11 @@
+// AdminLayout renders the admin shell that pairs the sidebar with the header and the page content.
+
 import React from 'react';
 import { SidebarProvider, useSidebar } from '../context/SidebarContext';
 import AdminSidebar from './AdminSidebar';
 import AdminHeader from './AdminHeader';
 
+// Lays out the sidebar and the content column and shifts the content based on the sidebar width.
 const LayoutShell = ({ children }) => {
   const { isExpanded, isHovered } = useSidebar();
   const marginClass = (isExpanded || isHovered) ? 'lg:ml-[290px]' : 'lg:ml-[70px]';
@@ -21,6 +24,7 @@ const LayoutShell = ({ children }) => {
   );
 };
 
+// Wraps the admin pages with the sidebar provider so the layout state is shared.
 const AdminLayout = ({ children }) => {
   return (
     <SidebarProvider>
@@ -30,4 +34,3 @@ const AdminLayout = ({ children }) => {
 };
 
 export default AdminLayout;
-

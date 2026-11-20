@@ -1,3 +1,5 @@
+// AdminSidebar renders the collapsible admin navigation built from the main and system menu groups.
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
@@ -17,6 +19,7 @@ import {
 import { useSidebar } from "../context/SidebarContext";
 import { useAuth } from "../../shared/context/AuthContext";
 
+// Main management menu entries, each with an icon and either a direct path or nested sub items.
 const navItems = [
   {
     icon: <GridIcon />,
@@ -54,7 +57,7 @@ const navItems = [
       { name: "Add Package", path: "/admin/packages/create" },
     ],
   },
-   {
+  {
     icon: <UsersIcon />,
     name: "Tours Providers",
     subItems: [
@@ -67,8 +70,6 @@ const navItems = [
     name: "Users",
     subItems: [
       { name: "All Users", path: "/admin/users" },
-      // { name: "User Analytics", path: "/admin/users/analytics" },
-      // { name: "Reviews", path: "/admin/reviews" },
     ],
   },
   {
@@ -76,19 +77,17 @@ const navItems = [
     name: "Cultural Heritage",
     subItems: [
       { name: "All Cultural Heritage", path: "/admin/cultural-heritage" },
-      { name: "Add New Cultural Heritage", path: "/admin/cultural-heritage/create" },   
-      // { name: "Reviews", path: "/admin/reviews" },
+      { name: "Add New Cultural Heritage", path: "/admin/cultural-heritage/create" },
     ],
   },
 ];
 
+// System menu entries for operational pages.
 const systemItems = [
   {
     icon: <SettingsIcon />,
     name: "Operations",
     subItems: [
-      // { name: "General", path: "/admin/settings" },
-      // { name: "Email Templates", path: "/admin/settings/email" },
       { name: "Booking History", path: "/admin/bookings/history" },
       { name: "Booked Packages", path: "/admin/provider/my-packages" },
       { name: "User Feedback", path: "/admin/testimonials" },
@@ -96,6 +95,7 @@ const systemItems = [
   },
 ];
 
+// Renders the sidebar with collapsible submenus that follow the active route.
 const AdminSidebar = () => {
   const { isExpanded, isMobileOpen, isHovered, setIsHovered } = useSidebar();
   const { user } = useAuth();
@@ -105,11 +105,13 @@ const AdminSidebar = () => {
   const [subMenuHeight, setSubMenuHeight] = useState({});
   const subMenuRefs = useRef({});
 
+  // Checks whether a menu path matches the current route.
   const isActive = useCallback(
     (path) => location.pathname === path,
     [location.pathname]
   );
 
+  // Opens the matching submenu whenever the route changes and closes it when nothing matches.
   useEffect(() => {
     let submenuMatched = false;
     ["main", "system"].forEach((menuType) => {
@@ -134,6 +136,7 @@ const AdminSidebar = () => {
     }
   }, [location, isActive]);
 
+  // Measures the open submenu height so it can animate smoothly.
   useEffect(() => {
     if (openSubmenu !== null) {
       const key = `${openSubmenu.type}-${openSubmenu.index}`;
@@ -146,6 +149,7 @@ const AdminSidebar = () => {
     }
   }, [openSubmenu]);
 
+  // Toggles a submenu open or closed and collapses it when it was already open.
   const handleSubmenuToggle = (index, menuType) => {
     setOpenSubmenu((prevOpenSubmenu) => {
       if (
@@ -159,6 +163,7 @@ const AdminSidebar = () => {
     });
   };
 
+  // Renders one menu group and its nested items.
   const renderMenuItems = (items, menuType) => (
     <ul className="flex flex-col gap-3">
       {items.map((nav, index) => (
@@ -277,7 +282,6 @@ const AdminSidebar = () => {
       onMouseLeave={() => setIsHovered(false)}
     >
       <div className="flex flex-col h-full">
-        {/* Logo */}
         <div
           className={`flex items-center px-6 py-6 border-b border-neutral-200 ${
             !isExpanded && !isHovered ? "lg:justify-center" : "justify-start"
@@ -301,7 +305,6 @@ const AdminSidebar = () => {
           </Link>
         </div>
 
-        {/* Navigation */}
         <div className="flex-1 px-4 py-6 overflow-y-auto">
           <nav className="space-y-8">
             <div>
@@ -344,7 +347,6 @@ const AdminSidebar = () => {
           </nav>
         </div>
 
-        {/* Admin Info */}
         {(isExpanded || isHovered || isMobileOpen) && (
           <div className="px-6 py-4 border-t border-neutral-200">
             <div className="flex items-center">

@@ -1,3 +1,5 @@
+// Categories screen. It loads all categories and renders them as a grid of
+// linked cards, each showing an icon, a name and a destination count.
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { categoriesApi } from '../../shared/api/api';
@@ -6,10 +8,12 @@ import ErrorMessage from '../../shared/ui/ErrorMessage';
 import * as Icons from 'lucide-react';
 
 const Categories = () => {
+  // Category list together with its loading and error states
   const [categories, setCategories] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState(null);
 
+  // Fetches the full category list once the screen mounts
   const fetchCategories = React.useCallback(async () => {
     try {
       setLoading(true);
@@ -27,6 +31,7 @@ const Categories = () => {
     fetchCategories();
   }, [fetchCategories]);
 
+  // Resolves a lucide icon name into a component and falls back to a map pin
   const getIcon = (iconName) => {
     const IconComponent = Icons[iconName] || Icons.MapPin;
     return IconComponent;
@@ -55,7 +60,6 @@ const Categories = () => {
   return (
     <div className="min-h-screen bg-neutral-50 py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
         <div className="mb-12 text-center">
           <h1 className="text-4xl font-bold text-neutral-900 mb-4">
             Explore by Category
@@ -66,11 +70,10 @@ const Categories = () => {
           </p>
         </div>
 
-        {/* Categories Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {categories.map((category) => {
             const IconComponent = getIcon(category.icon);
-            
+
             return (
               <Link
                 key={category._id}
@@ -89,15 +92,15 @@ const Categories = () => {
                       <p className="text-sm text-neutral-500">destinations</p>
                     </div>
                   </div>
-                  
+
                   <h3 className="text-2xl font-bold text-neutral-900 mb-3 group-hover:text-primary-600 transition-colors">
                     {category.name}
                   </h3>
-                  
+
                   <p className="text-neutral-600 leading-relaxed">
                     {category.description}
                   </p>
-                  
+
                   <div className="mt-6 flex items-center text-primary-600 font-medium group-hover:text-primary-700 transition-colors">
                     <span>Explore {category.name.toLowerCase()} destinations</span>
                     <Icons.ArrowRight className="h-4 w-4 ml-2 group-hover:translate-x-1 transition-transform" />
@@ -108,7 +111,6 @@ const Categories = () => {
           })}
         </div>
 
-        {/* No Categories */}
         {categories.length === 0 && (
           <div className="text-center py-12">
             <div className="bg-neutral-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
@@ -121,7 +123,6 @@ const Categories = () => {
           </div>
         )}
 
-        {/* CTA Section */}
         <div className="mt-16 bg-primary-600 rounded-2xl p-8 text-center text-white">
           <h2 className="text-3xl font-bold mb-4">Can't Find What You're Looking For?</h2>
           <p className="text-primary-100 mb-6 max-w-2xl mx-auto">

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { HelpCircle, Search, ChevronDown, ChevronUp, Shield, CreditCard, Map, Share2, LayoutGrid, Server, Cpu, Lock, Settings, FileText, Mail } from 'lucide-react';
 
+// Collapsible question row. Renders the answer as a paragraph or a bullet list depending on its type.
 const FAQItem = ({ question, answer }) => {
   const [open, setOpen] = useState(false);
   return (
@@ -29,6 +30,7 @@ const FAQItem = ({ question, answer }) => {
   );
 };
 
+// Wrapper card that gives each help topic a consistent icon, title and body layout.
 const Section = ({ icon: Icon, title, description, children }) => (
   <div className="bg-white rounded-2xl border border-neutral-100 p-6 shadow-sm">
     <div className="flex items-start gap-3 mb-4">
@@ -44,6 +46,7 @@ const Section = ({ icon: Icon, title, description, children }) => (
   </div>
 );
 
+// Help center page. Groups static FAQ lists by topic and filters them with the search box.
 export default function Help() {
   const [query, setQuery] = useState('');
   const publicFAQs = [
@@ -111,7 +114,7 @@ export default function Help() {
     { q: 'Where can I find your policies?', a: 'Privacy Policy, Terms of Service, and Cookie Policy are linked in the site footer.' }
   ];
 
-  // Search helpers and filtered results
+  // Search helpers that normalize text and match a term against each FAQ question and answer.
   const normalize = (v) => (v || '').toString().toLowerCase();
   const includesQ = (q, ...vals) => {
     const needle = normalize(q);
@@ -124,6 +127,7 @@ export default function Help() {
       return includesQ(q, f.q, ans);
     });
 
+  // Per topic filtered lists. When there is no query each list is returned in full.
   const filtered = {
     public: filterFaqs(publicFAQs, query),
     itinerary: filterFaqs(itineraryFAQs, query),
@@ -137,7 +141,7 @@ export default function Help() {
   return (
     <section className="pt-24 pb-16 bg-neutral-50 min-h-screen">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
+        {/* Page heading with the help badge and intro copy. */}
         <div className="text-center mb-10">
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-success-100 text-success-800 text-sm font-medium mb-4">
             <HelpCircle className="h-4 w-4" />
@@ -149,7 +153,7 @@ export default function Help() {
           </p>
         </div>
 
-        {/* Search (static UI) */}
+        {/* Search input that drives the client side filtering of every FAQ list. */}
         <div className="max-w-2xl mx-auto mb-10">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400" />
@@ -166,7 +170,7 @@ export default function Help() {
           )}
         </div>
 
-        {/* Content */}
+        {/* Topic grid. Each card shows the filtered list when a query is present and the full list otherwise. */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <Section icon={LayoutGrid} title="Public & Booking" description="For all visitors and customers">
             {(query ? filtered.public : publicFAQs).map((f, i) => (

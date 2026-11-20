@@ -1,6 +1,9 @@
+// Modal renders an accessible dialog with overlay and escape key handling plus small helper subcomponents.
+
 import React, { useRef, useEffect } from 'react';
 import { CloseIcon } from '../../icons/index';
 
+// Renders the dialog shell that sizes itself, closes on escape or overlay click and shows an optional title.
 const Modal = ({
   isOpen,
   onClose,
@@ -14,7 +17,7 @@ const Modal = ({
 }) => {
   const modalRef = useRef(null);
 
-  // Size classes
+  // Class list applied for each supported modal width option.
   const sizeClasses = {
     sm: 'max-w-md',
     md: 'max-w-2xl',
@@ -23,7 +26,7 @@ const Modal = ({
     full: 'max-w-full mx-4',
   };
 
-  // Handle escape key
+  // Locks page scroll and closes the dialog when the escape key is pressed.
   useEffect(() => {
     const handleEscape = (event) => {
       if (event.key === 'Escape') {
@@ -42,7 +45,7 @@ const Modal = ({
     };
   }, [isOpen, onClose]);
 
-  // Handle outside click
+  // Closes the dialog when the backdrop itself is clicked.
   const handleOverlayClick = (e) => {
     if (e.target === e.currentTarget) {
       onClose();
@@ -53,11 +56,11 @@ const Modal = ({
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto">
-      <div 
+      <div
         className={`fixed inset-0 bg-black bg-opacity-50 transition-opacity ${overlayClassName}`}
         onClick={handleOverlayClick}
       />
-      
+
       <div className="flex items-center justify-center min-h-full p-4">
         <div
           ref={modalRef}
@@ -69,7 +72,6 @@ const Modal = ({
           onClick={(e) => e.stopPropagation()}
           {...props}
         >
-          {/* Header */}
           {(title || showCloseButton) && (
             <div className="flex items-center justify-between p-6 border-b border-neutral-200">
               {title && (
@@ -88,7 +90,6 @@ const Modal = ({
             </div>
           )}
 
-          {/* Content */}
           <div className="p-6">
             {children}
           </div>
@@ -98,21 +99,21 @@ const Modal = ({
   );
 };
 
-// Modal Header Component
+// Renders a simple modal header row.
 export const ModalHeader = ({ children, className = '' }) => (
   <div className={`px-6 py-4 border-b border-neutral-200 ${className}`}>
     {children}
   </div>
 );
 
-// Modal Body Component
+// Renders the main modal body area.
 export const ModalBody = ({ children, className = '' }) => (
   <div className={`px-6 py-4 ${className}`}>
     {children}
   </div>
 );
 
-// Modal Footer Component
+// Renders the modal footer row aligned to the end.
 export const ModalFooter = ({ children, className = '' }) => (
   <div className={`px-6 py-4 border-t border-neutral-200 bg-neutral-50 rounded-b-lg ${className}`}>
     <div className="flex items-center justify-end space-x-3">
@@ -121,7 +122,7 @@ export const ModalFooter = ({ children, className = '' }) => (
   </div>
 );
 
-// Confirmation Modal Component
+// Renders a small confirm dialog used for destructive or important actions.
 export const ConfirmationModal = ({
   isOpen,
   onClose,
@@ -130,9 +131,10 @@ export const ConfirmationModal = ({
   message = 'Are you sure you want to proceed?',
   confirmText = 'Confirm',
   cancelText = 'Cancel',
-  variant = 'danger', // 'danger', 'warning', 'info'
+  variant = 'danger',
   isLoading = false,
 }) => {
+  // Class list applied for each supported confirmation style.
   const variantClasses = {
     danger: 'bg-danger-500 hover:bg-danger-600 text-white',
     warning: 'bg-yellow-500 hover:bg-yellow-600 text-white',
@@ -143,7 +145,7 @@ export const ConfirmationModal = ({
     <Modal isOpen={isOpen} onClose={onClose} size="sm" title={title}>
       <div className="space-y-4">
         <p className="text-neutral-600">{message}</p>
-        
+
         <div className="flex items-center justify-end space-x-3">
           <button
             onClick={onClose}

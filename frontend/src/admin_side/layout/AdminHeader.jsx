@@ -1,3 +1,5 @@
+// AdminHeader renders the top bar with sidebar toggles, quick actions, notifications and an account menu.
+
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { MenuIcon, BellIcon, SearchIcon, UserCircleIcon, LogOutIcon } from "../icons/index";
@@ -5,6 +7,7 @@ import { useSidebar } from "../context/SidebarContext";
 import { useAuth } from "../../shared/context/AuthContext";
 import { adminTestimonialsApi } from "../../shared/api/api.js";
 
+// Renders the admin top bar together with the notification and account dropdown menus.
 const AdminHeader = () => {
   const { toggleSidebar, toggleMobileSidebar } = useSidebar();
   const { user, logout } = useAuth();
@@ -16,17 +19,17 @@ const AdminHeader = () => {
     logout();
   };
 
-  // Poll pending user feedback count
+  // Polls the pending feedback count on a timer so the notification badge stays current.
   useEffect(() => {
     let mounted = true;
     const fetchCount = async () => {
       try {
         const { data } = await adminTestimonialsApi.getPendingCount();
-        // data could be full axios response; normalize for both axios.get and wrapper
+        // Reads the count from either the axios response or the wrapped payload.
         const count = data?.data?.count ?? data?.count ?? 0;
         if (mounted) setPendingFeedback(Number(count) || 0);
       } catch (_) {
-        // silent fail
+        // Ignores errors so a failed poll never breaks the header.
       }
     };
     fetchCount();
@@ -40,42 +43,23 @@ const AdminHeader = () => {
   return (
     <header className="bg-white border-b border-neutral-200 px-4 py-3">
       <div className="flex items-center justify-between">
-        {/* Left side */}
         <div className="flex items-center">
-          {/* Mobile menu button */}
           <button
             onClick={toggleMobileSidebar}
             className="p-2 rounded-lg text-neutral-500 hover:bg-neutral-100 lg:hidden"
           >
             <MenuIcon />
           </button>
-          
-          {/* Desktop sidebar toggle */}
+
           <button
             onClick={toggleSidebar}
             className="hidden lg:block p-2 rounded-lg text-neutral-500 hover:bg-neutral-100 ml-2"
           >
             <MenuIcon />
           </button>
-
-          {/* Search bar */}
-          {/* <div className="hidden md:block ml-6">
-            <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <SearchIcon />
-              </div>
-              <input
-                type="text"
-                placeholder="Search destinations, tours, users..."
-                className="pl-10 pr-4 py-2 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent w-80"
-              />
-            </div>
-          </div> */}
         </div>
 
-        {/* Right side */}
         <div className="flex items-center space-x-4">
-          {/* Quick Actions */}
           <div className="hidden lg:flex items-center space-x-2">
             <Link
               to="/admin/destinations/create"
@@ -91,7 +75,6 @@ const AdminHeader = () => {
             </Link>
           </div>
 
-          {/* Notifications */}
           <div className="relative">
             <button
               onClick={() => setShowNotifications(!showNotifications)}
@@ -104,7 +87,7 @@ const AdminHeader = () => {
                 </span>
               )}
             </button>
-            
+
             {showNotifications && (
               <div className="absolute right-0 mt-2 w-80 bg-white rounded-lg shadow-lg border border-neutral-200 z-50">
                 <div className="p-4 border-b border-neutral-200">
@@ -135,7 +118,6 @@ const AdminHeader = () => {
             )}
           </div>
 
-          {/* User dropdown */}
           <div className="relative">
             <button
               onClick={() => setShowUserDropdown(!showUserDropdown)}
@@ -157,19 +139,6 @@ const AdminHeader = () => {
             {showUserDropdown && (
               <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-neutral-200 z-50">
                 <div className="p-2">
-                  {/* <Link
-                    to="/admin/profile"
-                    className="flex items-center px-3 py-2 text-sm text-neutral-700 rounded-lg hover:bg-neutral-100"
-                  >
-                    <UserCircleIcon />
-                    <span className="ml-2">Profile Settings</span>
-                  </Link>
-                  <Link
-                    to="/admin/settings"
-                    className="flex items-center px-3 py-2 text-sm text-neutral-700 rounded-lg hover:bg-neutral-100"
-                  >
-                    <span className="ml-2">Admin Settings</span>
-                  </Link> */}
                   <hr className="my-2" />
                   <button
                     onClick={handleLogout}

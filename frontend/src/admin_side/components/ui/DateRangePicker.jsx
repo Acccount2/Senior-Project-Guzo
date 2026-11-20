@@ -1,9 +1,13 @@
+// DateRangePicker lets the user choose a reporting period from presets or a custom start and end date.
+
 import React, { useState } from 'react';
 import { Calendar, ChevronDown } from 'lucide-react';
 
+// Renders the dropdown that reports the selected date range through onChange.
 const DateRangePicker = ({ value, onChange }) => {
   const [isOpen, setIsOpen] = useState(false);
 
+  // Preset ranges offered in the dropdown, each expressed as a number of days back from today.
   const presetRanges = [
     { label: 'Today', days: 0 },
     { label: 'Last 7 days', days: 7 },
@@ -12,11 +16,12 @@ const DateRangePicker = ({ value, onChange }) => {
     { label: 'This year', days: new Date().getDate() + (new Date().getMonth() * 30) }
   ];
 
+  // Builds the start and end dates for a chosen preset and reports them to the parent.
   const handlePresetSelect = (days) => {
     const endDate = new Date();
     const startDate = new Date();
     startDate.setDate(startDate.getDate() - days);
-    
+
     onChange({ startDate, endDate });
     setIsOpen(false);
   };

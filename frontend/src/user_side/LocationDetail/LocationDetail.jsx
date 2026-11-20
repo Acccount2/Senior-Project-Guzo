@@ -1,3 +1,5 @@
+// Location detail screen. It loads one location and renders a header, quick
+// info panels, its destinations and an interactive leaflet map with markers.
 import React from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, MapPin, Navigation, Star, Calendar, Info } from 'lucide-react';
@@ -10,10 +12,12 @@ import 'leaflet/dist/leaflet.css';
 
 const LocationDetail = () => {
   const { id } = useParams();
+  // Location payload together with its loading and error states
   const [locationData, setLocationData] = React.useState(null);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState(null);
 
+  // Fetches the location document and its related data for the route id
   const fetchLocation = React.useCallback(async () => {
     if (!id) return;
 
@@ -38,7 +42,7 @@ const LocationDetail = () => {
   if (loading) return <LoadingSpinner text="Loading location details..." />;
   if (error || !locationData) return <ErrorMessage message={error || 'Location not found'} onRetry={fetchLocation} />;
 
-  // ✅ Safe destructuring with defaults
+  // Reads the location fields with defaults so the render never breaks
   const {
     city = 'Unknown City',
     address = 'No address available',
@@ -54,14 +58,12 @@ const LocationDetail = () => {
 
   return (
     <div className="min-h-screen bg-neutral-50">
-      {/* Back Button */}
       <div className="bg-white border-b border-neutral-200 py-4 px-6">
         <Link to="/destinations/locations" className="inline-flex items-center text-neutral-600 hover:text-primary-600">
           <ArrowLeft className="h-4 w-4 mr-2" /> Back to Locations
         </Link>
       </div>
 
-      {/* Header */}
       <div className="bg-white border-b border-neutral-200">
         <div className="max-w-7xl mx-auto px-4 py-12 flex flex-col md:flex-row items-start md:items-center space-x-6">
           <div className="bg-primary-100 w-24 h-24 rounded-2xl flex items-center justify-center">
@@ -85,9 +87,7 @@ const LocationDetail = () => {
         </div>
       </div>
 
-      {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 md:grid-cols-3 gap-8">
-        {/* Sidebar */}
         <div className="md:col-span-1 space-y-6">
           <div className="bg-white rounded-lg shadow p-6">
             <h2 className="text-lg font-semibold mb-3 flex items-center space-x-2"><Info className="h-5 w-5 text-primary-600" /> Quick Info</h2>
@@ -119,9 +119,7 @@ const LocationDetail = () => {
           </div>
         </div>
 
-        {/* Main destinations + map */}
         <div className="md:col-span-2 space-y-8">
-          {/* Destinations */}
           <div>
             <h2 className="text-2xl font-bold mb-4">Destinations in {city}</h2>
             {destinations?.length > 0 ? (
@@ -135,20 +133,17 @@ const LocationDetail = () => {
             )}
           </div>
 
-          {/* Map */}
           <div className="bg-white rounded-lg shadow p-6">
             <h2 className="text-lg font-semibold mb-4">Interactive Map</h2>
             <MapContainer center={[latitude, longitude]} zoom={12} className="h-64 w-full rounded-lg">
               <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
 
-              {/* Main Location Marker */}
               <Marker position={[latitude, longitude]}>
                 <Popup>
                   <strong>{city}</strong><br />{address}
                 </Popup>
               </Marker>
 
-              {/* Destination markers */}
               {destinations?.map(dest => (
                 dest.location?.latitude && dest.location?.longitude && (
                   <Marker key={dest._id} position={[dest.location.latitude, dest.location.longitude]}>
@@ -159,7 +154,6 @@ const LocationDetail = () => {
                 )
               ))}
 
-              {/* POI markers */}
               {pois?.map((poi, index) => (
                 <Marker key={`poi-${index}`} position={[parseFloat(poi.lat), parseFloat(poi.lon)]}>
                   <Popup>

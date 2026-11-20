@@ -1,6 +1,8 @@
+// Table exports the shared table building blocks used across the admin pages.
+
 import React from 'react';
 
-// Main Table Component
+// Renders the outer table container with rounded borders and horizontal scroll.
 export const Table = ({ children, className = '' }) => {
   return (
     <div className="overflow-hidden bg-white border border-neutral-200 rounded-lg shadow">
@@ -13,7 +15,7 @@ export const Table = ({ children, className = '' }) => {
   );
 };
 
-// Table Header Component
+// Renders the table header section with a light background.
 export const TableHeader = ({ children, className = '' }) => {
   return (
     <thead className={`bg-neutral-50 ${className}`}>
@@ -22,7 +24,7 @@ export const TableHeader = ({ children, className = '' }) => {
   );
 };
 
-// Table Body Component
+// Renders the table body section.
 export const TableBody = ({ children, className = '' }) => {
   return (
     <tbody className={`bg-white divide-y divide-neutral-200 ${className}`}>
@@ -31,7 +33,7 @@ export const TableBody = ({ children, className = '' }) => {
   );
 };
 
-// Table Row Component
+// Renders a table row and highlights it when a click handler is provided.
 export const TableRow = ({ children, className = '', onClick, ...props }) => {
   return (
     <tr
@@ -44,7 +46,7 @@ export const TableRow = ({ children, className = '', onClick, ...props }) => {
   );
 };
 
-// Table Cell Component
+// Renders a table cell that can act as a header or a data cell with alignment and width control.
 export const TableCell = ({
   children,
   isHeader = false,
@@ -60,6 +62,7 @@ export const TableCell = ({
     right: 'text-right',
   };
 
+  // Picks the base cell style based on whether this cell is a header.
   const baseClasses = isHeader
     ? 'px-6 py-3 text-xs font-medium text-neutral-500 uppercase tracking-wider whitespace-normal break-words'
     : 'px-6 py-4 text-sm text-neutral-900 whitespace-normal break-words';
@@ -75,7 +78,7 @@ export const TableCell = ({
   );
 };
 
-// Table Action Cell Component (for buttons/actions)
+// Renders a right aligned cell that holds row action buttons.
 export const TableActionCell = ({ children, className = '' }) => {
   return (
     <td className={`px-6 py-4 text-sm font-medium text-right ${className}`}>
@@ -86,7 +89,7 @@ export const TableActionCell = ({ children, className = '' }) => {
   );
 };
 
-// Table Empty State Component
+// Renders an empty state row with an optional icon and message.
 export const TableEmpty = ({ message = 'No data available', icon, className = '' }) => {
   return (
     <tr>
@@ -100,7 +103,7 @@ export const TableEmpty = ({ message = 'No data available', icon, className = ''
   );
 };
 
-// Table Loading State Component
+// Renders animated skeleton rows while table data is loading.
 export const TableLoading = ({ rows = 5, columns = 4 }) => {
   return (
     <>
@@ -119,8 +122,7 @@ export const TableLoading = ({ rows = 5, columns = 4 }) => {
   );
 };
 
-// Pagination Component
-// Pagination Component
+// Renders pagination controls with page size selection and numbered pages.
 export const TablePagination = ({
   currentPage,
   totalPages,
@@ -130,6 +132,7 @@ export const TablePagination = ({
   onItemsPerPageChange,
   itemsPerPageOptions = [10, 25, 50, 100],
 }) => {
+  // Computes the first and last item index shown on the current page.
   const startItem =
     totalItems === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1;
   const endItem =
@@ -138,7 +141,6 @@ export const TablePagination = ({
   return (
     <div className="bg-white px-6 py-3 border-t border-neutral-200 flex items-center justify-between">
       <div className="flex items-center space-x-4">
-        {/* Items per page dropdown */}
         <div className="flex items-center space-x-2">
           <span className="text-sm text-neutral-700">Show</span>
           <select
@@ -155,13 +157,11 @@ export const TablePagination = ({
           <span className="text-sm text-neutral-700">entries</span>
         </div>
 
-        {/* Showing x–y of z */}
         <div className="text-sm text-neutral-700">
           Showing {startItem} to {endItem} of {totalItems} results
         </div>
       </div>
 
-      {/* Page navigation */}
       <div className="flex items-center space-x-2">
         <button
           onClick={() => onPageChange(currentPage - 1)}
@@ -173,6 +173,7 @@ export const TablePagination = ({
 
         <div className="flex items-center space-x-1">
           {Array.from({ length: Math.min(totalPages, 5) }).map((_, index) => {
+            // Chooses which page numbers are shown around the current page.
             let pageNumber;
             if (totalPages <= 5) {
               pageNumber = index + 1;

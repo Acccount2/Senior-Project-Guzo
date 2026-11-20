@@ -1,9 +1,16 @@
+// Traveler stories and cultural heritage sections for the landing page.
+// It exports two components. One shows a rotating set of featured testimonials
+// with a detail modal, and the other shows a rotating cultural highlights panel.
+
 import React, { useState, useEffect, useRef } from 'react';
 import { ChevronLeft, ChevronRight, Star, Quote, MapPin, Heart, Users, Calendar, Clock, ArrowRight, X, Globe, Camera, UserCheck, Loader, Play, Pause, Sparkles } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { assetBase, userTestimonialsApi, culturalHeritageApi} from '../../../shared/api/api';
+
+// Renders the featured testimonials carousel plus a modal with the full story.
 const Testimonials = () => {
+  // Tracks the active testimonial, autoplay state, the modal, and the data list.
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -11,6 +18,7 @@ const Testimonials = () => {
   const [testimonials, setTestimonials] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  // Loads the featured testimonials once on mount.
   useEffect(() => {
     const fetchTestimonials = async () => {
       try {
@@ -28,10 +36,10 @@ const Testimonials = () => {
     fetchTestimonials();
   }, []);
 
-  // Auto-advance testimonials
+  // Rotates the active testimonial on a timer while autoplay is enabled.
   useEffect(() => {
     if (!isAutoPlaying || testimonials.length === 0) return;
-    
+
     const interval = setInterval(() => {
       setCurrentSlide(prev => (prev + 1) % testimonials.length);
     }, 4000);
@@ -39,47 +47,49 @@ const Testimonials = () => {
     return () => clearInterval(interval);
   }, [isAutoPlaying, testimonials.length]);
 
+  // Advances to the next testimonial and stops autoplay.
   const nextSlide = () => {
     if (testimonials.length === 0) return;
     setCurrentSlide((prev) => (prev + 1) % testimonials.length);
     setIsAutoPlaying(false);
   };
 
+  // Moves back to the previous testimonial and stops autoplay.
   const prevSlide = () => {
     if (testimonials.length === 0) return;
     setCurrentSlide((prev) => (prev - 1 + testimonials.length) % testimonials.length);
     setIsAutoPlaying(false);
   };
 
+  // Jumps to a specific testimonial and stops autoplay.
   const goToSlide = (index) => {
     if (testimonials.length === 0) return;
     setCurrentSlide(index);
     setIsAutoPlaying(false);
   };
 
+  // Opens the detail modal for a testimonial and locks page scrolling.
   const openModal = (testimonial) => {
     if (!testimonial) return;
     setModalContent(testimonial);
     setIsModalOpen(true);
-    // Pause the autoplay when the modal opens
     if (isAutoPlaying) {
       setIsAutoPlaying(false);
-      // We'll use a ref to remember to resume it
     }
     document.body.style.overflow = 'hidden';
   };
 
+  // Closes the modal, restores scrolling, and resumes autoplay.
   const closeModal = () => {
     setIsModalOpen(false);
     setTimeout(() => {
       setModalContent(null);
-    }, 300); // Wait for animation to complete before clearing content
+    }, 300);
     document.body.style.overflow = 'unset';
-    // Resume autoplay if it was on before opening the modal
     setIsAutoPlaying(true);
   };
 
-  // Handle ESC key to close modal
+  // Closes the modal when the Escape key is pressed.
   useEffect(() => {
     const handleEsc = (e) => {
       if (e.keyCode === 27) closeModal();
@@ -88,7 +98,7 @@ const Testimonials = () => {
     return () => window.removeEventListener('keydown', handleEsc);
   }, []);
 
-  // Modal component - Fixed animation issue
+  // Renders the modal that shows the full travel experience of one testimonial.
   const ExperienceModal = () => {
     if (!isModalOpen) return null;
 
@@ -108,7 +118,6 @@ const Testimonials = () => {
           className="bg-white rounded-3xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden"
           onClick={(e) => e.stopPropagation()}
         >
-          {/* Header */}
           <div className="relative p-6 border-b border-neutral-100">
             <button
               onClick={closeModal}
@@ -116,7 +125,7 @@ const Testimonials = () => {
             >
               <X size={18} />
             </button>
-            
+
             <div className="flex items-center gap-4 mb-4">
               <div className="w-16 h-16 bg-gradient-to-r from-success-600 to-success-800 rounded-full flex items-center justify-center text-white font-bold text-2xl">
                 {modalContent?.name?.charAt(0)}
@@ -144,16 +153,13 @@ const Testimonials = () => {
             </div>
           </div>
 
-          {/* Content */}
           <div className="overflow-y-auto max-h-[calc(90vh-200px)]">
             <div className="p-6 space-y-6">
-              {/* Trip Overview */}
               <div>
                 <h3 className="text-xl font-bold text-neutral-900 mb-3">{modalContent?.trip}</h3>
                 <p className="text-neutral-700 leading-relaxed">{modalContent?.fullExperience?.detailedReview}</p>
               </div>
 
-              {/* Highlights */}
               <div>
                 <h4 className="font-semibold text-neutral-900 mb-4 flex items-center gap-2">
                   <Sparkles size={18} className="text-success-600" />
@@ -169,7 +175,6 @@ const Testimonials = () => {
                 </div>
               </div>
 
-              {/* Traveler Tips */}
               <div className="bg-success-50 rounded-xl p-4">
                 <h4 className="font-semibold text-neutral-900 mb-2 flex items-center gap-2">
                   <UserCheck size={18} />
@@ -178,13 +183,6 @@ const Testimonials = () => {
                 <p className="text-neutral-700">{modalContent?.fullExperience?.travelerTips}</p>
               </div>
 
-              {/* Accommodation */}
-              {/* <div>
-                <h4 className="font-semibold text-neutral-900 mb-2">Accommodation</h4>
-                <p className="text-neutral-700">{modalContent?.fullExperience?.accommodation}</p>
-              </div> */}
-
-              {/* Photo Gallery Placeholder */}
               {modalContent?.fullExperience?.photos && modalContent.fullExperience.photos.length > 0 && (
                 <div>
                   <h4 className="font-semibold text-neutral-900 mb-3 flex items-center gap-2">
@@ -207,12 +205,10 @@ const Testimonials = () => {
 
   return (
     <section id="reviews" className="relative py-24 bg-gradient-to-br from-neutral-50 to-white overflow-hidden">
-      {/* Background Elements */}
       <div className="absolute top-20 left-10 w-72 h-72 bg-success-200/20 rounded-full blur-3xl -z-10" />
       <div className="absolute bottom-20 right-10 w-96 h-96 bg-info-200/15 rounded-full blur-3xl -z-10" />
-      
+
       <div className="max-w-7xl mx-auto px-6 lg:px-8">
-        {/* Header */}
         <div className="text-center mb-16">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -233,7 +229,7 @@ const Testimonials = () => {
             Experiences from
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-success-600 to-black"> Our Explorers</span>
           </motion.h3>
-          
+
           <motion.p
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -260,20 +256,17 @@ const Testimonials = () => {
           </div>
         )}
 
-        {/* Main Featured Testimonial */}
         <div className="mb-16">
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, y: 40 }}
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8 }}
             className="bg-white rounded-3xl shadow-xl overflow-hidden max-w-4xl mx-auto border border-neutral-100"
           >
             {testimonials.length > 0 && <div className="grid grid-cols-1 lg:grid-cols-1 gap-0">
-              {/* Image */}
               <div className="relative h-80 lg:h-full">
                 <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
-                
-                {/* Floating Info */}
+
                 <div className="absolute bottom-6 left-6">
                   <div className="inline-flex items-center gap-2 px-3 py-1 bg-white/90 backdrop-blur-sm rounded-full text-xs font-medium text-neutral-900">
                     <MapPin size={12} />
@@ -281,32 +274,30 @@ const Testimonials = () => {
                   </div>
                 </div>
               </div>
-              
-              {/* Content */}
+
               <div className="p-8 lg:p-10 flex flex-col justify-center">
                 <div className="relative">
                   <Quote className="relative -top-2 -left-2 text-success-200" size={32} />
-                  
+
                   <div className="flex items-center gap-1 mb-4">
                     {Array(testimonials[currentSlide]?.rating || 0).fill(0).map((_, i) => (
                       <Star key={i} className="w-5 h-5 text-yellow-400 fill-current" />
                     ))}
                   </div>
-                  
+
                   <h4 className="text-2xl font-bold text-neutral-900 mb-4 leading-tight">
                     {testimonials[currentSlide]?.title}
                   </h4>
-                  
+
                   <p className="text-neutral-600 leading-relaxed mb-6">
                     {testimonials[currentSlide]?.text}
                   </p>
-                  
+
                   <div className="mb-6">
                     <h5 className="font-semibold text-neutral-900">{testimonials[currentSlide]?.name}</h5>
                     <p className="text-sm text-neutral-500">{testimonials[currentSlide]?.trip}</p>
                   </div>
-                  
-                  {/* Navigation */}
+
                   <div className="flex items-center justify-between pt-4 border-t border-neutral-100">
                     <div className="flex items-center gap-2">
                       {testimonials.map((_, index) => (
@@ -314,32 +305,23 @@ const Testimonials = () => {
                           key={index}
                           onClick={() => goToSlide(index)}
                           className={`w-2 h-2 rounded-full transition-all duration-300 ${
-                            index === currentSlide 
-                              ? 'w-8 bg-success-600' 
+                            index === currentSlide
+                              ? 'w-8 bg-success-600'
                               : 'bg-neutral-300 hover:bg-neutral-400'
                           }`}
                         />
                       ))}
                     </div>
-                    
+
                     <div className="flex items-center gap-4">
-                      {/* Read Full Experience Button */}
-                      {/* <button 
-                        onClick={() => openModal(testimonials[currentSlide])}
-                        className="flex items-center gap-2 px-4 py-2 bg-success-600 hover:bg-success-700 text-white rounded-full transition-colors font-medium"
-                      >
-                        Read Full Experience
-                        <ArrowRight size={16} />
-                      </button> */}
-                      
                       <div className="flex items-center gap-2">
-                        <button 
+                        <button
                           onClick={prevSlide}
                           className="w-10 h-10 bg-neutral-100 hover:bg-neutral-200 rounded-full flex items-center justify-center transition-colors"
                         >
                           <ChevronLeft size={18} className="text-neutral-600" />
                         </button>
-                        <button 
+                        <button
                           onClick={nextSlide}
                           className="w-10 h-10 bg-success-600 hover:bg-success-700 text-white rounded-full flex items-center justify-center transition-colors"
                         >
@@ -354,8 +336,7 @@ const Testimonials = () => {
           </motion.div>
         </div>
 
-        {/* All Testimonials - Horizontal Scroll with Arrows */}
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.2 }}
@@ -380,13 +361,13 @@ const Testimonials = () => {
                 <div ref={scrollRef} className="overflow-x-auto overflow-y-hidden pb-2">
                   <div className="flex gap-6 snap-x snap-mandatory">
                     {testimonials.length > 0 && testimonials.map((testimonial, index) => (
-                      <motion.div 
+                      <motion.div
                         key={index}
                         whileHover={{ scale: 1.02 }}
                         whileTap={{ scale: 0.98 }}
                         className={`group cursor-pointer bg-white rounded-2xl p-5 shadow-lg hover:shadow-xl transform transition-all duration-300 border snap-start shrink-0 w-72 md:w-80 lg:w-96 ${
-                          index === currentSlide 
-                            ? 'border-success-600 shadow-success-100 ring-2 ring-success-200' 
+                          index === currentSlide
+                            ? 'border-success-600 shadow-success-100 ring-2 ring-success-200'
                             : 'border-neutral-100 hover:border-success-200'
                         }`}
                         onClick={() => {
@@ -402,29 +383,20 @@ const Testimonials = () => {
                             <p className="text-xs text-neutral-500">{testimonial.location}</p>
                           </div>
                         </div>
-                        
+
                         <h5 className="font-bold text-neutral-900 mb-2 text-sm group-hover:text-success-600 transition-colors line-clamp-1">
                           {testimonial.title}
                         </h5>
-                        
+
                         <p className="text-neutral-600 text-sm line-clamp-2 leading-relaxed mb-3">
                           {testimonial.text}
                         </p>
-                        
+
                         <div className="flex items-center justify-between">
                           <span className="text-xs text-neutral-500">{testimonial.trip}</span>
-                          
+
                           <div className="flex items-center gap-2">
-                            {/* <button 
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                goToSlide(index);
-                              }}
-                              className="text-xs text-success-600 font-medium opacity-0 group-hover:opacity-100 transition-opacity px-2 py-1 hover:bg-success-50 rounded"
-                            >
-                              View
-                            </button> */}
-                            <button 
+                            <button
                               onClick={(e) => {
                                 e.stopPropagation();
                                 openModal(testimonial);
@@ -452,9 +424,8 @@ const Testimonials = () => {
             );
           })()}
         </motion.div>
-        
-        {/* Trust Indicator */}
-        <motion.div 
+
+        <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.4 }}
@@ -479,7 +450,6 @@ const Testimonials = () => {
         </motion.div>
       </div>
 
-      {/* Modal with AnimatePresence */}
       <AnimatePresence>
         {isModalOpen && <ExperienceModal />}
       </AnimatePresence>
@@ -489,17 +459,16 @@ const Testimonials = () => {
 
 export default Testimonials;
 
-
-
-
-// Additional Modern Sections
+// Renders the rotating cultural heritage showcase with autoplay controls.
 const CulturalHighlights = () => {
   const navigate = useNavigate();
+  // Holds the fetched highlights plus the active index and autoplay state.
   const [highlights, setHighlights] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeHighlight, setActiveHighlight] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
 
+  // Loads the featured cultural heritage records once on mount.
   useEffect(() => {
     const fetchHighlights = async () => {
       try {
@@ -514,10 +483,10 @@ const CulturalHighlights = () => {
     fetchHighlights();
   }, []);
 
-  // Auto-advance highlights
+  // Rotates the active highlight on a timer while autoplay is enabled.
   useEffect(() => {
     if (!isAutoPlaying || highlights.length === 0) return;
-    
+
     const interval = setInterval(() => {
       setActiveHighlight(prev => (prev + 1) % highlights.length);
     }, 5000);
@@ -525,11 +494,12 @@ const CulturalHighlights = () => {
     return () => clearInterval(interval);
   }, [isAutoPlaying, highlights.length]);
 
+  // Opens the detail route for the selected cultural highlight.
   const handleLearnMore = (highlight) => {
     navigate(`/cultural-heritage/${highlight._id}`);
   };
 
-  // Enhanced cultural highlights data with additional details
+  // Decorates each raw highlight with display friendly derived fields.
   const enhancedHighlights = highlights.map((highlight, index) => ({
     ...highlight,
     phase: getCulturalPhase(highlight.category),
@@ -538,6 +508,7 @@ const CulturalHighlights = () => {
     color: getColorScheme(index)
   }));
 
+  // Maps a category to a descriptive phase label.
   function getCulturalPhase(category) {
     const phases = {
       'historical': 'Ancient Legacy',
@@ -549,6 +520,7 @@ const CulturalHighlights = () => {
     return phases[category] || 'Cultural Treasure';
   }
 
+  // Maps a category to a duration style label.
   function getDuration(category) {
     const durations = {
       'historical': 'Full Day Exploration',
@@ -560,8 +532,8 @@ const CulturalHighlights = () => {
     return durations[category] || 'Cultural Experience';
   }
 
+  // Derives up to three short landmark labels from a highlight record.
   function getLandmarks(highlight) {
-    // Extract key features from the highlight data
     const features = [];
     if (highlight.location) features.push(highlight.location);
     if (highlight.category) features.push(`${highlight.category} sites`);
@@ -570,6 +542,7 @@ const CulturalHighlights = () => {
     return features.slice(0, 3);
   }
 
+  // Picks a gradient colour scheme based on the item position.
   function getColorScheme(index) {
     const schemes = [
       'from-warning-500 to-orange-600',
@@ -582,13 +555,11 @@ const CulturalHighlights = () => {
 
   return (
     <section className="py-14 bg-gradient-to-br from-neutral-900 to-neutral-800 text-white relative overflow-hidden">
-      {/* Background Pattern */}
       <div className="absolute inset-0 opacity-10">
         <div className="absolute inset-0 bg-[url('/ethiopia.jpg')] bg-cover bg-center"></div>
       </div>
-      
+
       <div className="max-w-6xl mx-auto px-4 relative z-10">
-        {/* Header */}
         <div className="text-center mb-16">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -608,7 +579,7 @@ const CulturalHighlights = () => {
           >
             Cultural <span className="text-success-400">Odyssey</span>
           </motion.h2>
-          
+
           <motion.p
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -625,12 +596,10 @@ const CulturalHighlights = () => {
           </div>
         ) : enhancedHighlights.length > 0 ? (
           <>
-            {/* Main Cultural Experience Display */}
             <div className="grid lg:grid-cols-2 gap-12 items-center mb-12">
-              {/* Image Side */}
               <div className="relative">
                 <div className="rounded-3xl overflow-hidden shadow-2xl">
-                  <img 
+                  <img
                     src={
                       enhancedHighlights[activeHighlight]?.images?.[0]?.url?.startsWith('http')
                         ? enhancedHighlights[activeHighlight].images[0].url
@@ -641,10 +610,9 @@ const CulturalHighlights = () => {
                   />
                   <div className={`absolute inset-0 bg-gradient-to-t  opacity-40`}></div>
                 </div>
-                
-                {/* Play/Pause Controls */}
+
                 <div className="absolute bottom-6 left-6 flex items-center gap-3">
-                  <button 
+                  <button
                     onClick={() => setIsAutoPlaying(!isAutoPlaying)}
                     className="bg-white/20 backdrop-blur-sm hover:bg-white/30 p-3 rounded-full transition-all duration-300"
                   >
@@ -656,16 +624,15 @@ const CulturalHighlights = () => {
                 </div>
               </div>
 
-              {/* Content Side */}
               <div className="space-y-6">
                 <div className="inline-block px-4 py-2 bg-success-500/20 border border-success-400/30 rounded-full text-success-300 text-sm font-medium">
                   {enhancedHighlights[activeHighlight]?.phase}
                 </div>
-                
+
                 <h3 className="text-2xl md:text-3xl font-bold leading-tight">
                   {enhancedHighlights[activeHighlight]?.title}
                 </h3>
-                
+
                 <p className="text-lg text-neutral-300 leading-relaxed">
                   {enhancedHighlights[activeHighlight]?.subtitle || enhancedHighlights[activeHighlight]?.description?.substring(0, 200) + '...'}
                 </p>
@@ -688,7 +655,7 @@ const CulturalHighlights = () => {
                   <span className="text-success-300 font-semibold">
                     {enhancedHighlights[activeHighlight]?.duration}
                   </span>
-                  <button 
+                  <button
                     onClick={() => handleLearnMore(enhancedHighlights[activeHighlight])}
                     className="bg-success-500 hover:bg-success-600 px-6 py-3 rounded-full font-semibold transition-all duration-300 transform hover:scale-105"
                   >
@@ -698,7 +665,6 @@ const CulturalHighlights = () => {
               </div>
             </div>
 
-            {/* Cultural Navigation Dots */}
             <div className="flex justify-center items-center gap-3">
               {enhancedHighlights.map((_, index) => (
                 <button
@@ -708,39 +674,37 @@ const CulturalHighlights = () => {
                     setIsAutoPlaying(false);
                   }}
                   className={`w-3 h-3 rounded-full transition-all duration-300 ${
-                    activeHighlight === index 
-                      ? 'bg-success-400 w-8' 
+                    activeHighlight === index
+                      ? 'bg-success-400 w-8'
                       : 'bg-white/30 hover:bg-white/50'
                   }`}
                 />
               ))}
             </div>
 
-            {/* Progress Bar */}
             <div className="mt-6 w-full bg-white/20 rounded-full h-1">
-              <div 
+              <div
                 className="bg-success-400 h-1 rounded-full transition-all duration-1000 ease-linear"
-                style={{ 
-                  width: isAutoPlaying ? `${((activeHighlight + 1) / enhancedHighlights.length) * 100}%` : '0%' 
+                style={{
+                  width: isAutoPlaying ? `${((activeHighlight + 1) / enhancedHighlights.length) * 100}%` : '0%'
                 }}
               />
             </div>
 
-            {/* All Cultural Highlights Grid */}
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.4 }}
               className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-16"
             >
               {enhancedHighlights.map((highlight, index) => (
-                <motion.div 
+                <motion.div
                   key={index}
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   className={`group cursor-pointer bg-white/5 backdrop-blur-sm rounded-2xl p-4 border transition-all duration-300 ${
-                    index === activeHighlight 
-                      ? 'border-success-400 ring-2 ring-success-400/20' 
+                    index === activeHighlight
+                      ? 'border-success-400 ring-2 ring-success-400/20'
                       : 'border-white/10 hover:border-success-300/30'
                   }`}
                   onClick={() => {
@@ -749,7 +713,7 @@ const CulturalHighlights = () => {
                   }}
                 >
                   <div className="relative h-32 mb-3 rounded-xl overflow-hidden">
-                    <img 
+                    <img
                       src={
                         highlight?.images?.[0]?.url?.startsWith('http')
                           ? highlight.images[0].url
@@ -760,20 +724,20 @@ const CulturalHighlights = () => {
                     />
                     <div className={`absolute inset-0 bg-gradient-to-t ${highlight.color} opacity-30`}></div>
                   </div>
-                  
+
                   <div className="space-y-2">
                     <span className="inline-block px-2 py-1 bg-success-500/20 text-success-300 text-xs font-medium rounded-full">
                       {highlight.phase}
                     </span>
-                    
+
                     <h4 className="font-bold text-white text-sm line-clamp-1 group-hover:text-success-300 transition-colors">
                       {highlight.title}
                     </h4>
-                    
+
                     <p className="text-neutral-300 text-xs line-clamp-2 leading-relaxed">
                       {highlight.subtitle || highlight.description?.substring(0, 80) + '...'}
                     </p>
-                    
+
                     <div className="flex items-center justify-between pt-2">
                       <button className="text-success-300 text-xs font-medium" onClick={() => handleLearnMore(enhancedHighlights[activeHighlight])}>
                         View Details
@@ -790,22 +754,6 @@ const CulturalHighlights = () => {
             <p className="text-neutral-400 text-lg">No cultural highlights available at the moment.</p>
           </div>
         )}
-
-        {/* CTA */}
-        {/* <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.6 }}
-          className="text-center mt-12"
-        >
-          <button 
-            onClick={() => navigate('/cultural-heritage')}
-            className="inline-flex items-center gap-3 bg-transparent border-2 border-success-400 text-success-300 hover:bg-success-400 hover:text-white px-8 py-4 rounded-full font-semibold transition-all duration-300 transform hover:scale-105 group"
-          >
-            Explore All Cultural Tours
-            <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
-          </button>
-        </motion.div> */}
       </div>
     </section>
   );

@@ -1,10 +1,15 @@
+// Value proposition section that explains why travelers should choose the brand.
+// It pairs feature cards with imagery and a row of headline statistics.
+
 import { Map, Heart, Users, Award, Shield, Star, ArrowRight, ChevronLeft, ChevronRight, Quote, Mail, Send, Gift,
   Calendar, MapPin, Play, Pause, X, Menu, Search, User } from "lucide-react";
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 
+// Renders the feature cards and the supporting statistics row.
 const WhyChooseUs = () => {
+  // Static feature entries with an icon, title, description, and image.
   const features = [
     {
       icon: Map,
@@ -29,7 +34,6 @@ const WhyChooseUs = () => {
   return (
     <section className="relative py-20 bg-gradient-to-br from-neutral-50 to-white overflow-hidden">
       <div className="max-w-7xl mx-auto px-6 lg:px-8">
-        {/* Header */}
         <div className="text-center mb-16">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -52,7 +56,6 @@ const WhyChooseUs = () => {
           </motion.h3>
         </div>
 
-        {/* Features with text separated below images */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 mb-14">
           {features.map((feature, index) => {
             const Icon = feature.icon;
@@ -64,7 +67,6 @@ const WhyChooseUs = () => {
                 transition={{ duration: 0.5, delay: index * 0.1 }}
                 className="group flex flex-col"
               >
-                {/* Image Container - Separate Card */}
                 <div className="relative h-[350px] overflow-hidden rounded-3xl shadow-lg mb-6">
                   <img
                     src={feature.image}
@@ -72,31 +74,22 @@ const WhyChooseUs = () => {
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent" />
-                  
-                  {/* Icon Badge on Image */}
+
                   <div className="absolute top-5 left-5 w-12 h-12 bg-transparent rounded-xl flex items-center justify-center shadow-lg">
                     <Icon className="w-6 h-6 text-white" />
                   </div>
-                  
-                
                 </div>
 
-                {/* Text Content - Separate from image with clear separation */}
                 <div className="text-center px-2">
-                  {/* Title */}
                   <h3 className="text-2xl font-bold text-neutral-900 mb-4">{feature.title}</h3>
-                  
-                  {/* Description */}
+
                   <p className="text-neutral-600 leading-relaxed mb-5">{feature.description}</p>
-                  
-                
                 </div>
               </motion.div>
             );
           })}
         </div>
 
-        {/* Stats Section */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 text-center">
           {[
             { number: "3000+", label: "Years of History" },
@@ -118,7 +111,6 @@ const WhyChooseUs = () => {
         </div>
       </div>
 
-      {/* Background Decorative Elements */}
       <div className="absolute top-20 left-10 w-72 h-72 bg-success-200/20 rounded-full blur-3xl -z-10" />
       <div className="absolute bottom-20 right-10 w-96 h-96 bg-info-200/15 rounded-full blur-3xl -z-10" />
     </section>

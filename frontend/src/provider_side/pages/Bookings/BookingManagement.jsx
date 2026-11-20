@@ -1,8 +1,12 @@
+// Bookings page for the provider. It shows booking history with status and date
+// filters and a second tab that lists booked packages with performance numbers.
+
 import React, { useEffect, useMemo, useState } from 'react';
 import { providerSideApi } from '../../../shared/api/api.js';
 import toast from 'react-hot-toast';
 import { Calendar, User, DollarSign, Hash, CheckCircle, Clock, Users, RefreshCw } from 'lucide-react';
 
+// Map a booking status to the color used for its text.
 const statusColor = (s) => {
   const v = (s || '').toLowerCase();
   if (v === 'paid') return 'text-success-600';
@@ -11,6 +15,7 @@ const statusColor = (s) => {
   return 'text-neutral-600';
 };
 
+// Map a booking status to the color used for its status dot.
 const statusDot = (s) => {
   const v = (s || '').toLowerCase();
   if (v === 'paid') return 'text-success-500';
@@ -18,12 +23,14 @@ const statusDot = (s) => {
   return 'text-yellow-500';
 };
 
+// Parse a date string into a local date at midnight, or null when invalid.
 const parseLocalDate = (str) => {
   const [y, m, d] = (str || '').split('-').map(Number);
   if (!y || !m || !d) return null;
   return new Date(y, m - 1, d, 0, 0, 0, 0);
 };
 
+// Single booking card that shows traveler, trip, and payment details.
 const BookingRow = ({ b }) => {
   const dep = b?.departure;
   const pkg = dep?.package;
@@ -76,6 +83,7 @@ const BookingRow = ({ b }) => {
   );
 };
 
+// Card that summarizes a package and its booking performance.
 const BookedPackageRow = ({ p }) => (
   <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-4">
     <div className="flex items-center justify-between mb-3">
@@ -106,6 +114,7 @@ const BookedPackageRow = ({ p }) => (
   </div>
 );
 
+// Bookings page that switches between history and booked packages tabs.
 const BookingManagement = () => {
   const [activeTab, setActiveTab] = useState('history');
   const [bookings, setBookings] = useState([]);
@@ -116,6 +125,7 @@ const BookingManagement = () => {
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
 
+  // Load bookings and booked packages once when the page mounts.
   useEffect(() => {
     const load = async () => {
       setLoading(true);
@@ -135,6 +145,7 @@ const BookingManagement = () => {
     load();
   }, []);
 
+  // Check whether a date falls inside the selected from and to range.
   const inRange = (d) => {
     if (!d) return false;
     const date = d instanceof Date ? d : new Date(d);
@@ -152,6 +163,7 @@ const BookingManagement = () => {
     return true;
   };
 
+  // Apply the status and date filters to the booking list.
   const filtered = useMemo(() => {
     return bookings.filter((b) => {
       const s = (b.status || '').toLowerCase();
@@ -165,6 +177,7 @@ const BookingManagement = () => {
     });
   }, [bookings, status, dateField, dateFrom, dateTo]);
 
+  // Reset every filter back to its default value.
   const reset = () => {
     setStatus('all');
     setDateField('createdAt');
@@ -184,7 +197,6 @@ const BookingManagement = () => {
         <p className="text-neutral-600 mt-1">Track bookings and performance for your packages.</p>
       </div>
 
-      {/* Tabs */}
       <div className="border-b border-neutral-200 mb-6">
         <nav className="-mb-px flex space-x-6" aria-label="Tabs">
           {tabs.map((tab) => (
