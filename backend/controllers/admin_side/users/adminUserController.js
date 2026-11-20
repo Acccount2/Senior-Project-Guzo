@@ -63,6 +63,31 @@ export const getUserById = async (req, res) => {
   }
 };
 
+// Create user
+export const createUser = async (req, res) => {
+  try {
+    const data = await adminUserService.createUser(req.body);
+
+    res.status(201).json({
+      success: true,
+      message: 'User created successfully',
+      data
+    });
+  } catch (error) {
+    if (error instanceof AppError) {
+      return res.status(error.statusCode).json({
+        success: false,
+        message: error.message
+      });
+    }
+    res.status(500).json({
+      success: false,
+      message: 'Error creating user',
+      error: error.message
+    });
+  }
+};
+
 // Update user role
 export const updateUserRole = async (req, res) => {
   try {

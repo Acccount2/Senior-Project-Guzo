@@ -6,6 +6,7 @@ const locationSchema = new mongoose.Schema({
   city: { type: String },
   latitude: { type: Number }, 
   longitude: { type: Number },
+  provider: { type: mongoose.Schema.Types.ObjectId, ref: "TourProvider", index: true },
 }, { timestamps: true });
 
 export default mongoose.model("Location", locationSchema);

@@ -190,7 +190,7 @@ const RecentActivities = () => {
                 {(() => {
                   const actor = activity.userName || activity.user?.name || activity.user?.fullName || activity.actor?.name || activity.actorName || activity.performedBy?.name;
                   if (!actor) return '';
-                  const blacklist = ['system', 'admin', 'admin user', 'tour guide', 'user', 'provider'];
+                  const blacklist = ['system', 'admin', 'admin user', 'tour provider', 'user', 'provider'];
                   const normalized = String(actor).trim().toLowerCase();
                   if (blacklist.includes(normalized)) return '';
                   return `${activity.timeAgo ? ' • ' : ''}by ${actor}`;

@@ -17,7 +17,7 @@ const userSchema = new mongoose.Schema({
     travelStyle: { type: String, enum: ["adventure", "cultural", "relaxation", "wildlife", "historical", "spiritual"], default: "cultural" },
     budget: { type: String, enum: ["budget", "mid-range", "luxury"], default: "mid-range" },
   },
-  role: { type: String, enum: ["user", "guide", "admin"], default: "user" },
+  role: { type: String, enum: ["user", "provider", "admin"], default: "user" },
   isActive: { type: Boolean, default: true },
   isVerified: { type: Boolean, default: false },
   verificationCode: {type: String},
@@ -28,11 +28,6 @@ const userSchema = new mongoose.Schema({
   roleDetails: {
     type: mongoose.Schema.Types.Mixed,
     default: {},
-    guide: {
-      certifications: [String],
-      agencyName: String,
-      availability: [Date],
-    },
   },
 }, { timestamps: true });
 

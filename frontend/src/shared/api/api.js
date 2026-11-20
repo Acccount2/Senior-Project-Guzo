@@ -491,6 +491,11 @@ export const adminUsersApi = {
     return response.data;
   },
 
+  create: async (user) => {
+    const response = await api.post('/admin/users', user);
+    return response.data;
+  },
+
   updateRole: async (id, role) => {
     const response = await api.patch(`/admin/users/${id}/role`, { role });
     return response.data;
@@ -506,8 +511,8 @@ export const adminUsersApi = {
     return response.data;
   },
 
-  bulkUpdate: async (userIds, updates) => {
-    const response = await api.patch('/admin/users/bulk', { userIds, updates });
+  bulkUpdate: async (userIds, action, value) => {
+    const response = await api.patch('/admin/users/bulk', { userIds, action, value });
     return response.data;
   },
 
@@ -525,11 +530,9 @@ export const adminUsersApi = {
       data: {
         total: s.totalUsers || 0,
         active: s.activeUsers || 0,
-        guides: s.guideUsers || 0,
         verified: s.verifiedUsers || 0,
         byRole: {
           admin: s.adminUsers || 0,
-          guide: s.guideUsers || 0,
           user: s.regularUsers || 0,
         },
       },
@@ -770,6 +773,53 @@ export const providerApi = {
     const response = await api.get('/admin/provider/my-packages');
     return response.data;
   }
+};
+
+// Provider Side API (provider portal)
+export const providerSideApi = {
+  categories: {
+    getAll: (params = {}) => api.get('/provider/categories', { params }).then((r) => r.data),
+    create: (data) => api.post('/provider/categories', data).then((r) => r.data),
+    update: (id, data) => api.put(`/provider/categories/${id}`, data).then((r) => r.data),
+    delete: (id) => api.delete(`/provider/categories/${id}`).then((r) => r.data),
+  },
+  locations: {
+    getAll: (params = {}) => api.get('/provider/locations', { params }).then((r) => r.data),
+    create: (data) => api.post('/provider/locations', data).then((r) => r.data),
+    update: (id, data) => api.put(`/provider/locations/${id}`, data).then((r) => r.data),
+    delete: (id) => api.delete(`/provider/locations/${id}`).then((r) => r.data),
+  },
+  destinations: {
+    getAll: (params = {}) => api.get('/provider/destinations', { params }).then((r) => r.data),
+    getById: (id) => api.get(`/provider/destinations/${id}`).then((r) => r.data),
+    create: (formData) => api.post('/provider/destinations', formData, { headers: { 'Content-Type': 'multipart/form-data' } }).then((r) => r.data),
+    update: (id, formData) => api.put(`/provider/destinations/${id}`, formData, { headers: { 'Content-Type': 'multipart/form-data' } }).then((r) => r.data),
+    delete: (id) => api.delete(`/provider/destinations/${id}`).then((r) => r.data),
+  },
+  tours: {
+    getAll: (params = {}) => api.get('/provider/tours', { params }).then((r) => r.data),
+    getById: (id) => api.get(`/provider/tours/${id}`).then((r) => r.data),
+    create: (formData) => api.post('/provider/tours', formData, { headers: { 'Content-Type': 'multipart/form-data' } }).then((r) => r.data),
+    update: (id, formData) => api.put(`/provider/tours/${id}`, formData, { headers: { 'Content-Type': 'multipart/form-data' } }).then((r) => r.data),
+    delete: (id) => api.delete(`/provider/tours/${id}`).then((r) => r.data),
+    toggleFeatured: (id) => api.patch(`/provider/tours/${id}/toggle-featured`).then((r) => r.data),
+  },
+  packages: {
+    getAll: (params = {}) => api.get('/provider/packages', { params }).then((r) => r.data),
+    getById: (id) => api.get(`/provider/packages/${id}`).then((r) => r.data),
+    create: (data) => api.post('/provider/packages', data).then((r) => r.data),
+    update: (id, data) => api.put(`/provider/packages/${id}`, data).then((r) => r.data),
+    delete: (id) => api.delete(`/provider/packages/${id}`).then((r) => r.data),
+  },
+  testimonials: {
+    getAll: (params = {}) => api.get('/provider/testimonials', { params }).then((r) => r.data),
+    updateStatus: (id, { status }) => api.patch(`/provider/testimonials/${id}/status`, { status }).then((r) => r.data),
+    toggleFeature: (id) => api.patch(`/provider/testimonials/${id}/feature`).then((r) => r.data),
+  },
+  stats: {
+    get: () => api.get('/provider/stats').then((r) => r.data),
+    profile: () => api.get('/provider/profile').then((r) => r.data),
+  },
 };
 
 

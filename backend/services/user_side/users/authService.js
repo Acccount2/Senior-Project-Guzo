@@ -293,7 +293,7 @@ export const login = async (payload = {}) => {
   return {
     user: user.toJSON(),
     token,
-    redirectTo: user.role === 'admin' ? '/admin/dashboard' : null
+    redirectTo: user.role === 'admin' ? '/admin/dashboard' : user.role === 'provider' ? '/provider/dashboard' : null
   };
 };
 

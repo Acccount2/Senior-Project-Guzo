@@ -1,5 +1,5 @@
 import express from 'express';
-import { getAllUsers, getUserById, updateUserRole, updateUserStatus, deleteUser, bulkUpdateUsers, getUserActivity } from '../../../controllers/admin_side/users/adminUserController.js';
+import { getAllUsers, getUserById, createUser, updateUserRole, updateUserStatus, deleteUser, bulkUpdateUsers, getUserActivity } from '../../../controllers/admin_side/users/adminUserController.js';
 import { protect, restrictTo } from '../../../middleware/auth.js';
 
 const router = express.Router();
@@ -14,6 +14,7 @@ router.use(restrictTo('admin'));
 router.get('/', getAllUsers);
 router.get('/activity', getUserActivity);
 router.get('/:id', getUserById);
+router.post('/', createUser);
 router.patch('/:id/role', updateUserRole);
 router.patch('/:id/status', updateUserStatus);
 router.delete('/:id', deleteUser);

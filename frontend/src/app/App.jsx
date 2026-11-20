@@ -16,6 +16,7 @@ import PublicItineraryPage from '../user_side/PublicItineraryPage/PublicItinerar
 
 // Admin
 import AdminRouter from "../admin_side/AdminRouter";
+import ProviderRouter from "../provider_side/ProviderRouter";
 
 // Components
 import Navbar from "./layout/Navbar";
@@ -54,6 +55,7 @@ function App() {
       <AuthProvider>
         <Routes>
           <Route path="/admin/*" element={<AdminRouter />} />
+          <Route path="/provider/*" element={<ProviderRouter />} />
              <Route path="/booking/:departureId" element={<BookingPage />} />
                 <Route path="/payment-status" element={<PaymentStatus />} />
           <Route path="/*" element={

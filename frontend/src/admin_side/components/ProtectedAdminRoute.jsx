@@ -32,10 +32,7 @@ const ProtectedAdminRoute = ({ children, requiredRole = 'admin', fallback = null
     
     // Admin has access to everything
     if (userRole === 'admin') return true;
-    
-    // Guide has access to some admin features
-    if (userRole === 'guide' && ['guide', 'user'].includes(required)) return true;
-    
+
     // Regular users only have access to user-level features
     if (userRole === 'user' && required === 'user') return true;
     

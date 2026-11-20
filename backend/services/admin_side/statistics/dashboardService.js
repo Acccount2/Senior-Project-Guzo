@@ -172,7 +172,7 @@ export const getRecentActivities = async (query = {}) => {
   recentTours.forEach(tour => {
     const creatorName = tour.createdBy
       ? `${tour.createdBy.firstName} ${tour.createdBy.lastName}`
-      : 'Tour Guide';
+      : 'Tour Provider';
     activities.push({
       type: 'tour',
       message: `Tour package "${tour.title}" was updated`,

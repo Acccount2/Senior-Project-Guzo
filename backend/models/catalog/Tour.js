@@ -41,6 +41,7 @@ const TourSchema = new mongoose.Schema(
     isFeatured: { type: Boolean, default: false },
     featuredOrder: { type: Number, default: 0 },
     isActive: { type: Boolean, default: true },
+    provider: { type: mongoose.Schema.Types.ObjectId, ref: "TourProvider", index: true },
   },
   { timestamps: true }
 );

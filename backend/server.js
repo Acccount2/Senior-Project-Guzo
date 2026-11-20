@@ -47,6 +47,15 @@ import activityRoutes from './routes/user_side/trip/activities.js';
 import reviewRoutes from './routes/user_side/engagement/reviews.js'; // Import review routes
 import testimonialRoutes from './routes/user_side/engagement/testimonials.js'; // Import testimonial routes
 import adminTestimonialRoutes from './routes/admin_side/engagement/testimonials.js';
+// provider routes
+import providerCategoryRoutes from './routes/provider_side/catalog/categories.js';
+import providerLocationRoutes from './routes/provider_side/catalog/locations.js';
+import providerDestinationRoutes from './routes/provider_side/catalog/destinations.js';
+import providerTourRoutes from './routes/provider_side/catalog/tours.js';
+import providerPackageRoutes from './routes/provider_side/catalog/packages.js';
+import providerTestimonialRoutes from './routes/provider_side/engagement/testimonials.js';
+import providerStatsRoutes from './routes/provider_side/statistics/stats.js';
+import providerProfileRoutes from './routes/provider_side/profile.js';
 
 const app = express();
 
@@ -142,6 +151,16 @@ app.use('/api/activities', activityRoutes);
 app.use('/api/reviews', reviewRoutes); // Mount review routes
 app.use('/api/testimonials', testimonialRoutes); // Mount testimonial routes
 app.use('/api/testimonials', adminTestimonialRoutes);
+
+// Provider portal routes
+app.use('/api/provider/categories', providerCategoryRoutes);
+app.use('/api/provider/locations', providerLocationRoutes);
+app.use('/api/provider/destinations', providerDestinationRoutes);
+app.use('/api/provider/tours', providerTourRoutes);
+app.use('/api/provider/packages', providerPackageRoutes);
+app.use('/api/provider/testimonials', providerTestimonialRoutes);
+app.use('/api/provider/stats', providerStatsRoutes);
+app.use('/api/provider/profile', providerProfileRoutes);
 
 // Test API route for frontend connectivity
 app.get("/api", (req, res) => {

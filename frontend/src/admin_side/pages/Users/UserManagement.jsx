@@ -39,7 +39,6 @@ const UserManagement = () => {
   const [stats, setStats] = useState({
     total: 0,
     active: 0,
-    guides: 0,
     verified: 0,
     byRole: {}
   });
@@ -54,6 +53,16 @@ const UserManagement = () => {
   const [showUserDetails, setShowUserDetails] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
   const [bulkUpdating, setBulkUpdating] = useState(false);
+  const [showAddUserModal, setShowAddUserModal] = useState(false);
+  const [creatingUser, setCreatingUser] = useState(false);
+  const [newUser, setNewUser] = useState({
+    firstName: '',
+    lastName: '',
+    email: '',
+    phone: '',
+    password: '',
+    role: 'user',
+  });
   
   // Pagination
   const [currentPage, setCurrentPage] = useState(1);
@@ -90,7 +99,7 @@ const UserManagement = () => {
   const fetchUsers = async () => {
     try {
       setLoading(true);
-      const effectiveRole = selectedRole === 'admin' ? 'admin' : 'user';
+      const effectiveRole = selectedRole;
       const params = {
         page: currentPage,
         limit: itemsPerPage,
@@ -114,11 +123,9 @@ const UserManagement = () => {
           setStats({
             total: s.totalUsers || 0,
             active: s.activeUsers || 0,
-            guides: s.guideUsers || 0,
             verified: s.verifiedUsers || 0,
             byRole: {
               admin: s.adminUsers || 0,
-              guide: s.guideUsers || 0,
               user: s.regularUsers || 0,
             },
           });
@@ -168,6 +175,25 @@ const UserManagement = () => {
     }
   };
 
+  const handleCreateUser = async () => {
+    try {
+      setCreatingUser(true);
+      const response = await adminUsersApi.create(newUser);
+      if (response.success) {
+        toast.success(response.message || 'User created successfully');
+        setShowAddUserModal(false);
+        setNewUser({ firstName: '', lastName: '', email: '', phone: '', password: '', role: 'user' });
+        fetchUsers();
+        fetchStats();
+      }
+    } catch (error) {
+      const errorMessage = error.response?.data?.message || 'Error creating user';
+      toast.error(errorMessage);
+    } finally {
+      setCreatingUser(false);
+    }
+  };
+
   const handleToggleStatus = async (user) => {
     try {
       const response = await adminUsersApi.updateStatus(user._id, !user.isActive);
@@ -184,10 +210,10 @@ const UserManagement = () => {
   };
 
   // Bulk operations
-  const handleBulkUpdate = async (updates) => {
+  const handleBulkUpdate = async (action, value) => {
     try {
       setBulkUpdating(true);
-      const response = await adminUsersApi.bulkUpdate(selectedUsers, updates);
+      const response = await adminUsersApi.bulkUpdate(selectedUsers, action, value);
       if (response.success) {
         toast.success(response.message || 'Users updated successfully');
         fetchUsers();
@@ -204,11 +230,11 @@ const UserManagement = () => {
   };
 
   const handleBulkDeactivate = () => {
-    handleBulkUpdate({ isActive: false });
+    handleBulkUpdate('deactivate');
   };
 
   const handleBulkActivate = () => {
-    handleBulkUpdate({ isActive: true });
+    handleBulkUpdate('activate');
   };
 
   const handleExportData = () => {
@@ -259,7 +285,7 @@ const UserManagement = () => {
   const getRoleColor = (role) => {
     switch (role) {
       case 'admin': return 'bg-purple-100 text-purple-800';
-      case 'guide': return 'bg-info-100 text-info-800';
+      case 'provider': return 'bg-warning-100 text-warning-800';
       case 'user': return 'bg-neutral-100 text-neutral-800';
       default: return 'bg-neutral-100 text-neutral-800';
     }
@@ -287,7 +313,7 @@ const UserManagement = () => {
           >
             Export Users
           </Button>
-          <Button startIcon={<PlusIcon />} className="whitespace-nowrap">
+          <Button startIcon={<PlusIcon />} className="whitespace-nowrap" onClick={() => setShowAddUserModal(true)}>
             Add User
           </Button>
         </div>
@@ -370,7 +396,7 @@ const UserManagement = () => {
             >
               <option value="">All Roles</option>
               <option value="user">Users</option>
-              {/* <option value="guide">Tour Guides</option> */}
+              <option value="provider">Tour Providers</option>
               <option value="admin">Administrators</option>
             </select>
           </div>
@@ -578,6 +604,17 @@ const UserManagement = () => {
                   </button>
                   
                   <button
+                    onClick={() => {
+                      setUserToUpdate(user);
+                      setNewRole(user.role);
+                      setShowRoleModal(true);
+                    }}
+                    className="text-info-600 hover:text-info-900"
+                  >
+                    <EditIcon />
+                  </button>
+                  
+                  <button
                     onClick={() => handleToggleStatus(user)}
                     className="text-yellow-600 hover:text-yellow-900"
                   >
@@ -685,7 +722,7 @@ const UserManagement = () => {
               className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:ring-primary-500 focus:border-primary-500"
             >
               <option value="user">User</option>
-              <option value="guide">Tour Guide</option>
+              <option value="provider">Tour Provider</option>
               <option value="admin">Administrator</option>
             </select>
           </div>
@@ -710,6 +747,69 @@ const UserManagement = () => {
         confirmText="Delete"
         variant="danger"
       />
+
+      {/* Add User Modal */}
+      <Modal
+        isOpen={showAddUserModal}
+        onClose={() => setShowAddUserModal(false)}
+        title="Add User"
+      >
+        <div className="space-y-4">
+          <div className="grid grid-cols-2 gap-4">
+            <Input
+              label="First Name"
+              value={newUser.firstName}
+              onChange={(e) => setNewUser({ ...newUser, firstName: e.target.value })}
+            />
+            <Input
+              label="Last Name"
+              value={newUser.lastName}
+              onChange={(e) => setNewUser({ ...newUser, lastName: e.target.value })}
+            />
+          </div>
+          <Input
+            label="Email"
+            type="email"
+            value={newUser.email}
+            onChange={(e) => setNewUser({ ...newUser, email: e.target.value })}
+          />
+          <div className="grid grid-cols-2 gap-4">
+            <Input
+              label="Phone"
+              value={newUser.phone}
+              onChange={(e) => setNewUser({ ...newUser, phone: e.target.value })}
+            />
+            <Input
+              label="Password"
+              type="password"
+              value={newUser.password}
+              onChange={(e) => setNewUser({ ...newUser, password: e.target.value })}
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-neutral-700 mb-2">
+              Role
+            </label>
+            <select
+              value={newUser.role}
+              onChange={(e) => setNewUser({ ...newUser, role: e.target.value })}
+              className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:ring-primary-500 focus:border-primary-500"
+            >
+              <option value="user">User</option>
+              <option value="provider">Tour Provider</option>
+              <option value="admin">Administrator</option>
+            </select>
+          </div>
+          <div className="flex justify-end space-x-3">
+            <Button variant="outline" onClick={() => setShowAddUserModal(false)}>
+              Cancel
+            </Button>
+            <Button onClick={handleCreateUser} loading={creatingUser}>
+              Create User
+            </Button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 };

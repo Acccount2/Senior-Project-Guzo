@@ -59,7 +59,6 @@ export const getAllUsers = async (query = {}) => {
         activeUsers: { $sum: { $cond: ['$isActive', 1, 0] } },
         verifiedUsers: { $sum: { $cond: ['$emailVerified', 1, 0] } },
         adminUsers: { $sum: { $cond: [{ $eq: ['$role', 'admin'] }, 1, 0] } },
-        guideUsers: { $sum: { $cond: [{ $eq: ['$role', 'guide'] }, 1, 0] } },
         regularUsers: { $sum: { $cond: [{ $eq: ['$role', 'user'] }, 1, 0] } }
       }
     }
@@ -80,7 +79,6 @@ export const getAllUsers = async (query = {}) => {
       activeUsers: 0,
       verifiedUsers: 0,
       adminUsers: 0,
-      guideUsers: 0,
       regularUsers: 0
     }
   };
@@ -179,14 +177,48 @@ export const getUserById = async (id) => {
   return user;
 };
 
+// Create user
+export const createUser = async (payload = {}) => {
+  const { firstName, lastName, email, password, phone, role = 'user' } = payload;
+
+  if (!firstName || !lastName || !email || !password) {
+    throw new AppError('First name, last name, email, and password are required', 400);
+  }
+
+  if (!['user', 'provider', 'admin'].includes(role)) {
+    throw new AppError('Invalid role. Must be user, provider, or admin', 400);
+  }
+
+  if (password.length < 6) {
+    throw new AppError('Password must be at least 6 characters', 400);
+  }
+
+  const existing = await User.findOne({ email: email.toLowerCase() });
+  if (existing) {
+    throw new AppError('A user with this email already exists', 409);
+  }
+
+  const created = await User.create({
+    firstName,
+    lastName,
+    email,
+    password,
+    phone,
+    role,
+    emailVerified: true,
+  });
+
+  return await User.findById(created._id).select('-password');
+};
+
 // Update user role
 export const updateUserRole = async (id, role) => {
   if (!mongoose.Types.ObjectId.isValid(id)) {
     throw new AppError('Invalid user ID', 400);
   }
 
-  if (!['user', 'guide', 'admin'].includes(role)) {
-    throw new AppError('Invalid role. Must be user, guide, or admin', 400);
+  if (!['user', 'provider', 'admin'].includes(role)) {
+    throw new AppError('Invalid role. Must be user, provider, or admin', 400);
   }
 
   const user = await User.findByIdAndUpdate(
@@ -248,7 +280,7 @@ export const bulkUpdateUsers = async (userIds, action, value) => {
       message = 'Users deactivated successfully';
       break;
     case 'updateRole':
-      if (!['user', 'guide', 'admin'].includes(value)) {
+      if (!['user', 'provider', 'admin'].includes(value)) {
         throw new AppError('Invalid role', 400);
       }
       updateData = { role: value };
