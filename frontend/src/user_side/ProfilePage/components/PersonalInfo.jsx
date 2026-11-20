@@ -1,3 +1,5 @@
+// Personal information panel. Displays the profile fields and lets the user
+// edit and save them through the auth context.
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -5,6 +7,7 @@ import * as yup from "yup";
 import { Save, Edit3, User, Mail, Phone, Globe, Calendar, FileText } from "lucide-react";
 import { useAuth } from "../../../shared/context/AuthContext";
 
+// Validation rules for the editable profile fields.
 const schema = yup.object({
   firstName: yup.string().required("First name is required").max(50, "First name too long"),
   lastName: yup.string().required("Last name is required").max(50, "Last name too long"),
@@ -14,8 +17,11 @@ const schema = yup.object({
   bio: yup.string().max(500, "Bio cannot exceed 500 characters").optional(),
 });
 
+// Profile editor that switches between a read view and an editable form.
 export const PersonalInfo = () => {
+  // Tracks whether the form is open for editing.
   const [isEditing, setIsEditing] = useState(false);
+  // Tracks the in flight save so the submit button can show a busy state.
   const [isLoading, setIsLoading] = useState(false);
   const { user, updateProfile } = useAuth();
 
@@ -36,18 +42,20 @@ export const PersonalInfo = () => {
     },
   });
 
+  // Saves the edited profile and returns to the read view on success.
   const onSubmit = async (data) => {
     setIsLoading(true);
     try {
       await updateProfile(data);
       setIsEditing(false);
     } catch (error) {
-      // Error handled in context
+      // Errors are reported by the auth context.
     } finally {
       setIsLoading(false);
     }
   };
 
+  // Restores the saved values and closes the edit view.
   const handleCancel = () => {
     reset();
     setIsEditing(false);
