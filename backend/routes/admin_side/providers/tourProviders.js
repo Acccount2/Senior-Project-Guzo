@@ -111,10 +111,20 @@ router.get("/:id", async (req, res) => {
 
 // POST /api/tour-providers - Create new tour provider (Admin only)
 router.post("/create", authenticate, authorize("admin"), async (req, res) => {
+  let createdUser = null;
   try {
-    const providerData = req.body;
+    const { password, ...providerData } = req.body;
 
-    // Check for duplicates
+    const { firstName, lastName, email, phone } = providerData?.contactPerson || {};
+
+    if (!firstName || !lastName || !email) {
+      return res.status(400).json({
+        success: false,
+        message: "Contact person first name, last name, and email are required",
+      });
+    }
+
+    // Check for duplicate registration number
     const existingProvider = await TourProvider.findOne({
       businessRegistrationNumber: providerData.businessRegistrationNumber,
     });
@@ -126,9 +136,42 @@ router.post("/create", authenticate, authorize("admin"), async (req, res) => {
       });
     }
 
-    // Create provider directly (no User creation)
+    // Resolve the login account that will own this provider profile
+    let user = await User.findOne({ email: email.toLowerCase() });
+
+    if (user) {
+      // Never silently promote an existing non-provider account
+      if (user.role !== "provider") {
+        return res.status(400).json({
+          success: false,
+          message: "This email already belongs to a non-provider account",
+        });
+      }
+
+      const alreadyLinked = await TourProvider.findOne({ user: user._id });
+      if (alreadyLinked) {
+        return res.status(400).json({
+          success: false,
+          message: "This account is already linked to a tour provider",
+        });
+      }
+    } else {
+      user = await User.create({
+        firstName,
+        lastName,
+        email,
+        phone,
+        password: password,
+        role: "provider",
+        isActive: true,
+        emailVerified: true,
+      });
+      createdUser = user;
+    }
+
     const provider = new TourProvider({
       ...providerData,
+      user: user._id,
       // If you want to track the admin who created it:
       // createdBy: req.user.id
     });
@@ -141,6 +184,10 @@ router.post("/create", authenticate, authorize("admin"), async (req, res) => {
       data: provider,
     });
   } catch (error) {
+    // Roll back the freshly created login if the provider could not be saved
+    if (createdUser) {
+      await User.findByIdAndDelete(createdUser._id).catch(() => {});
+    }
     console.error("Error creating provider:", error);
     res.status(400).json({ success: false, message: error.message });
   }
