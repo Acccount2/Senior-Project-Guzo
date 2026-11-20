@@ -4,20 +4,21 @@ import { Heart, MapPin, Star, ExternalLink } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../../shared/context/AuthContext";
 
+// Wishlist panel. Shows the destinations and tours the user has saved and links back to their detail pages.
 export const FavoriteDestinations = () => {
   const { user } = useAuth();
 
   if (!user) return null;
 
-  // Get destinations and tours from user preferences
+  // Reads the saved destinations and tours from the user preferences.
   const favoriteDestinations = user?.preferences?.favoriteDestinations || [];
   const favoriteTours = user?.preferences?.favoriteTours || [];
   
-  // Filter out any null/undefined favorites (in case some IDs didn't populate)
+  // Drops any favorites whose related document did not populate.
   const validDestinations = favoriteDestinations.filter(fav => fav && fav._id && fav.name);
   const validTours = favoriteTours.filter(fav => fav && fav._id && (fav.name || fav.title));
   
-  // Debug log to see what we're getting
+  // Logs the raw and filtered favorites to help diagnose missing wishlist entries.
   React.useEffect(() => {
     if (favoriteDestinations.length > 0 || favoriteTours.length > 0) {
       console.log('Raw destinations:', favoriteDestinations);
@@ -48,7 +49,7 @@ export const FavoriteDestinations = () => {
         </div>
       ) : (
         <div className="space-y-8">
-          {/* Destinations Section */}
+          {/* Saved destinations grid, rendered only when at least one destination is valid. */}
           {validDestinations.length > 0 && (
             <div>
               <h3 className="text-xl font-semibold text-neutral-900 mb-4 flex items-center">
@@ -69,9 +70,6 @@ export const FavoriteDestinations = () => {
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                 />
                 <div className="absolute bottom-3 left-3">
-                  {/* <span className="px-2 py-1 bg-white/90 backdrop-blur-sm text-xs font-medium text-neutral-800 rounded-full">
-                    {destination.category?.name || "Unknown"}
-                  </span> */}
                 </div>
               </div>
 
@@ -103,7 +101,7 @@ export const FavoriteDestinations = () => {
             </div>
           )}
 
-          {/* Tours Section */}
+          {/* Saved tours grid, rendered only when at least one tour is valid. */}
           {validTours.length > 0 && (
             <div>
               <h3 className="text-xl font-semibold text-neutral-900 mb-4 flex items-center">
@@ -128,14 +126,6 @@ export const FavoriteDestinations = () => {
                           Tour Package
                         </span>
                       </div>
-                      {/* <div className="absolute top-3 right-3">
-                        <span className="px-2 py-1 bg-white/90 backdrop-blur-sm text-xs font-medium text-neutral-800 rounded-full">
-                          {/* Display price from the first package if available 
-                          {tour.packages && tour.packages.length > 0 
-                            ? `$${tour.packages[0].price}` 
-                            : 'Price N/A'}
-                        </span>
-                      </div> */}
                     </div>
 
                     <div className="p-4">
@@ -147,14 +137,6 @@ export const FavoriteDestinations = () => {
                         {tour.destination?.name || 'Destination not specified'}
                       </div>
                       <div className="flex items-center justify-between">
-                        {/* <div className="flex items-center text-sm text-neutral-500">
-                          {/* Display duration from the first package if available 
-                          <span>
-                            {tour.packages && tour.packages.length > 0 
-                              ? tour.packages[0].duration 
-                              : 'Duration N/A'}
-                          </span>
-                        </div> */}
                         <Link 
                           to={`/destinations/tours/${tour._id}`}
                           className="flex items-center text-xs text-info-600 hover:text-info-700 font-medium group"

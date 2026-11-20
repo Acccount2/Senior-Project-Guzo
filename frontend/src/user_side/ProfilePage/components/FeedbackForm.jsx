@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { userTestimonialsApi } from '../../../shared/api/api';
 import toast from 'react-hot-toast';
 
+// Interactive star selector that highlights the hovered or chosen rating and shows a matching label.
 const StarRating = ({ rating, setRating }) => {
   const [hover, setHover] = useState(0);
   const labels = { 1: "Poor", 2: "Fair", 3: "Good", 4: "Very Good", 5: "Excellent" };
@@ -36,6 +37,7 @@ const StarRating = ({ rating, setRating }) => {
   );
 };
 
+// Feedback form. Collects a trip review with an optional detailed section and photos, then submits it for review.
 const FeedbackForm = () => {
   const [formData, setFormData] = useState({
     trip: '',
@@ -45,7 +47,8 @@ const FeedbackForm = () => {
     location: '',
     fullExperience: {
       duration: '',
-      highlights: '', // Storing as comma-separated string for input
+      // Stored as a comma separated string so the highlights can be edited in a single input.
+      highlights: '',
       detailedReview: '',
       travelerTips: '',
     },
@@ -53,11 +56,13 @@ const FeedbackForm = () => {
   const [photos, setPhotos] = useState([]);
   const [submitting, setSubmitting] = useState(false);
 
+  // Updates a top level form field as the user types.
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
+  // Updates a nested field inside the optional detailed section.
   const handleFullExperienceChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({
@@ -66,6 +71,7 @@ const FeedbackForm = () => {
     }));
   };
 
+  // Adds selected photos while enforcing the limit of five.
   const handlePhotoChange = (e) => {
     const files = Array.from(e.target.files);
     if (photos.length + files.length > 5) {
@@ -75,10 +81,12 @@ const FeedbackForm = () => {
     setPhotos(prev => [...prev, ...files]);
   };
 
+  // Removes a single selected photo by its index.
   const removePhoto = (index) => {
     setPhotos(prev => prev.filter((_, i) => i !== index));
   };
 
+  // Validates the required fields, builds the multipart payload and submits the feedback.
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (formData.rating === 0) {
@@ -109,7 +117,8 @@ const FeedbackForm = () => {
       if (response.data.success) {
         toast.success("Thank you! Your feedback has been submitted for review.");
         setFormData({
-          trip: '', rating: 0, title: '', text: '', location: '', // Reset all fields
+          // Clear every field back to its initial value.
+          trip: '', rating: 0, title: '', text: '', location: '',
           fullExperience: { duration: '', detailedReview: '', travelerTips: '', highlights: '' },
         });
         setPhotos([]);
@@ -139,7 +148,7 @@ const FeedbackForm = () => {
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-8">
-        {/* Trip Details */}
+        {/* Trip name and the origin the traveler came from. */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
             <label htmlFor="trip" className="block text-sm font-bold text-neutral-700 mb-2">Which trip are you reviewing?</label>
@@ -151,13 +160,13 @@ const FeedbackForm = () => {
           </div>
         </div>
 
-        {/* Rating */}
+        {/* Star rating picker. */}
         <div>
           <label className="block text-sm font-bold text-neutral-700 mb-2">How was your experience?</label>
           <StarRating rating={formData.rating} setRating={(r) => setFormData(p => ({ ...p, rating: r }))} />
         </div>
 
-        {/* Basic Review */}
+        {/* Review title and the main review text. */}
         <div className="space-y-6">
           <div>
             <label htmlFor="title" className="block text-sm font-bold text-neutral-700 mb-2">Give your review a title</label>
@@ -169,7 +178,7 @@ const FeedbackForm = () => {
           </div>
         </div>
 
-        {/* Optional Detailed Section */}
+        {/* Optional section for highlights, duration, a longer story, tips and photos. */}
         <div className="space-y-6 pt-6 border-t border-neutral-200">
           <h3 className="text-xl font-bold text-neutral-800 flex items-center gap-2">
             <BookOpen size={20} />
@@ -226,7 +235,7 @@ const FeedbackForm = () => {
           </div>
         </div>
 
-        {/* Submission */}
+        {/* Note about review and the submit button. */}
         <div className="flex justify-end items-center gap-4 pt-6 border-t border-neutral-200">
           <div className="flex items-center gap-2 text-sm text-neutral-500">
             <Info size={16} />

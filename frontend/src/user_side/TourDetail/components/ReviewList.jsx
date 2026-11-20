@@ -1,12 +1,17 @@
+// Review list. It renders traveler reviews for a tour, showing a summary
+// rating header and a handful of individual reviews at first.
 import React, { useState, useMemo } from 'react';
 import { Star, User, MoreHorizontal, CheckCircle, ChevronDown } from 'lucide-react';
 import { assetBase } from '../../../shared/api/api';
 
+// Renders the review summary and the list of individual review cards
 const ReviewList = ({ reviews }) => {
+  // Controls whether every review is expanded or only the newest one
   const [showAll, setShowAll] = useState(false);
 
   const API_BASE = import.meta.env.VITE_API_BASE_URL || assetBase;
 
+  // Builds a human friendly label such as Yesterday or 3 weeks ago
   const formatDate = (dateString) => {
     const date = new Date(dateString);
     const now = new Date();
@@ -23,6 +28,7 @@ const ReviewList = ({ reviews }) => {
     });
   };
 
+  // Maps a numeric rating to a semantic text color token
   const getRatingColor = (rating) => {
     if (rating >= 4.5) return 'text-success-600';
     if (rating >= 4) return 'text-lime-600';
@@ -31,6 +37,7 @@ const ReviewList = ({ reviews }) => {
     return 'text-danger-600';
   };
 
+  // Sorts reviews from newest to oldest whenever the source list changes
   const sortedReviews = useMemo(() => {
     if (!reviews) return [];
     return [...reviews].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
@@ -54,7 +61,6 @@ const ReviewList = ({ reviews }) => {
 
   return (
     <div className="space-y-6">
-      {/* Reviews Header */}
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-xl font-medium text-neutral-900">Traveler Reviews</h2>
@@ -71,14 +77,12 @@ const ReviewList = ({ reviews }) => {
         </div>
       </div>
 
-      {/* Reviews Grid */}
       <div className="grid gap-6">
         {reviewsToShow.map((review) => (
           <div 
             key={review._id} 
             className="bg-white rounded-2xl border border-neutral-200 p-6 hover:shadow-lg transition-all duration-300"
           >
-            {/* Review Header */}
             <div className="flex items-start justify-between mb-4">
               <div className="flex items-center gap-3">
                 <div className="relative">
@@ -117,7 +121,6 @@ const ReviewList = ({ reviews }) => {
               </button>
             </div>
 
-            {/* Rating Stars */}
             <div className="flex items-center gap-2 mb-4">
               <div className="flex items-center gap-1">
                 {[...Array(5)].map((_, i) => (
@@ -129,7 +132,6 @@ const ReviewList = ({ reviews }) => {
               </div>
             </div>
 
-            {/* Review Content */}
             <p className="text-neutral-700 leading-relaxed text-[15px] line-clamp-3 hover:line-clamp-none transition-all cursor-pointer">
               {review.comment}
             </p>

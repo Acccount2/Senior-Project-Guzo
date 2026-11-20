@@ -1,15 +1,22 @@
+// Review form. It lets a signed in traveler pick a star rating and write a
+// comment, then submits the review for the given tour.
 import React, { useState } from 'react';
 import { Star, Send, Sparkles } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { reviewsApi } from '../../../shared/api/api';
 
+// Collects a star rating and a comment and posts the review to the API
 const ReviewForm = ({ tourId, onReviewSubmit }) => {
+  // Star rating that will be submitted together with the comment
   const [rating, setRating] = useState(0);
+  // Star rating shown while the pointer hovers over the stars
   const [hoverRating, setHoverRating] = useState(0);
   const [comment, setComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  // Tracks focus on the text area to style its border
   const [focused, setFocused] = useState(false);
 
+  // Human readable label for each possible star value
   const ratingLabels = {
     1: 'Poor',
     2: 'Fair',
@@ -18,6 +25,7 @@ const ReviewForm = ({ tourId, onReviewSubmit }) => {
     5: 'Excellent'
   };
 
+  // Validates the form then creates the review through the API
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (rating === 0) {
@@ -54,7 +62,6 @@ const ReviewForm = ({ tourId, onReviewSubmit }) => {
 
   return (
     <div className="bg-white rounded-2xl border border-neutral-200 p-6 shadow-sm hover:shadow-lg transition-all duration-300">
-      {/* Header */}
       <div className="flex items-center gap-3 mb-6">
         <div className="w-10 h-10 bg-gradient-to-br from-success-500 to-success-600 rounded-full flex items-center justify-center">
           <Sparkles className="w-5 h-5 text-white" />
@@ -66,7 +73,6 @@ const ReviewForm = ({ tourId, onReviewSubmit }) => {
       </div>
 
       <form onSubmit={handleSubmit}>
-        {/* Rating Section */}
         <div className="mb-6">
           <label className="block text-sm font-semibold text-neutral-900 mb-4">
             Overall Rating
@@ -105,7 +111,6 @@ const ReviewForm = ({ tourId, onReviewSubmit }) => {
           </div>
         </div>
 
-        {/* Comment Section */}
         <div className="mb-6">
           <label htmlFor="comment" className="block text-sm font-semibold text-neutral-900 mb-3">
             Your Review
@@ -132,7 +137,6 @@ const ReviewForm = ({ tourId, onReviewSubmit }) => {
           </p>
         </div>
 
-        {/* Submit Button */}
         <button
           type="submit"
           disabled={submitting || rating === 0 || comment.trim().length < 5}
@@ -151,7 +155,6 @@ const ReviewForm = ({ tourId, onReviewSubmit }) => {
           )}
         </button>
 
-        {/* Privacy Note */}
         <p className="text-xs text-neutral-400 text-center mt-4">
           Your review will be publicly visible and help other travelers
         </p>

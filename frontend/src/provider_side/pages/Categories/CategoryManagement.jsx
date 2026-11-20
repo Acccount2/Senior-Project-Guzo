@@ -23,8 +23,11 @@ import {
 } from '../../icons/index';
 import { providerSideApi } from '../../../shared/api/api';
 
+// Category management page for the provider portal.
+// Lists the provider's own categories with search, supports create and edit in
+// a modal, a details view, bulk and single delete, and pagination.
 const CategoryManagement = () => {
-  // State
+  // Core list data plus selection and confirmation toggles
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -33,13 +36,13 @@ const CategoryManagement = () => {
   const [categoryToDelete, setCategoryToDelete] = useState(null);
   const [bulkActionLoading, setBulkActionLoading] = useState(false);
 
-  // Modal states
+  // Controls the form and details modals plus their bound records
   const [showFormModal, setShowFormModal] = useState(false);
   const [showViewModal, setShowViewModal] = useState(false);
   const [editingCategory, setEditingCategory] = useState(null);
   const [viewCategory, setViewCategory] = useState(null);
 
-  // Form state
+  // Values bound to the create and edit form and its submit flag
   const [formData, setFormData] = useState({
     name: '',
     description: '',
@@ -47,12 +50,12 @@ const CategoryManagement = () => {
   });
   const [formLoading, setFormLoading] = useState(false);
 
-  // Pagination
+  // Pagination values sent to the backend query
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [totalItems, setTotalItems] = useState(0);
 
-  // Fetch categories
+  // Refetches the category list whenever the page, page size, or search change
   useEffect(() => {
     fetchCategories();
   }, [currentPage, itemsPerPage, searchTerm]);
@@ -80,7 +83,7 @@ const CategoryManagement = () => {
     }
   };
 
-  // Form Handlers
+  // Opens the form modal in edit mode with a category or in create mode with none
   const handleOpenForm = (category = null) => {
     if (category) {
       setEditingCategory(category);
@@ -96,6 +99,7 @@ const CategoryManagement = () => {
     setShowFormModal(true);
   };
 
+  // Creates a new category or updates the one being edited
   const handleFormSubmit = async (e) => {
     e.preventDefault();
     try {
@@ -117,7 +121,7 @@ const CategoryManagement = () => {
     }
   };
 
-  // Delete
+  // Deletes a single category and refreshes the list
   const handleDeleteCategory = async (id) => {
     try {
       await providerSideApi.categories.delete(id);
@@ -131,7 +135,7 @@ const CategoryManagement = () => {
     }
   };
 
-  // Bulk delete
+  // Deletes every selected category in one batch
   const handleBulkDelete = async () => {
     try {
       setBulkActionLoading(true);
@@ -147,7 +151,7 @@ const CategoryManagement = () => {
     }
   };
 
-  // Selection
+  // Selects every row or clears the selection when all are already selected
   const handleSelectAll = () => {
     if (selectedCategories.length === categories.length) {
       setSelectedCategories([]);
@@ -156,6 +160,7 @@ const CategoryManagement = () => {
     }
   };
 
+  // Adds or removes a single row from the current selection
   const handleSelectCategory = (id) => {
     setSelectedCategories(prev =>
       prev.includes(id)
@@ -168,7 +173,6 @@ const CategoryManagement = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
         <div className="flex items-center justify-between">
           <div>
@@ -247,7 +251,6 @@ const CategoryManagement = () => {
         </TableBody>
       </Table>
 
-      {/* Pagination */}
       {!loading && categories.length > 0 && (
         <TablePagination
           currentPage={currentPage}
@@ -262,7 +265,6 @@ const CategoryManagement = () => {
         />
       )}
 
-      {/* Add/Edit Form Modal */}
       <Modal isOpen={showFormModal} onClose={() => setShowFormModal(false)} title={editingCategory ? 'Edit Category' : 'Add Category'}>
         <form onSubmit={handleFormSubmit} className="space-y-4">
           <Input
@@ -285,7 +287,6 @@ const CategoryManagement = () => {
         </form>
       </Modal>
 
-      {/* View Modal */}
       <Modal isOpen={showViewModal} onClose={() => setShowViewModal(false)} title="Category Details">
         {viewCategory && (
           <div className="space-y-2">
@@ -296,7 +297,6 @@ const CategoryManagement = () => {
         )}
       </Modal>
 
-      {/* Delete Confirmation Modal */}
       <ConfirmationModal
         isOpen={showDeleteConfirm}
         onClose={() => setShowDeleteConfirm(false)}

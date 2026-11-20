@@ -1,3 +1,5 @@
+// Admin location management page for creating, viewing, and deleting geographic locations.
+
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "react-hot-toast";
@@ -35,36 +37,30 @@ import {
 
 import { locationsApi } from "../../../shared/api/api";
 
-/**
- * LocationManagement
- * - CRUD via modal (create/edit in modal)
- * - View details in modal
- * - Bulk delete, export CSV, search/filters, pagination
- * - Matches Location model: { address, region, city, latitude, longitude }
- */
+// Renders the location table with search, filters, stats, and create or edit dialogs.
 const LocationManagement = () => {
-  // Data + loading
+  // List data plus loading flags for the table and the summary cards.
   const [locations, setLocations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [statsLoading, setStatsLoading] = useState(true);
 
-  // Search / filters / selection
+  // Search term and row selection for the table.
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedLocations, setSelectedLocations] = useState([]);
 
-  // Pagination
+  // Paging controls for the table query and the pager component.
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [totalItems, setTotalItems] = useState(0);
 
-  // Stats
+  // Aggregate counters for the summary cards.
   const [stats, setStats] = useState({
     total: 0,
     byRegion: {},
     avgDestinations: 0,
   });
 
-  // Filters panel
+  // Filters panel visibility plus the region and sorting filters.
   const [showFilters, setShowFilters] = useState(false);
   const [filters, setFilters] = useState({
     region: "",
@@ -73,9 +69,9 @@ const LocationManagement = () => {
     sortOrder: "desc",
   });
 
-  // CRUD modals & form data
+  // Create and edit dialog state including the draft form data.
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const [editingLocation, setEditingLocation] = useState(null); // object when editing, null when creating
+  const [editingLocation, setEditingLocation] = useState(null);
   const [formData, setFormData] = useState({
     city: "",
     region: "",
@@ -84,21 +80,22 @@ const LocationManagement = () => {
     longitude: "",
   });
 
+  // Read only view dialog state.
   const [isViewOpen, setIsViewOpen] = useState(false);
   const [viewLocation, setViewLocation] = useState(null);
 
-  // Delete confirmation
+  // Delete confirmation state for both single and bulk deletes.
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [locationToDelete, setLocationToDelete] = useState(null);
   const [bulkActionLoading, setBulkActionLoading] = useState(false);
 
-  // Fetch list & stats
+  // Reload locations and stats whenever paging, search, or filters change.
   useEffect(() => {
     fetchLocations();
     fetchStats();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentPage, itemsPerPage, searchTerm, filters]);
 
+  // Load the location list for the current page using the active filters.
   const fetchLocations = async () => {
     try {
       setLoading(true);
@@ -114,7 +111,6 @@ const LocationManagement = () => {
       if (response.success) {
         const data = response.data || [];
         setLocations(data);
-        // If backend includes total count, prefer that; otherwise approximate
         setTotalItems(response.total || data.length);
       } else {
         setLocations([]);
@@ -131,10 +127,10 @@ const LocationManagement = () => {
     }
   };
 
+  // Compute the summary counters from a large location fetch.
   const fetchStats = async () => {
     try {
       setStatsLoading(true);
-      // Pull more rows for stats if backend supports limit param
       const response = await locationsApi.getAll({ limit: 1000 });
       if (response.success) {
         const data = response.data || [];
@@ -162,7 +158,7 @@ const LocationManagement = () => {
     }
   };
 
-  // Selection helpers
+  // Toggle the header checkbox to select or clear every row.
   const handleSelectAll = () => {
     if (selectedLocations.length === locations.length) {
       setSelectedLocations([]);
@@ -171,13 +167,14 @@ const LocationManagement = () => {
     }
   };
 
+  // Add or remove one row id from the selection.
   const handleSelectLocation = (id) => {
     setSelectedLocations((prev) =>
       prev.includes(id) ? prev.filter((pid) => pid !== id) : [...prev, id]
     );
   };
 
-  // Open Add modal
+  // Open the create dialog with an empty form.
   const openAddModal = () => {
     setEditingLocation(null);
     setFormData({
@@ -190,7 +187,7 @@ const LocationManagement = () => {
     setIsFormOpen(true);
   };
 
-  // Open Edit modal
+  // Open the edit dialog prefilled with the chosen location.
   const openEditModal = (location) => {
     setEditingLocation(location);
     setFormData({
@@ -203,21 +200,19 @@ const LocationManagement = () => {
     setIsFormOpen(true);
   };
 
-  // View modal
+  // Open the read only view dialog for one location.
   const openViewModal = (location) => {
     setViewLocation(location);
     setIsViewOpen(true);
   };
 
-  // Save (create or update)
+  // Validate the form, then create or update the location and refresh the list.
   const handleSaveLocation = async () => {
-    // basic validation
     if (!formData.city || !formData.region) {
       toast.error("Please provide both city and region.");
       return;
     }
 
-    // Convert latitude/longitude to numbers (or omit if blank)
     const payload = {
       city: formData.city,
       region: formData.region,
@@ -266,7 +261,7 @@ const LocationManagement = () => {
     }
   };
 
-  // Delete single
+  // Delete one location then refresh the list and stats.
   const handleDeleteLocation = async (id) => {
     try {
       await locationsApi.delete(id);
@@ -282,7 +277,7 @@ const LocationManagement = () => {
     }
   };
 
-  // Bulk delete
+  // Delete every selected location then refresh the list and stats.
   const handleBulkDelete = async () => {
     if (selectedLocations.length === 0) {
       setShowDeleteConfirm(false);
@@ -305,7 +300,7 @@ const LocationManagement = () => {
     }
   };
 
-  // Export CSV (simple)
+  // Build and download a CSV file from the currently loaded locations.
   const handleExportData = () => {
     if (!locations || locations.length === 0) {
       toast.error("No data to export");
@@ -333,11 +328,11 @@ const LocationManagement = () => {
     window.URL.revokeObjectURL(url);
   };
 
+  // Number of pages derived from the total item count.
   const totalPages = Math.max(1, Math.ceil(totalItems / itemsPerPage));
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-6 flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-neutral-900">Location Management</h1>
@@ -364,7 +359,6 @@ const LocationManagement = () => {
         </div>
       </div>
 
-      {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div className="bg-white rounded-lg p-6 border">
           <div className="text-sm text-neutral-600">Total Locations</div>
@@ -376,11 +370,6 @@ const LocationManagement = () => {
           <div className="text-2xl font-bold">{statsLoading ? "..." : Object.keys(stats.byRegion).length}</div>
         </div>
 
-        {/* <div className="bg-white rounded-lg p-6 border">
-          <div className="text-sm text-neutral-600">Avg Destinations</div>
-          <div className="text-2xl font-bold">{statsLoading ? "..." : stats.avgDestinations}</div>
-        </div> */}
-
         <div className="bg-white rounded-lg p-6 border">
           <div className="text-sm text-neutral-600">Recently Added (7d)</div>
           <div className="text-2xl font-bold">
@@ -389,7 +378,6 @@ const LocationManagement = () => {
         </div>
       </div>
 
-      {/* Filters / Search */}
       <div className="bg-white rounded-lg p-6 border">
         <div className="flex flex-col md:flex-row gap-3 items-center">
           <div className="flex-1">
@@ -439,7 +427,6 @@ const LocationManagement = () => {
         )}
       </div>
 
-      {/* Bulk actions */}
       {selectedLocations.length > 0 && (
         <div className="bg-primary-50 border border-primary-200 rounded-lg p-4">
           <div className="flex items-center justify-between">
@@ -455,7 +442,6 @@ const LocationManagement = () => {
         </div>
       )}
 
-      {/* Table */}
       <Table>
         <TableHeader>
           <TableRow>
@@ -510,7 +496,6 @@ const LocationManagement = () => {
         </TableBody>
       </Table>
 
-      {/* Pagination */}
       {!loading && locations.length > 0 && (
         <TablePagination
           currentPage={currentPage}
@@ -522,7 +507,6 @@ const LocationManagement = () => {
         />
       )}
 
-      {/* Add / Edit Modal */}
       <Modal isOpen={isFormOpen} onClose={() => setIsFormOpen(false)} title={editingLocation ? "Edit Location" : "Add Location"}>
         <div className="space-y-4">
           <Input label="City" value={formData.city} onChange={(e) => setFormData({...formData, city: e.target.value})} />
@@ -544,7 +528,6 @@ const LocationManagement = () => {
         </div>
       </Modal>
 
-      {/* View Modal */}
       <Modal isOpen={isViewOpen} onClose={() => setIsViewOpen(false)} title="Location Details">
         {viewLocation ? (
           <div className="space-y-2">
@@ -558,7 +541,6 @@ const LocationManagement = () => {
         ) : <p>No data</p>}
       </Modal>
 
-      {/* Delete Confirmation (single & bulk) */}
       <ConfirmationModal
         isOpen={showDeleteConfirm}
         onClose={() => { setShowDeleteConfirm(false); setLocationToDelete(null); }}

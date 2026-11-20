@@ -1,48 +1,49 @@
+// Multi step admin form for creating and editing a destination.
+
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { adminDestinationsApi, categoriesApi, locationsApi } from "../../../../shared/api/api";
 import { ArrowLeft, ArrowRight, Check, Camera, MapPin, Calendar, Clock, Star, Tag, DollarSign, Save, Eye, UploadCloud, X } from "lucide-react";
 
+// Ordered wizard steps shown in the sidebar.
 const STEPS = [
   { id: 1, name: "Basic Info", icon: MapPin },
   { id: 2, name: "Location", icon: Tag },
-  // { id: 3, name: "Pricing", icon: DollarSign },
   { id: 3, name: "Features", icon: Star },
   { id: 4, name: "Media", icon: Camera },
   { id: 5, name: "Review", icon: Eye },
 ];
 
+// Renders the destination wizard with basic, location, features, media, and review steps.
 function DestinationForm() {
   const { id } = useParams();
   const navigate = useNavigate();
   const isEditMode = Boolean(id);
 
   const [currentStep, setCurrentStep] = useState(1);
+  // Draft values for the destination being created or edited.
   const [formData, setFormData] = useState({
     name: "",
     description: "",
     shortDescription: "",
-    // images: [],
     region: "",
     category: "",
     location: "",
-    // priceRange: { min: 0, max: 0 },
     features: [],
     highlights: [],
     bestTimeToVisit: "",
-    // duration: "",
-
-    // difficulty: "",
     isActive: true,
   });
 
+  // Image list holding both uploaded files and existing remote images.
   const [images, setImages] = useState([]);
+  // Select options loaded from the API.
   const [categories, setCategories] = useState([]);
   const [locations, setLocations] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  // Fetch categories & locations
+  // Load the category and location options used by the form selects.
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -50,8 +51,8 @@ function DestinationForm() {
           categoriesApi.getAll(),
           locationsApi.getAll(),
         ]);
-      setCategories(catRes.data || []);
-setLocations(locRes.data || []);
+        setCategories(catRes.data || []);
+        setLocations(locRes.data || []);
 
       } catch (err) {
         console.error("Failed to fetch categories/locations:", err);
@@ -60,7 +61,7 @@ setLocations(locRes.data || []);
     fetchData();
   }, []);
 
-  // Fetch existing destination for edit
+  // Populate the form with an existing destination when editing.
   useEffect(() => {
     if (isEditMode) {
       setLoading(true);
@@ -74,12 +75,9 @@ setLocations(locRes.data || []);
             region: d.region || "",
             category: d.category?._id || "",
             location: d.location?._id || "",
-            // priceRange: d.priceRange || { min: 0, max: 0 },
             features: d.features || [],
             highlights: d.highlights || [],
             bestTimeToVisit: d.bestTimeToVisit || "",
-            // duration: d.duration || "",
-            // difficulty: d.difficulty || "",
             isActive: d.isActive ?? true,
           });
           setImages(d.images || []);
@@ -89,40 +87,42 @@ setLocations(locRes.data || []);
     }
   }, [id, isEditMode]);
 
+  // Update a single field in the form data object.
   const handleInputChange = (field, value) => setFormData((prev) => ({ ...prev, [field]: value }));
+  // Move to the next or previous wizard step.
   const nextStep = () => setCurrentStep((prev) => Math.min(prev + 1, STEPS.length));
   const prevStep = () => setCurrentStep((prev) => Math.max(prev - 1, 1));
 
+  // Add newly chosen files to the image list.
   const handleImageUpload = (e) => {
     const files = Array.from(e.target.files);
     setImages((prev) => [...prev, ...files]);
   };
+  // Remove an image from the list by its index.
   const handleRemoveImage = (index) => {
     setImages((prev) => prev.filter((_, i) => i !== index));
   };
 
+  // Validate required fields, build the multipart payload, and submit the destination.
   const handleSubmit = async () => {
     if (!formData.category || !formData.location) {
       setError("Please select a category and a location.");
-      setCurrentStep(2); // Go to the step with the error
+      setCurrentStep(2);
       return;
     }
 
     const payload = new FormData();
 
-    // Append all form data fields
     Object.keys(formData).forEach((key) => {
       if (key !== 'images' && key !== 'features' && key !== 'highlights') {
         if (key === 'category') {
-          payload.append('categories', formData[key]); // Send as 'categories' array
+          payload.append('categories', formData[key]);
         } else {
           payload.append(key, formData[key]);
         }
       }
     });
 
-    // Handle nested or array fields
-    // payload.append('priceRange', JSON.stringify(formData.priceRange));
     payload.append('features', JSON.stringify(formData.features || []));
     payload.append('highlights', JSON.stringify(formData.highlights || []));
 
@@ -154,7 +154,6 @@ setLocations(locRes.data || []);
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-info-50 to-indigo-100">
       <div className="max-w-6xl mx-auto px-6 py-12 grid grid-cols-1 lg:grid-cols-4 gap-8">
-        {/* Sidebar */}
         <aside className="lg:col-span-1 space-y-6">
           <div className="bg-white/80 backdrop-blur-sm rounded-3xl shadow-xl p-6">
             <h2 className="text-lg font-semibold mb-4">Steps</h2>
@@ -187,13 +186,11 @@ setLocations(locRes.data || []);
           </div>
         </aside>
 
-        {/* Form */}
         <div className="lg:col-span-3">
           <div className="bg-white/80 backdrop-blur-sm rounded-3xl shadow-xl p-8 space-y-8">
             {error && <p className="text-danger-500">{error}</p>}
             {loading && <p>Loading...</p>}
 
-            {/* Step 1: Basic Info */}
             {currentStep === 1 && (
               <div className="space-y-6">
                 <h3 className="text-2xl font-bold flex items-center"><MapPin className="w-6 h-6 mr-2 text-info-600" /> Basic Information</h3>
@@ -203,7 +200,6 @@ setLocations(locRes.data || []);
               </div>
             )}
 
-            {/* Step 2: Location */}
             {currentStep === 2 && (
               <div className="space-y-6">
                 <h3 className="text-2xl font-bold flex items-center"><Tag className="w-6 h-6 mr-2 text-purple-600" /> Location</h3>
@@ -213,121 +209,106 @@ setLocations(locRes.data || []);
               </div>
             )}
 
-            {/* Step 3: Pricing */}
-            {/* {currentStep === 3 && (
+            {currentStep === 3 && (
               <div className="space-y-6">
-                <h3 className="text-2xl font-bold flex items-center"><DollarSign className="w-6 h-6 mr-2 text-success-600" /> Pricing</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div><label className="block mb-2 font-semibold">Min Price</label><input type="number" value={formData.priceRange.min} onChange={(e) => handleInputChange("priceRange", { ...formData.priceRange, min: e.target.value })} className="w-full px-4 py-3 border-2 rounded-2xl" /></div>
-                  <div><label className="block mb-2 font-semibold">Max Price</label><input type="number" value={formData.priceRange.max} onChange={(e) => handleInputChange("priceRange", { ...formData.priceRange, max: e.target.value })} className="w-full px-4 py-3 border-2 rounded-2xl" /></div>
+                <h3 className="text-2xl font-bold flex items-center">
+                  <Star className="w-6 h-6 mr-2 text-yellow-600" /> Features
+                </h3>
+
+                <div>
+                  <label className="block mb-2 font-semibold">
+                    Features
+                  </label>
+                  <div className="border-2 rounded-2xl p-3 min-h-[60px]">
+                    <div className="flex flex-wrap gap-2 mb-2">
+                      {formData.features.map((feature, index) => (
+                        <span
+                          key={index}
+                          className="bg-info-100 text-info-800 px-3 py-1 rounded-full text-sm flex items-center"
+                        >
+                          {feature}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const newFeatures = formData.features.filter((_, i) => i !== index);
+                              handleInputChange("features", newFeatures);
+                            }}
+                            className="ml-2 text-info-600 hover:text-info-800"
+                          >
+                            <X size={14} />
+                          </button>
+                        </span>
+                      ))}
+                    </div>
+                    <input
+                      type="text"
+                      placeholder="Type a feature and press Enter or comma"
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ',') {
+                          e.preventDefault();
+                          const value = e.target.value.trim();
+                          if (value && !formData.features.includes(value)) {
+                            handleInputChange("features", [...formData.features, value]);
+                            e.target.value = '';
+                          }
+                        }
+                      }}
+                      className="w-full border-0 focus:ring-0 focus:outline-none"
+                    />
+                  </div>
+                  <p className="text-sm text-neutral-500 mt-1">
+                    Press Enter or comma to add a feature
+                  </p>
+                </div>
+
+                <div>
+                  <label className="block mb-2 font-semibold">
+                    Highlights
+                  </label>
+                  <div className="border-2 rounded-2xl p-3 min-h-[60px]">
+                    <div className="flex flex-wrap gap-2 mb-2">
+                      {formData.highlights.map((highlight, index) => (
+                        <span
+                          key={index}
+                          className="bg-success-100 text-success-800 px-3 py-1 rounded-full text-sm flex items-center"
+                        >
+                          {highlight}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const newHighlights = formData.highlights.filter((_, i) => i !== index);
+                              handleInputChange("highlights", newHighlights);
+                            }}
+                            className="ml-2 text-success-600 hover:text-success-800"
+                          >
+                            <X size={14} />
+                          </button>
+                        </span>
+                      ))}
+                    </div>
+                    <input
+                      type="text"
+                      placeholder="Type a highlight and press Enter or comma"
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ',') {
+                          e.preventDefault();
+                          const value = e.target.value.trim();
+                          if (value && !formData.highlights.includes(value)) {
+                            handleInputChange("highlights", [...formData.highlights, value]);
+                            e.target.value = '';
+                          }
+                        }
+                      }}
+                      className="w-full border-0 focus:ring-0 focus:outline-none"
+                    />
+                  </div>
+                  <p className="text-sm text-neutral-500 mt-1">
+                    Press Enter or comma to add a highlight
+                  </p>
                 </div>
               </div>
-            )} */}
+            )}
 
-            {/* Step 3: Features */}
-            {currentStep === 3 && (
-  <div className="space-y-6">
-    <h3 className="text-2xl font-bold flex items-center">
-      <Star className="w-6 h-6 mr-2 text-yellow-600" /> Features
-    </h3>
-    
-    {/* Tag-based Features Input */}
-    <div>
-      <label className="block mb-2 font-semibold">
-        Features
-      </label>
-      <div className="border-2 rounded-2xl p-3 min-h-[60px]">
-        <div className="flex flex-wrap gap-2 mb-2">
-          {formData.features.map((feature, index) => (
-            <span 
-              key={index}
-              className="bg-info-100 text-info-800 px-3 py-1 rounded-full text-sm flex items-center"
-            >
-              {feature}
-              <button
-                type="button"
-                onClick={() => {
-                  const newFeatures = formData.features.filter((_, i) => i !== index);
-                  handleInputChange("features", newFeatures);
-                }}
-                className="ml-2 text-info-600 hover:text-info-800"
-              >
-                <X size={14} />
-              </button>
-            </span>
-          ))}
-        </div>
-        <input 
-          type="text"
-          placeholder="Type a feature and press Enter or comma"
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ',') {
-              e.preventDefault();
-              const value = e.target.value.trim();
-              if (value && !formData.features.includes(value)) {
-                handleInputChange("features", [...formData.features, value]);
-                e.target.value = '';
-              }
-            }
-          }}
-          className="w-full border-0 focus:ring-0 focus:outline-none"
-        />
-      </div>
-      <p className="text-sm text-neutral-500 mt-1">
-        Press Enter or comma to add a feature
-      </p>
-    </div>
-
-    {/* Tag-based Highlights Input */}
-    <div>
-      <label className="block mb-2 font-semibold">
-        Highlights
-      </label>
-      <div className="border-2 rounded-2xl p-3 min-h-[60px]">
-        <div className="flex flex-wrap gap-2 mb-2">
-          {formData.highlights.map((highlight, index) => (
-            <span 
-              key={index}
-              className="bg-success-100 text-success-800 px-3 py-1 rounded-full text-sm flex items-center"
-            >
-              {highlight}
-              <button
-                type="button"
-                onClick={() => {
-                  const newHighlights = formData.highlights.filter((_, i) => i !== index);
-                  handleInputChange("highlights", newHighlights);
-                }}
-                className="ml-2 text-success-600 hover:text-success-800"
-              >
-                <X size={14} />
-              </button>
-            </span>
-          ))}
-        </div>
-        <input 
-          type="text"
-          placeholder="Type a highlight and press Enter or comma"
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ',') {
-              e.preventDefault();
-              const value = e.target.value.trim();
-              if (value && !formData.highlights.includes(value)) {
-                handleInputChange("highlights", [...formData.highlights, value]);
-                e.target.value = '';
-              }
-            }
-          }}
-          className="w-full border-0 focus:ring-0 focus:outline-none"
-        />
-      </div>
-      <p className="text-sm text-neutral-500 mt-1">
-        Press Enter or comma to add a highlight
-      </p>
-    </div>
-  </div>
-)}
-
-            {/* Step 4: Media */}
             {currentStep === 4 && (
               <div className="space-y-6">
                 <h3 className="text-2xl font-bold flex items-center"><Camera className="w-6 h-6 mr-2 text-pink-600" /> Media</h3>
@@ -352,7 +333,6 @@ setLocations(locRes.data || []);
               </div>
             )}
 
-            {/* Step 5: Review */}
             {currentStep === 5 && (
               <div className="space-y-6">
                 <h3 className="text-2xl font-bold flex items-center"><Eye className="w-6 h-6 mr-2 text-primary-600" /> Review</h3>
@@ -360,7 +340,6 @@ setLocations(locRes.data || []);
                   <p><strong>Name:</strong> {formData.name}</p>
                   <p><strong>Description:</strong> {formData.description}</p>
                   <p><strong>Region:</strong> {formData.region}</p>
-                  {/* <p><strong>Price Range:</strong> {formData.priceRange.min} - {formData.priceRange.max} ETB</p> */}
                   <p><strong>Features:</strong> {formData.features.join(', ')}</p>
                   <p><strong>Highlights:</strong> {formData.highlights.join(', ')}</p>
                   <p><strong>Location:</strong> {locations.find((loc) => loc._id === formData.location)?.city || "N/A"}</p>
@@ -371,7 +350,6 @@ setLocations(locRes.data || []);
             )}
           </div>
 
-          {/* Navigation Buttons */}
           <div className="flex items-center justify-between mt-6">
             {currentStep > 1 && (<button onClick={prevStep} className="flex items-center px-6 py-3 bg-white border-2 border-slate-300 rounded-2xl hover:border-slate-400"><ArrowLeft className="w-4 h-4 mr-2" /> Previous</button>)}
             {currentStep < STEPS.length ? (<button onClick={nextStep} className="ml-auto px-8 py-3 bg-gradient-to-r from-primary-500 to-primary-500 text-white rounded-2xl font-semibold shadow-lg">Next Step <ArrowRight className="w-4 h-4 ml-2" /></button>) : (<button onClick={handleSubmit} className="ml-auto px-8 py-3 bg-gradient-to-r from-primary-500 to-teal-600 text-white rounded-2xl font-semibold shadow-lg"><Save className="w-4 h-4 mr-2" /> {isEditMode ? "Update" : "Create"} Destination</button>)}
