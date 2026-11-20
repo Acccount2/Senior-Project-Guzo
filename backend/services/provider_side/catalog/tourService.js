@@ -10,6 +10,7 @@ export const getOwnTours = async (providerId, query = {}) => {
     limit = 10,
     destination,
     isActive,
+    isFeatured,
     sortBy = 'createdAt',
     sortOrder = 'desc'
   } = query;
@@ -28,6 +29,9 @@ export const getOwnTours = async (providerId, query = {}) => {
   if (typeof isActive !== 'undefined' && isActive !== '') {
     // allow "true"/"false" strings or boolean
     filter.isActive = isActive === 'true' || isActive === true;
+  }
+  if (typeof isFeatured !== 'undefined' && isFeatured !== '') {
+    filter.isFeatured = isFeatured === 'true' || isFeatured === true;
   }
 
   const skip = (Math.max(1, Number(page)) - 1) * Number(limit);
@@ -66,6 +70,10 @@ export const createOwnTour = async (providerId, body = {}, images = []) => {
 // Update tour
 export const updateOwnTour = async (id, providerId, body = {}, newImages = []) => {
   const updates = { ...body };
+
+  // Never allow internal fields to be modified through the update payload
+  delete updates._id;
+  delete updates.provider;
 
   // Only modify images if new files are uploaded or existingImages are sent
   if (newImages.length > 0 || updates.existingImages) {

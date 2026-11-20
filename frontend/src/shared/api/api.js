@@ -818,10 +818,9 @@ export const providerSideApi = {
     update: (id, data) => api.put(`/provider/packages/${id}`, data).then((r) => r.data),
     delete: (id) => api.delete(`/provider/packages/${id}`).then((r) => r.data),
   },
-  testimonials: {
-    getAll: (params = {}) => api.get('/provider/testimonials', { params }).then((r) => r.data),
-    updateStatus: (id, { status }) => api.patch(`/provider/testimonials/${id}/status`, { status }).then((r) => r.data),
-    toggleFeature: (id) => api.patch(`/provider/testimonials/${id}/feature`).then((r) => r.data),
+  bookings: {
+    getAll: (params = {}) => api.get('/provider/bookings', { params }).then((r) => r.data),
+    getBookedPackages: (params = {}) => api.get('/provider/bookings/packages', { params }).then((r) => r.data),
   },
   stats: {
     get: () => api.get('/provider/stats').then((r) => r.data),

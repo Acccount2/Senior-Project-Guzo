@@ -1,42 +1,18 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { MenuIcon, BellIcon, SearchIcon, UserCircleIcon, LogOutIcon } from "../icons/index";
 import { useSidebar } from "../context/SidebarContext";
 import { useAuth } from "../../shared/context/AuthContext";
-import { providerSideApi } from "../../shared/api/api.js";
 
 const ProviderHeader = () => {
   const { toggleSidebar, toggleMobileSidebar } = useSidebar();
   const { user, logout } = useAuth();
   const [showUserDropdown, setShowUserDropdown] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
-  const [pendingFeedback, setPendingFeedback] = useState(0);
 
   const handleLogout = () => {
     logout();
   };
-
-  // Poll pending testimonials count
-  useEffect(() => {
-    let mounted = true;
-    const fetchCount = async () => {
-      try {
-        const res = await providerSideApi.testimonials.getAll({ status: 'pending' });
-        const payload = res?.data ?? res;
-        const list = Array.isArray(payload) ? payload : payload?.data;
-        const count = Array.isArray(list) ? list.length : (payload?.count ?? 0);
-        if (mounted) setPendingFeedback(Number(count) || 0);
-      } catch (_) {
-        // silent fail
-      }
-    };
-    fetchCount();
-    const id = setInterval(fetchCount, 30000);
-    return () => {
-      mounted = false;
-      clearInterval(id);
-    };
-  }, []);
 
   return (
     <header className="bg-white border-b border-neutral-200 px-4 py-3">
@@ -99,11 +75,6 @@ const ProviderHeader = () => {
               className="p-2 text-neutral-500 hover:bg-neutral-100 rounded-lg relative"
             >
               <BellIcon />
-              {pendingFeedback > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 inline-flex items-center justify-center rounded-full bg-danger-600 text-white text-[10px] font-semibold">
-                  {pendingFeedback > 99 ? '99+' : pendingFeedback}
-                </span>
-              )}
             </button>
             
             {showNotifications && (
@@ -112,17 +83,7 @@ const ProviderHeader = () => {
                   <h3 className="text-sm font-semibold text-neutral-900">Notifications</h3>
                 </div>
                 <div className="max-h-64 overflow-y-auto">
-                  <div className="p-3 hover:bg-neutral-50 border-b border-neutral-100 flex items-start gap-3">
-                    <div className="w-2 h-2 mt-1.5 rounded-full bg-danger-500" />
-                    <div className="flex-1">
-                      <p className="text-sm text-neutral-900">Testimonials awaiting review</p>
-                      <p className="text-xs text-neutral-500 mt-1">Pending items: <span className="font-medium text-neutral-700">{pendingFeedback}</span></p>
-                    </div>
-                    <Link to="/provider/testimonials" className="text-xs text-primary-600 hover:text-primary-700 font-medium">Open</Link>
-                  </div>
-                  {pendingFeedback === 0 && (
-                    <div className="p-3 text-sm text-neutral-500">No pending feedback right now.</div>
-                  )}
+                  <div className="p-3 text-sm text-neutral-500">No new notifications.</div>
                 </div>
                 <div className="p-3 border-t border-neutral-200">
                   <Link

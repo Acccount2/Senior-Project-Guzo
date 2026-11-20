@@ -5,7 +5,7 @@ import AppError from '../../../utils/AppError.js';
 // Get all own locations
 export const getOwnLocations = async (req, res) => {
   try {
-    const data = await locationService.getOwnLocations(req.provider._id);
+    const data = await locationService.getOwnLocations(req.provider._id, req.query);
 
     res.json({
       success: true,

@@ -1,13 +1,18 @@
 // services/destinations/packageService.js
 import Package from '../../../models/catalog/Package.js';
+import Tour from '../../../models/catalog/Tour.js';
 import TourDeparture from '../../../models/catalog/TourDeparture.js';
 import AppError from '../../../utils/AppError.js';
 
 // @desc    Get all packages
 export const getAllPackages = async (query = {}) => {
-  const { page = 1, limit = 10, search = '', isActive, isFeatured } = query;
+  const { page = 1, limit = 10, search = '', tour, isActive, isFeatured } = query;
   const filter = {};
   if (search) filter.name = { $regex: search, $options: 'i' };
+  if (tour && tour.trim()) {
+    const matchingTours = await Tour.find({ title: { $regex: tour.trim(), $options: 'i' } }).select('_id');
+    filter.tour = { $in: matchingTours.map(t => t._id) };
+  }
   if (typeof isActive !== 'undefined' && isActive !== '') filter.isActive = isActive === 'true' || isActive === true;
   if (typeof isFeatured !== 'undefined' && isFeatured !== '') filter.isFeatured = isFeatured === 'true' || isFeatured === true;
   const skip = (page - 1) * limit;

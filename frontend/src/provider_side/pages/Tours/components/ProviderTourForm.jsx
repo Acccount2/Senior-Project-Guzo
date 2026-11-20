@@ -132,11 +132,13 @@ const ProviderTourForm = () => {
     setIsSubmitting(true);
     const payload = new FormData();
 
-    Object.keys(data).forEach(key => {
-      if (key !== 'images') {
-        payload.append(key, data[key]);
-      }
-    });
+    // Only send the editable tour fields. Never send internal fields
+    // (e.g. _id, timestamps) that the form was reset with, as they
+    // are immutable and will be rejected on update.
+    payload.append('title', data.title || '');
+    payload.append('description', data.description || '');
+    payload.append('destination', data.destination || '');
+    payload.append('category', data.category || '');
 
     const newFiles = images.filter((img) => img instanceof File);
     newFiles.forEach((file) => {

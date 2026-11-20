@@ -4,8 +4,25 @@ import Destination from '../../../models/catalog/Destination.js';
 import AppError from '../../../utils/AppError.js';
 
 // Get all own locations
-export const getOwnLocations = async (providerId) => {
-  return Location.find({ provider: providerId }).sort({ createdAt: -1 });
+export const getOwnLocations = async (providerId, query = {}) => {
+  const { search, region, sortBy = 'createdAt', sortOrder = 'desc' } = query;
+
+  const filter = { provider: providerId };
+
+  if (region) filter.region = { $regex: region, $options: 'i' };
+
+  if (search) {
+    filter.$or = [
+      { city: { $regex: search, $options: 'i' } },
+      { region: { $regex: search, $options: 'i' } },
+      { address: { $regex: search, $options: 'i' } }
+    ];
+  }
+
+  const sortOptions = {};
+  sortOptions[sortBy] = sortOrder === 'asc' ? 1 : -1;
+
+  return Location.find(filter).sort(sortOptions);
 };
 
 // Get own location by ID

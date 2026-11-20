@@ -53,7 +53,7 @@ import providerLocationRoutes from './routes/provider_side/catalog/locations.js'
 import providerDestinationRoutes from './routes/provider_side/catalog/destinations.js';
 import providerTourRoutes from './routes/provider_side/catalog/tours.js';
 import providerPackageRoutes from './routes/provider_side/catalog/packages.js';
-import providerTestimonialRoutes from './routes/provider_side/engagement/testimonials.js';
+import providerBookingRoutes from './routes/provider_side/bookings/bookings.js';
 import providerStatsRoutes from './routes/provider_side/statistics/stats.js';
 import providerProfileRoutes from './routes/provider_side/profile.js';
 
@@ -158,7 +158,7 @@ app.use('/api/provider/locations', providerLocationRoutes);
 app.use('/api/provider/destinations', providerDestinationRoutes);
 app.use('/api/provider/tours', providerTourRoutes);
 app.use('/api/provider/packages', providerPackageRoutes);
-app.use('/api/provider/testimonials', providerTestimonialRoutes);
+app.use('/api/provider/bookings', providerBookingRoutes);
 app.use('/api/provider/stats', providerStatsRoutes);
 app.use('/api/provider/profile', providerProfileRoutes);
 

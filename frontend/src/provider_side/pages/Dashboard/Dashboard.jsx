@@ -7,7 +7,7 @@ import {
   LayersIcon,
   TagIcon,
   GlobeIcon,
-  StarIcon,
+  CalendarIcon,
 } from '../../icons/index';
 import { providerSideApi } from '../../../shared/api/api';
 
@@ -20,7 +20,7 @@ const Dashboard = () => {
     packages: 0,
     categories: 0,
     locations: 0,
-    testimonials: { total: 0, pending: 0, approved: 0 },
+    bookings: 0,
   });
 
   useEffect(() => {
@@ -37,9 +37,8 @@ const Dashboard = () => {
         const profile = profileRes?.data ?? profileRes ?? {};
         setCompanyName(profile.companyName || '');
 
-        // Stats: counts per resource (testimonials may be a nested object)
+        // Stats: counts per resource
         const data = statsRes?.data ?? statsRes ?? {};
-        const testimonials = data.testimonials;
 
         setCounts({
           destinations: data.destinations ?? 0,
@@ -47,14 +46,7 @@ const Dashboard = () => {
           packages: data.packages ?? 0,
           categories: data.categories ?? 0,
           locations: data.locations ?? 0,
-          testimonials:
-            testimonials && typeof testimonials === 'object'
-              ? {
-                  total: testimonials.total ?? 0,
-                  pending: testimonials.pending ?? 0,
-                  approved: testimonials.approved ?? 0,
-                }
-              : { total: testimonials ?? 0, pending: 0, approved: 0 },
+          bookings: data.bookings ?? 0,
         });
       } catch (error) {
         console.error('Error fetching provider dashboard:', error);
@@ -66,8 +58,6 @@ const Dashboard = () => {
 
     fetchDashboard();
   }, []);
-
-  const { testimonials } = counts;
 
   return (
     <div className="space-y-6">
@@ -117,10 +107,10 @@ const Dashboard = () => {
           trend={0}
         />
         <StatCard
-          title={`Testimonials (${testimonials.pending} pending / ${testimonials.approved} approved)`}
-          value={loading ? '...' : testimonials.total}
-          icon={StarIcon}
-          color="danger"
+          title="Bookings"
+          value={loading ? '...' : counts.bookings}
+          icon={CalendarIcon}
+          color="info"
           trend={0}
         />
       </div>

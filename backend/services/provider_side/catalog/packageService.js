@@ -1,13 +1,26 @@
 // services/provider_side/catalog/packageService.js
 import Package from '../../../models/catalog/Package.js';
+import Tour from '../../../models/catalog/Tour.js';
 import TourDeparture from '../../../models/catalog/TourDeparture.js';
 import AppError from '../../../utils/AppError.js';
 
 // @desc    Get all own packages
 export const getOwnPackages = async (providerId, query = {}) => {
-  const { page = 1, limit = 10, search = '' } = query;
+  const { page = 1, limit = 10, search = '', tour, isActive } = query;
   const filter = { provider: providerId };
-  if (search) filter.name = { $regex: search, $options: 'i' };
+  if (search) {
+    filter.$or = [
+      { name: { $regex: search, $options: 'i' } },
+      { description: { $regex: search, $options: 'i' } }
+    ];
+  }
+  if (tour && tour.trim()) {
+    const matchingTours = await Tour.find({ title: { $regex: tour.trim(), $options: 'i' } }).select('_id');
+    filter.tour = { $in: matchingTours.map(t => t._id) };
+  }
+  if (typeof isActive !== 'undefined' && isActive !== '') {
+    filter.isActive = isActive === 'true' || isActive === true;
+  }
   const skip = (page - 1) * limit;
   const [packages, total, totalActive] = await Promise.all([
     Package.find(filter)

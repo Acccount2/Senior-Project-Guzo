@@ -15,7 +15,7 @@ import TourManagement from './pages/Tours/TourManagement.jsx';
 import ProviderTourForm from './pages/Tours/components/ProviderTourForm.jsx';
 import PackageManagement from './pages/Packages/PackageManagement.jsx';
 import PackageForm from './pages/Packages/components/PackageForm.jsx';
-import TestimonialManagement from './pages/Testimonials/TestimonialManagement.jsx';
+import BookingManagement from './pages/Bookings/BookingManagement.jsx';
 
 const ProviderRouter = () => {
   return (
@@ -131,11 +131,11 @@ const ProviderRouter = () => {
         </ProtectedProviderRoute>
       } />
 
-      {/* Testimonial Management */}
-      <Route path="/testimonials" element={
+      {/* Bookings */}
+      <Route path="/bookings" element={
         <ProtectedProviderRoute>
           <ProviderLayout>
-            <TestimonialManagement />
+            <BookingManagement />
           </ProviderLayout>
         </ProtectedProviderRoute>
       } />

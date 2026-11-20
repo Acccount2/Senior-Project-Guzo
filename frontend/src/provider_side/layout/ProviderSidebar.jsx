@@ -5,7 +5,7 @@ import {
   MapPinIcon,
   RouteIcon,
   PackageIcon,
-  MessageIcon,
+  CalendarIcon,
   ChevronDownIcon,
   HorizontaLDots,
 } from "../icons/index";
@@ -45,9 +45,9 @@ const navItems = [
     ],
   },
   {
-    icon: <MessageIcon />,
-    name: "Testimonials",
-    path: "/provider/testimonials",
+    icon: <CalendarIcon />,
+    name: "Bookings",
+    path: "/provider/bookings",
   },
 ];
 

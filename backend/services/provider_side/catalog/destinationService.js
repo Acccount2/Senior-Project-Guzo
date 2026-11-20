@@ -10,6 +10,8 @@ export const getOwnDestinations = async (providerId, query = {}) => {
     category,
     region,
     search,
+    isActive,
+    isFeatured,
     sortBy = 'createdAt',
     sortOrder = 'desc'
   } = query;
@@ -19,8 +21,20 @@ export const getOwnDestinations = async (providerId, query = {}) => {
   if (category) filter.categories = { $in: [category] };
   if (region) filter.region = new RegExp(region, 'i');
 
+  if (typeof isActive !== 'undefined' && isActive !== '') {
+    filter.isActive = isActive === 'true' || isActive === true;
+  }
+
+  if (typeof isFeatured !== 'undefined' && isFeatured !== '') {
+    filter.isFeatured = isFeatured === 'true' || isFeatured === true;
+  }
+
   if (search) {
-    filter.$text = { $search: search };
+    filter.$or = [
+      { name: { $regex: search, $options: 'i' } },
+      { description: { $regex: search, $options: 'i' } },
+      { tags: { $regex: search, $options: 'i' } }
+    ];
   }
 
   const sortOptions = {};

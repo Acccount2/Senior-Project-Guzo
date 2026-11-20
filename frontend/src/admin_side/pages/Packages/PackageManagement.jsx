@@ -112,9 +112,8 @@ const PackageManagement = () => {
   };
 
   const handleFilterChange = (newFilters) => {
-  setFilters(newFilters);
-  setCurrentPage(1);
-  fetchPackages();
+    setFilters(newFilters);
+    setCurrentPage(1);
   };
 
   const handleDelete = async (id) => {
