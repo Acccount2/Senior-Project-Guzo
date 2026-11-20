@@ -1,3 +1,7 @@
+// Route module for admin cultural heritage management.
+// Mounted under /api/admin and serves the cultural heritage endpoints.
+// Every handler requires an authenticated admin and several accept image uploads.
+
 import express from "express";
 import CulturalHeritage from "../../../models/heritage/CulturalHeritage.js";
 import { protect, restrictTo } from "../../../middleware/auth.js";
@@ -5,10 +9,10 @@ import uploadHeritage from "../../../middleware/uploadHeritage.js";
 
 const router = express.Router();
 
-// Middleware for all admin routes
+// Guard every route in this file with the admin check
 router.use(protect, restrictTo("admin"));
 
-// GET cultural heritage item by ID (admin)
+// Read a single cultural heritage item by its identifier
 router.get("/:id", async (req, res) => {
   try {
     const culturalHeritage = await CulturalHeritage.findById(req.params.id);
@@ -21,11 +25,12 @@ router.get("/:id", async (req, res) => {
   }
 });
 
-// POST create new cultural heritage item (admin)
+// Create a cultural heritage item. Uploaded images are mapped to stored urls
+// and the json fields are parsed from the multipart body.
 router.post("/", uploadHeritage.array("images", 10), async (req, res) => {
   try {
     const images = req.files ? req.files.map(file => ({
-      url: file.path, // Use the path from Cloudinary
+      url: file.path, // Cloudinary url for the uploaded file
       caption: req.body.imageCaptions ? req.body.imageCaptions[file.filename] : ""
     })) : [];
 
@@ -46,13 +51,10 @@ router.post("/", uploadHeritage.array("images", 10), async (req, res) => {
   }
 });
 
-// PUT update cultural heritage item (admin)
+// Update a cultural heritage item. The body is json so only text and data
+// fields are written while the uploaded files are not processed here.
 router.put("/:id", uploadHeritage.array("images", 10), async (req, res) => {
-  // Since the frontend sends JSON for updates, we don't need uploadHeritage middleware here
-  // If you want to support image uploads on update, it requires a more complex flow.
-  // For now, we assume updates are for text/data fields.
   try {
-    // The body is already parsed as JSON because of express.json() middleware
     const updates = req.body;
 
     const culturalHeritage = await CulturalHeritage.findByIdAndUpdate(
@@ -71,7 +73,7 @@ router.put("/:id", uploadHeritage.array("images", 10), async (req, res) => {
   }
 });
 
-// DELETE cultural heritage item (admin)
+// Remove a cultural heritage item by its identifier
 router.delete("/:id", async (req, res) => {
   try {
     const culturalHeritage = await CulturalHeritage.findByIdAndDelete(req.params.id);
@@ -84,7 +86,7 @@ router.delete("/:id", async (req, res) => {
   }
 });
 
-// PATCH toggle publish status (admin)
+// Flip the published flag of a cultural heritage item
 router.patch("/:id/publish", async (req, res) => {
   try {
     const culturalHeritage = await CulturalHeritage.findById(req.params.id);
@@ -104,7 +106,7 @@ router.patch("/:id/publish", async (req, res) => {
   }
 });
 
-// PATCH toggle featured status (admin)
+// Flip the featured flag of a cultural heritage item
 router.patch("/:id/feature", async (req, res) => {
   try {
     const culturalHeritage = await CulturalHeritage.findById(req.params.id);

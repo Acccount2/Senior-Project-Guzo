@@ -1,8 +1,11 @@
-// services/destinations/adminDestinationsService.js
+// Admin destination service.
+// Handles destination management for the admin panel such as paginated listing,
+// featured ordering, creation, updates, deletion and lookup by name.
 import Destination from '../../../models/catalog/Destination.js';
 import AppError from '../../../utils/AppError.js';
 
-// Get all destinations (admin sees all, including inactive)
+// Return a paginated destination list with optional filters, search and sorting.
+// Admin callers receive all records including the inactive ones.
 export const getAdminDestinations = async (query = {}) => {
   const {
     page = 1,
@@ -21,11 +24,13 @@ export const getAdminDestinations = async (query = {}) => {
 
   const filter = {};
 
+  // Translate each provided option into a Mongo query condition.
   if (category) filter.categories = { $in: [category] };
   if (region) filter.region = new RegExp(region, 'i');
   if (typeof isActive !== 'undefined' && isActive !== '') filter.isActive = isActive === 'true' || isActive === true;
   if (typeof isFeatured !== 'undefined' && isFeatured !== '') filter.isFeatured = isFeatured === 'true' || isFeatured === true;
 
+  // Apply a case insensitive text search across the main text fields.
   if (search) {
     const regex = new RegExp(search, 'i');
     filter.$or = [
@@ -39,6 +44,7 @@ export const getAdminDestinations = async (query = {}) => {
   const sortOptions = {};
   sortOptions[sortBy] = sortOrder === 'asc' ? 1 : -1;
 
+  // Convert the page and limit into a skip offset for the query.
   const skip = (parseInt(page) - 1) * parseInt(limit);
 
   const destinations = await Destination.find(filter)
@@ -64,7 +70,7 @@ export const getAdminDestinations = async (query = {}) => {
   };
 };
 
-// Get featured destinations
+// Return the active featured destinations ordered by their featured rank.
 export const getFeaturedDestinations = async (query = {}) => {
   const { limit = 6 } = query;
 
@@ -80,7 +86,8 @@ export const getFeaturedDestinations = async (query = {}) => {
   return featuredDestinations;
 };
 
-// Get single destination by ID (admin)
+// Return one destination by id with its categories and location populated.
+// Throws an AppError when the destination is missing.
 export const getAdminDestinationById = async (id) => {
   const destination = await Destination.findById(id)
     .populate('categories', 'name description icon')
@@ -91,10 +98,11 @@ export const getAdminDestinationById = async (id) => {
   return destination;
 };
 
-// Create a new destination (admin/provider)
+// Create a destination from the request body plus any uploaded images.
+// Stringified form fields such as priceRange and features are parsed back into objects.
 export const createAdminDestination = async (body = {}, images = []) => {
   const destinationData = { ...body, images };
-  // Parse stringified fields from FormData
+  // FormData sends nested objects as strings so parse them before saving.
   if (body.priceRange) destinationData.priceRange = JSON.parse(body.priceRange);
   if (body.features) destinationData.features = JSON.parse(body.features);
 
@@ -108,14 +116,16 @@ export const createAdminDestination = async (body = {}, images = []) => {
   return populatedDestination;
 };
 
-// Update a destination (admin/provider)
+// Update a destination and rebuild its image list from the kept and newly uploaded files.
+// Throws an AppError when the destination is missing.
 export const updateAdminDestination = async (id, body = {}, newImages = []) => {
   const updates = { ...body };
 
-  // Handle existing images sent from the frontend
+  // Merge the images the client chose to keep with the freshly uploaded ones.
   const existingImages = updates.existingImages ? JSON.parse(updates.existingImages) : [];
   updates.images = [...existingImages, ...newImages];
-  delete updates.existingImages; // Clean up payload
+  // Drop the helper field so it is not persisted on the document.
+  delete updates.existingImages;
 
   if (updates.priceRange) updates.priceRange = JSON.parse(updates.priceRange);
   if (updates.features) updates.features = JSON.parse(updates.features);
@@ -133,16 +143,16 @@ export const updateAdminDestination = async (id, body = {}, newImages = []) => {
   return destination;
 };
 
-// Toggle featured status
+// Flip the featured flag of a destination and adjust its featured order.
+// Throws an AppError when the destination is missing.
 export const toggleFeaturedDestination = async (id) => {
   const destination = await Destination.findById(id);
 
   if (!destination) throw new AppError('Destination not found', 404);
 
-  // Toggle featured status
   destination.isFeatured = !destination.isFeatured;
 
-  // If featuring, set order to highest + 1, otherwise reset to 0
+  // Newly featured items go to the end of the list while unfeatured ones reset to zero.
   if (destination.isFeatured) {
     const highestFeatured = await Destination.findOne({ isFeatured: true })
       .sort({ featuredOrder: -1 });
@@ -160,7 +170,7 @@ export const toggleFeaturedDestination = async (id) => {
   return { destination: populatedDestination, isFeatured: destination.isFeatured };
 };
 
-// Update featured order
+// Persist the featured order for each destination supplied in the payload.
 export const updateFeaturedOrder = async (destinations = []) => {
   const updatePromises = destinations.map(({ id, featuredOrder }) =>
     Destination.findByIdAndUpdate(id, { featuredOrder }, { new: true })
@@ -169,7 +179,8 @@ export const updateFeaturedOrder = async (destinations = []) => {
   await Promise.all(updatePromises);
 };
 
-// Delete a destination (admin/provider)
+// Delete a destination by id.
+// Throws an AppError when the destination is missing.
 export const deleteAdminDestination = async (id) => {
   const destination = await Destination.findByIdAndDelete(id);
 
@@ -178,7 +189,7 @@ export const deleteAdminDestination = async (id) => {
   return destination;
 };
 
-// Search destination by name
+// Return the first destination whose name matches the supplied term.
 export const searchDestinationByName = async (query = {}) => {
   const { name } = query;
   return Destination.findOne({

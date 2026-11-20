@@ -1,14 +1,17 @@
+// Tours screen. It fetches tour packages from the API and renders a searchable,
+// filterable and paginated grid. Provider options are merged from the API
+// response and from the providers discovered inside the loaded tours.
 import React, { useEffect, useState, useMemo } from "react";
 import { assetBase } from "../../shared/api/api";
 import { useNavigate } from "react-router-dom";
 import { toursApi, destinationsApi } from "../../shared/api/api";
-import { 
-  Search, 
-  Filter, 
-  MapPin, 
-  Calendar, 
-  Users, 
-  Star, 
+import {
+  Search,
+  Filter,
+  MapPin,
+  Calendar,
+  Users,
+  Star,
   Clock,
   DollarSign,
   ArrowRight,
@@ -17,7 +20,7 @@ import {
   ChevronUp
 } from "lucide-react";
 
-// Extract a comparable number of days from a free-form duration value
+// Converts a free form duration value into a comparable number of days
 const parseDurationDays = (value) => {
   if (value == null) return Infinity;
   if (typeof value === "number") return value;
@@ -48,7 +51,7 @@ const Tours = () => {
   const [itemsPerPage] = useState(12);
   const API_BASE = import.meta.env.VITE_API_BASE_URL || assetBase;
 
-  // Merge providers from API with ones derivable from tours/packages
+  // Gathers unique providers found inside the loaded tours and their packages
   const providersFromTours = useMemo(() => {
     const map = new Map();
     (tours || []).forEach((tour) => {
@@ -70,8 +73,8 @@ const Tours = () => {
     return Array.from(map.values());
   }, [tours]);
 
+  // Blends providers returned by the API with the ones derived from tours
   const providerOptions = useMemo(() => {
-    // Normalize API providers
     const apiList = (providers || []).map((p) => ({
       _id: p?._id || p?.id,
       name: p?.name || p?.companyName || p?.displayName || 'Unnamed Provider'
@@ -83,6 +86,7 @@ const Tours = () => {
     return Array.from(map.values());
   }, [providers, providersFromTours]);
 
+  // Duration choices offered inside the filter panel
   const durationOptions = [
     { value: "", label: "Any Duration" },
     { value: "1-3", label: "1-3 Days" },
@@ -91,6 +95,7 @@ const Tours = () => {
     { value: "15+", label: "15+ Days" }
   ];
 
+  // Sorting choices offered inside the sort dropdown
   const sortOptions = [
     { value: "featured", label: "Featured" },
     { value: "price-low", label: "Price: Low to High" },
@@ -99,6 +104,7 @@ const Tours = () => {
     { value: "rating", label: "Rating" }
   ];
 
+  // Loads tours matching the currently selected filters from the API
   const fetchTours = async () => {
     setLoading(true);
     try {
@@ -124,6 +130,7 @@ const Tours = () => {
     }
   };
 
+  // Loads destinations and the first batch of tours once when the screen mounts
   useEffect(() => {
     const fetchDestinations = async () => {
       try {
@@ -139,15 +146,17 @@ const Tours = () => {
     fetchTours();
   }, []);
 
+  // Reloads tours whenever a primary filter changes
   useEffect(() => {
     fetchTours();
   }, [selectedDestination, selectedProvider, minPrice, maxPrice]);
 
-  // Reset to the first page whenever the visible result set changes
+  // Resets the page number whenever the visible result set changes
   useEffect(() => {
     setCurrentPage(1);
   }, [selectedDestination, selectedProvider, minPrice, maxPrice, search, duration, sortBy]);
 
+  // Clears every filter back to its default value
   const clearFilters = () => {
     setSelectedDestination("");
     setSelectedProvider("");
@@ -159,13 +168,13 @@ const Tours = () => {
 
   const hasActiveFilters = selectedDestination || selectedProvider || search || minPrice || maxPrice || duration;
 
-  // Sort and paginate tours
+  // Applies provider, duration and text filters then sorts the packages
   const processedTours = useMemo(() => {
-    let pairs = tours.flatMap(tour => 
+    let pairs = tours.flatMap(tour =>
       (tour.packages || []).map(pkg => ({ tour, pkg }))
     );
 
-    // Client-side provider filter fallback (covers multiple backend shapes)
+    // Provider filter fallback that tolerates several backend shapes
     if (selectedProvider) {
       pairs = pairs.filter(({ tour, pkg }) => {
         const tid = tour?.provider?._id || tour?.providerId || tour?.provider || tour?.provider_id;
@@ -179,7 +188,7 @@ const Tours = () => {
       });
     }
 
-    // Client-side duration filtering
+    // Duration filter that understands ranges, day tokens and plain numbers
     if (duration) {
       const parseRange = (val) => {
         if (!val) return null;
@@ -200,13 +209,12 @@ const Tours = () => {
       const sel = parseRange(duration);
       pairs = pairs.filter(({ pkg }) => {
         const raw = pkg?.duration;
-        if (raw == null) return false; // exclude unknowns when filtering by duration
+        if (raw == null) return false;
         if (typeof raw === 'number') {
           const v = raw;
           return sel ? (v >= sel.min && v <= sel.max) : true;
         }
         const text = String(raw);
-        // Explicit range like 4-7
         const rangeMatch = text.match(/(\d+)\s*-\s*(\d+)/);
         if (rangeMatch) {
           const a = parseInt(rangeMatch[1], 10);
@@ -217,7 +225,6 @@ const Tours = () => {
           }
         }
 
-        // Pattern like 7D6N or 7d, pick the first number before D/d or before 'day'
         const dayTokenMatch = text.match(/(\d+)\s*(d|day)/i) || text.match(/(\d+)\s*D/i);
         if (dayTokenMatch) {
           const days = parseInt(dayTokenMatch[1], 10);
@@ -226,7 +233,6 @@ const Tours = () => {
           }
         }
 
-        // Fallback: take the first number as days
         const firstNum = (text.match(/\d+/) || [null])[0];
         if (firstNum) {
           const days = parseInt(firstNum, 10);
@@ -235,12 +241,11 @@ const Tours = () => {
           }
         }
 
-        // No parsable number; exclude when filtering by duration
         return false;
       });
     }
 
-    // Client-side text search across tour, package, destination and provider
+    // Text search across tour, package, destination and provider fields
     if (search && search.trim()) {
       const query = search.trim().toLowerCase();
       pairs = pairs.filter(({ tour, pkg }) => {
@@ -264,7 +269,7 @@ const Tours = () => {
       });
     }
 
-    // Apply sorting
+    // Applies the chosen sort order to the filtered pairs
     switch (sortBy) {
       case "price-low":
         pairs.sort((a, b) => (a.pkg.price || 0) - (b.pkg.price || 0));
@@ -282,26 +287,27 @@ const Tours = () => {
         pairs.sort((a, b) => (b.tour.isFeatured ? 1 : 0) - (a.tour.isFeatured ? 1 : 0));
         break;
       default:
-        // Featured order (keep original)
         break;
     }
 
     return pairs;
   }, [tours, sortBy, selectedProvider, duration, search]);
 
-  // Pagination
+  // Slices the processed list down to the page that should be shown
   const totalPages = Math.ceil(processedTours.length / itemsPerPage);
   const paginatedTours = processedTours.slice(
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
   );
 
+  // Picks a primary image for a tour and falls back to a default photo
   const getImageUrl = (tour) => {
     const primaryImage = tour.images?.find((img) => img.isPrimary) || tour.images?.[0];
     let imageUrl = primaryImage?.url || tour.imageUrl || "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1200&q=80";
     return imageUrl?.startsWith("http") ? imageUrl : `${API_BASE}${imageUrl}`;
   };
 
+  // Formats a numeric price as Ethiopian currency
   const formatPrice = (price) => {
     if (!price) return 'Contact for price';
     return new Intl.NumberFormat('en-US', {
@@ -311,6 +317,7 @@ const Tours = () => {
     }).format(price);
   };
 
+  // Renders a compact star icon together with the tour rating
   const getRatingStars = (rating) => {
     if (!rating) return null;
     return (
@@ -323,9 +330,8 @@ const Tours = () => {
 
   return (
     <div className="min-h-screen bg-neutral-50">
-      {/* Enhanced Header */}
       <div className="relative h-96 bg-gradient-to-br from-success-900 via-success-700 to-success-300">
-        <div 
+        <div
           className="absolute inset-0 bg-cover bg-center opacity-20"
           style={{ backgroundImage: "url('https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=2070&q=80')" }}
         />
@@ -341,10 +347,8 @@ const Tours = () => {
         </div>
       </div>
 
-      {/* Search and Filter Section */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-16 relative z-20">
         <div className="bg-white rounded-2xl shadow-2xl p-6 mb-8">
-          {/* Main Search */}
           <div className="relative mb-6">
             <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-neutral-400 w-5 h-5" />
             <input
@@ -356,7 +360,6 @@ const Tours = () => {
             />
           </div>
 
-          {/* Filter Controls */}
           <div className="flex flex-wrap items-center gap-4">
             <button
               onClick={() => setShowFilters(!showFilters)}
@@ -394,7 +397,6 @@ const Tours = () => {
             )}
           </div>
 
-          {/* Expandable Filters */}
           {showFilters && (
             <div className="mt-6 p-4 bg-neutral-50 rounded-xl border border-neutral-200">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -488,7 +490,6 @@ const Tours = () => {
         </div>
       </div>
 
-      {/* Results Summary */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center">
           <p className="text-neutral-600 mb-4 sm:mb-0">
@@ -511,7 +512,6 @@ const Tours = () => {
         </div>
       </div>
 
-      {/* Tours Grid */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         {loading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -545,94 +545,89 @@ const Tours = () => {
 
                   return (
                     <div
-                    key={pkg._id}
-                    className="group bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden border border-neutral-100"
-                  >
-                    {/* Image Section */}
-                    <div className="relative h-48 overflow-hidden">
-                      <img
-                        src={imageUrl}
-                        alt={tour.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                      />
-                      <div className="absolute top-3 left-3">
-                        {tour.destination && (
-                          <span className="bg-white/90 backdrop-blur-sm text-neutral-900 px-2 py-1 rounded-md text-xs font-medium flex items-center">
-                            <MapPin className="w-3 h-3 mr-1" />
-                            {tour.destination.name}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Content Section - Matching Image Layout */}
-                    <div className="p-6">
-                      <div className="mb-3">
-                        {tour.subtitle && (
-                          <p className="text-xs text-info-600 font-semibold uppercase tracking-wide mb-1">
-                            {tour.subtitle}
-                          </p>
-                        )}
-                        <h3 className="text-lg font-bold text-neutral-900 mb-1">
-                          {pkg.name}
-                        </h3>
-                        {(tour?.provider?.name || pkg?.provider?.name || tour?.providerName || pkg?.providerName) && (
-                          <p className="text-xs text-neutral-500 mb-2">
-                            By {tour?.provider?.name || pkg?.provider?.name || tour?.providerName || pkg?.providerName}
-                          </p>
-                        )}
-                        <p className="text-neutral-600 text-sm leading-relaxed line-clamp-2">
-                          {tour.description || "We offer more than just a journey that promises to help find future dreams and relationships."}
-                        </p>
-                      </div>
-
-                      {/* Meta Information */}
-                      <div className="flex items-center justify-between mb-4">
-                        <div className="flex items-center space-x-3 text-xs text-neutral-500">
-                          {pkg.duration && (
-                            <span className="flex items-center">
-                              <Clock className="w-3 h-3 mr-1" />
-                              {pkg.duration}
-                            </span>
-                          )}
-                          {hasDepartures && (
-                            <span className="flex items-center">
-                              <Calendar className="w-3 h-3 mr-1" />
-                              {pkg.departures.length} dates
+                      key={pkg._id}
+                      className="group bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden border border-neutral-100"
+                    >
+                      <div className="relative h-48 overflow-hidden">
+                        <img
+                          src={imageUrl}
+                          alt={tour.title}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        />
+                        <div className="absolute top-3 left-3">
+                          {tour.destination && (
+                            <span className="bg-white/90 backdrop-blur-sm text-neutral-900 px-2 py-1 rounded-md text-xs font-medium flex items-center">
+                              <MapPin className="w-3 h-3 mr-1" />
+                              {tour.destination.name}
                             </span>
                           )}
                         </div>
-                        {getRatingStars(tour.rating)}
                       </div>
 
-                      {/* Price and CTA */}
-                      <div className="flex items-center justify-between border-t border-neutral-100 pt-4">
-                        <div>
-                          <span className="text-xl font-bold text-neutral-900">
-                            {formatPrice(pkg.price)}
-                          </span>
-                          {pkg.originalPrice && pkg.originalPrice > pkg.price && (
-                            <span className="text-sm text-neutral-500 line-through ml-2">
-                              {formatPrice(pkg.originalPrice)}
-                            </span>
+                      <div className="p-6">
+                        <div className="mb-3">
+                          {tour.subtitle && (
+                            <p className="text-xs text-info-600 font-semibold uppercase tracking-wide mb-1">
+                              {tour.subtitle}
+                            </p>
                           )}
+                          <h3 className="text-lg font-bold text-neutral-900 mb-1">
+                            {pkg.name}
+                          </h3>
+                          {(tour?.provider?.name || pkg?.provider?.name || tour?.providerName || pkg?.providerName) && (
+                            <p className="text-xs text-neutral-500 mb-2">
+                              By {tour?.provider?.name || pkg?.provider?.name || tour?.providerName || pkg?.providerName}
+                            </p>
+                          )}
+                          <p className="text-neutral-600 text-sm leading-relaxed line-clamp-2">
+                            {tour.description || "We offer more than just a journey that promises to help find future dreams and relationships."}
+                          </p>
                         </div>
-                        <button
-                          onClick={() => navigate(`/destinations/tours/${tour._id}?packageId=${pkg._id}`)}
-                          className="flex items-center space-x-1 text-success-600 hover:text-success-900 font-semibold text-sm group/btn"
-                        >
-                          <span>Learn More</span>
-                          <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-0.5 transition-transform" />
-                        </button>
+
+                        <div className="flex items-center justify-between mb-4">
+                          <div className="flex items-center space-x-3 text-xs text-neutral-500">
+                            {pkg.duration && (
+                              <span className="flex items-center">
+                                <Clock className="w-3 h-3 mr-1" />
+                                {pkg.duration}
+                              </span>
+                            )}
+                            {hasDepartures && (
+                              <span className="flex items-center">
+                                <Calendar className="w-3 h-3 mr-1" />
+                                {pkg.departures.length} dates
+                              </span>
+                            )}
+                          </div>
+                          {getRatingStars(tour.rating)}
+                        </div>
+
+                        <div className="flex items-center justify-between border-t border-neutral-100 pt-4">
+                          <div>
+                            <span className="text-xl font-bold text-neutral-900">
+                              {formatPrice(pkg.price)}
+                            </span>
+                            {pkg.originalPrice && pkg.originalPrice > pkg.price && (
+                              <span className="text-sm text-neutral-500 line-through ml-2">
+                                {formatPrice(pkg.originalPrice)}
+                              </span>
+                            )}
+                          </div>
+                          <button
+                            onClick={() => navigate(`/destinations/tours/${tour._id}?packageId=${pkg._id}`)}
+                            className="flex items-center space-x-1 text-success-600 hover:text-success-900 font-semibold text-sm group/btn"
+                          >
+                            <span>Learn More</span>
+                            <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-0.5 transition-transform" />
+                          </button>
+                        </div>
                       </div>
                     </div>
-                  </div>
                   );
                 })
               )}
             </div>
 
-            {/* Pagination */}
             {totalPages > 1 && (
               <div className="flex justify-center items-center space-x-2 mt-12">
                 <button
@@ -642,21 +637,20 @@ const Tours = () => {
                 >
                   Previous
                 </button>
-                
+
                 {[...Array(totalPages)].map((_, i) => (
                   <button
                     key={i + 1}
                     onClick={() => setCurrentPage(i + 1)}
-                    className={`px-4 py-2 rounded-lg ${
-                      currentPage === i + 1
-                        ? 'bg-success-600 text-white'
-                        : 'border border-neutral-300 hover:bg-neutral-50'
-                    }`}
+                    className={`px-4 py-2 rounded-lg ${currentPage === i + 1
+                      ? 'bg-success-600 text-white'
+                      : 'border border-neutral-300 hover:bg-neutral-50'
+                      }`}
                   >
                     {i + 1}
                   </button>
                 ))}
-                
+
                 <button
                   onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
                   disabled={currentPage === totalPages}

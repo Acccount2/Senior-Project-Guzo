@@ -1,9 +1,11 @@
-// services/destinations/locationService.js
+// Location service.
+// Handles creation, update and deletion of location records with a safety
+// check that blocks deleting a location still used by destinations.
 import Location from '../../../models/catalog/Location.js';
 import Destination from '../../../models/catalog/Destination.js';
 import AppError from '../../../utils/AppError.js';
 
-// Create new location
+// Create a location from the supplied payload and return the saved document.
 export const createLocation = async (payload) => {
   const location = new Location(payload);
   await location.save();
@@ -11,7 +13,8 @@ export const createLocation = async (payload) => {
   return location;
 };
 
-// Update location
+// Update a location by id and return the updated document.
+// Throws an AppError when the location is missing.
 export const updateLocation = async (id, payload) => {
   const location = await Location.findByIdAndUpdate(
     id,
@@ -26,9 +29,10 @@ export const updateLocation = async (id, payload) => {
   return location;
 };
 
-// Delete location
+// Delete a location by id after confirming no destination still references it.
+// Throws an AppError when the location is in use or missing.
 export const deleteLocation = async (id) => {
-  // Check if location has destinations
+  // Block the delete while linked destinations exist.
   const destinationCount = await Destination.countDocuments({
     location: id
   });

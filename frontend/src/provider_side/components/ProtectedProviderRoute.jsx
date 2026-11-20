@@ -1,12 +1,17 @@
+// Guards provider pages. It waits for the auth state to settle, redirects
+// visitors who are not signed in, and blocks users whose role cannot access the
+// provider portal.
+
 import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../shared/context/AuthContext';
 
+// Wraps children and only renders them for authenticated providers or admins.
 const ProtectedProviderRoute = ({ children, fallback = null }) => {
   const { user, isLoading } = useAuth();
   const location = useLocation();
 
-  // Show loading state while checking authentication
+  // Show a spinner while the auth state is still loading.
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-neutral-50">
@@ -18,19 +23,19 @@ const ProtectedProviderRoute = ({ children, fallback = null }) => {
     );
   }
 
-  // Check if user is authenticated
+  // Send guests to the login screen and remember where they came from.
   if (!user) {
     return <Navigate to="/auth" state={{ from: location }} replace />;
   }
 
-  // Only providers (and admins for convenience) may access the provider portal
+  // Only providers and admins may enter the provider portal.
   const hasRequiredRole = () => {
     const userRole = user.role?.toLowerCase();
     return userRole === 'provider' || userRole === 'admin';
   };
 
   if (!hasRequiredRole()) {
-    // Show fallback component or the Access Denied screen
+    // Render the provided fallback or a built in access denied screen.
     return fallback || (
       <div className="min-h-screen flex items-center justify-center bg-neutral-50">
         <div className="text-center">

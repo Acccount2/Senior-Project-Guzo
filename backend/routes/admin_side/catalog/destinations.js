@@ -1,3 +1,6 @@
+// Route module for admin destination writes.
+// Mounted at /api/destinations and uses the shared destination controller.
+
 import express from 'express';
 import {
   createDestination,
@@ -7,6 +10,7 @@ import {
 
 const router = express.Router();
 
+// Write routes for destinations
 router.post('/create', createDestination);
 router.put('/:id', updateDestination);
 router.delete('/:id', deleteDestination);

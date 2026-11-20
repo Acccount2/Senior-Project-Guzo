@@ -1,3 +1,6 @@
+// Destinations listing screen. It shows a parallax hero, a filter bar and a
+// paginated grid of destinations loaded from the destinations API together
+// with a categories filter and a travel tips sidebar.
 import React from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { destinationsApi, categoriesApi } from "../../shared/api/api";
@@ -7,17 +10,17 @@ import LoadingSpinner from "../../shared/ui/LoadingSpinner";
 import ErrorMessage from "../../shared/ui/ErrorMessage";
 import { Link, useNavigate } from "react-router-dom";
 import { overlay } from "../../shared/theme/colors.js";
-import { 
-  Search, 
-  Filter, 
-  MapPin, 
-  Calendar, 
-  ArrowRight, 
-  Sparkles, 
-  X, 
-  Users, 
-  Clock, 
-  DollarSign, 
+import {
+  Search,
+  Filter,
+  MapPin,
+  Calendar,
+  ArrowRight,
+  Sparkles,
+  X,
+  Users,
+  Clock,
+  DollarSign,
   Star,
   Phone,
   Mail,
@@ -26,7 +29,7 @@ import {
   Heart
 } from "lucide-react";
 
-// Modern Parallax Hero Component
+// Hero banner whose background and text drift as the user scrolls
 const ParallaxHero = ({ title }) => {
   const ref = React.useRef(null);
   const { scrollYProgress } = useScroll({
@@ -44,7 +47,7 @@ const ParallaxHero = ({ title }) => {
       >
         <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/30 to-black/50" />
       </motion.div>
-      
+
       <div className="absolute inset-0 flex items-center justify-center">
         <div className="text-center text-white px-4 max-w-4xl mx-auto">
           <motion.div
@@ -56,7 +59,7 @@ const ParallaxHero = ({ title }) => {
             <Sparkles size={16} />
             Discover Ethiopia's Hidden Gems
           </motion.div>
-          
+
           <motion.h1
             className="text-5xl md:text-7xl font-bold mb-6 tracking-tight"
             initial={{ opacity: 0, y: 40 }}
@@ -65,7 +68,7 @@ const ParallaxHero = ({ title }) => {
           >
             <span className="text-success-400">Guzo</span>
           </motion.h1>
-          
+
           <motion.p
             className="text-xl md:text-2xl font-light mb-8 leading-relaxed text-white/90"
             initial={{ opacity: 0, y: 30 }}
@@ -74,7 +77,7 @@ const ParallaxHero = ({ title }) => {
           >
             Journey through ancient lands, vibrant cultures, and breathtaking landscapes
           </motion.p>
-          
+
           <motion.div
             className="w-24 h-1 bg-success-400 mx-auto"
             initial={{ scaleX: 0 }}
@@ -84,7 +87,6 @@ const ParallaxHero = ({ title }) => {
         </div>
       </div>
 
-      {/* Scroll indicator */}
       <motion.div
         className="absolute bottom-8 left-1/2 transform -translate-x-1/2"
         initial={{ opacity: 0, y: 20 }}
@@ -118,23 +120,25 @@ const Destinations = () => {
     hasPrevPage: false,
   });
 
+  // Query filters that drive the destinations request
   const [filters, setFilters] = React.useState({
     page: 1,
     limit: 12,
     sortBy: "createdAt",
     sortOrder: "desc",
     categoryId: null,
-    priceRange: "all", 
+    priceRange: "all",
     search: "",
   });
 
+  // Extra sidebar filter fields that are not part of the API query
   const [sidebarFilters, setSidebarFilters] = React.useState({
     tourSearch: "",
     destination: "",
     date: "",
   });
 
-  // Fetch destinations with improved search logic
+  // Loads destinations for the current filters and stores the pagination info
   const fetchDestinations = async () => {
     try {
       setLoading(true);
@@ -142,10 +146,9 @@ const Destinations = () => {
 
       let queryFilters = { ...filters };
 
-      // Handle search with partial matching
       if (filters.search && filters.search.trim() !== "") {
         queryFilters.search = filters.search.trim();
-        queryFilters.searchType = "partial"; // Add this to indicate partial matching
+        queryFilters.searchType = "partial";
       }
 
       if (filters.priceRange !== "all") {
@@ -169,7 +172,7 @@ const Destinations = () => {
     }
   };
 
-  // Fetch categories
+  // Loads the category list used by the category filter dropdown
   const fetchCategories = async () => {
     try {
       const response = await categoriesApi.getAll();
@@ -179,32 +182,36 @@ const Destinations = () => {
     }
   };
 
+  // Reloads destinations whenever any filter changes
   React.useEffect(() => {
     fetchDestinations();
   }, [filters]);
 
+  // Loads categories once when the screen mounts
   React.useEffect(() => {
     fetchCategories();
   }, []);
 
+  // Maps the chosen sort option to the matching filter values
   const handleSortChange = (sortOption) => {
     if (sortOption === "date") setFilters({ ...filters, sortBy: "createdAt", sortOrder: "desc", page: 1 });
     else if (sortOption === "name") setFilters({ ...filters, sortBy: "name", sortOrder: "asc", page: 1 });
     else if (sortOption === "popular") setFilters({ ...filters, sortBy: "ratingAvg", sortOrder: "desc", page: 1 });
   };
 
+  // Updates the category filter and returns to the first page
   const handleCategoryChange = (categoryId) => {
     setFilters({ ...filters, categoryId, page: 1 });
   };
 
+  // Moves to the requested page and scrolls back to the top
   const handlePageChange = (page) => {
     setFilters((prev) => ({ ...prev, page }));
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  // Improved search handler with better UX
+  // Updates the search filter and keeps the first page
   const handleSearchChange = (value) => {
-    // If value is empty, clear the search and show all destinations
     if (!value.trim()) {
       const { search, ...rest } = filters;
       setFilters({ ...rest, page: 1 });
@@ -213,7 +220,7 @@ const Destinations = () => {
     }
   };
 
-  // Clear all filters
+  // Resets every filter and the search box back to their defaults
   const clearAllFilters = () => {
     setFilters({
       page: 1,
@@ -231,10 +238,9 @@ const Destinations = () => {
     });
   };
 
-  // Check if any filters are active
   const hasActiveFilters = filters.search || filters.categoryId;
 
-  // Map the active sort back to the dropdown value
+  // Recovers the dropdown value from the active sort filters
   const sortValue =
     filters.sortBy === "name" ? "name" : filters.sortBy === "ratingAvg" ? "popular" : "date";
 
@@ -251,14 +257,12 @@ const Destinations = () => {
     <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-white">
       <ParallaxHero title="Explore With Us" />
 
-      {/* Modern Filters Bar */}
       <motion.div
         className="bg-white/90 backdrop-blur-xl shadow-2xl -mt-16 mx-auto max-w-6xl rounded-3xl p-6 flex flex-wrap justify-between items-center gap-4 z-10 relative border border-white/20"
         initial={{ opacity: 0, y: 40 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.3, duration: 0.6 }}
       >
-        {/* Search Input */}
         <div className="relative flex-1 min-w-[280px]">
           <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-neutral-400" size={20} />
           <input
@@ -277,8 +281,8 @@ const Destinations = () => {
             </button>
           )}
         </div>
- <div className="flex items-center gap-4">
-          {/* Category Filter */}
+
+        <div className="flex items-center gap-4">
           <div className="relative">
             <select
               value={filters.categoryId || ""}
@@ -295,7 +299,6 @@ const Destinations = () => {
             <Filter className="absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-none text-neutral-400" size={16} />
           </div>
 
-       {/* Sort Options */}
           <div className="relative">
             <select
               value={sortValue}
@@ -309,7 +312,6 @@ const Destinations = () => {
             <TrendingUp className="absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-none text-neutral-400" size={16} />
           </div>
 
-          {/* Clear Filters Button */}
           {hasActiveFilters && (
             <motion.button
               whileHover={{ scale: 1.02 }}
@@ -320,15 +322,12 @@ const Destinations = () => {
               <X size={16} />
               Clear Filters
             </motion.button>
-    )}
+          )}
         </div>
       </motion.div>
 
-      {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-16 grid grid-cols-1 lg:grid-cols-4 gap-8 items-start">
-        {/* Destinations List */}
         <div className="lg:col-span-3">
-          {/* Active Filters Display */}
           {hasActiveFilters && (
             <motion.div
               initial={{ opacity: 0, y: -10 }}
@@ -360,7 +359,7 @@ const Destinations = () => {
               <LoadingSpinner text="Discovering Ethiopian treasures..." />
             </div>
           )}
-          
+
           {!loading && destinations.length > 0 && (
             <>
               <motion.div
@@ -383,7 +382,7 @@ const Destinations = () => {
                   </motion.div>
                 ))}
               </motion.div>
-              
+
               {pagination.totalPages > 1 && (
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
@@ -396,7 +395,7 @@ const Destinations = () => {
               )}
             </>
           )}
-          
+
           {!loading && destinations.length === 0 && (
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -408,7 +407,7 @@ const Destinations = () => {
               </div>
               <h3 className="text-2xl font-bold text-neutral-900 mb-3">No Destinations Found</h3>
               <p className="text-neutral-600 max-w-md mb-6">
-                {hasActiveFilters 
+                {hasActiveFilters
                   ? "No destinations match your current filters. Try adjusting your search criteria."
                   : "No destinations available at the moment. Please check back later."
                 }
@@ -425,7 +424,6 @@ const Destinations = () => {
           )}
         </div>
 
-        {/* Enhanced Glassmorphic Sidebar */}
         <motion.aside
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
@@ -440,11 +438,8 @@ const Destinations = () => {
             <h3 className="text-2xl font-bold bg-gradient-to-r from-success-600 to-primary-600 bg-clip-text text-transparent mb-3">
               Travel Tips
             </h3>
-            {/* <p className="text-neutral-700 text-sm">Build a smart plan in minutes</p> */}
           </div>
-          
 
-          {/* Travel Essentials */}
           <div className="mb-8 rounded-2xl bg-white/50 border border-white/30 p-4">
             <h4 className="text-sm font-normal text-neutral-900 mb-3">Travel Essentials</h4>
             <ul className="space-y-2 text-sm text-neutral-700">
@@ -459,7 +454,6 @@ const Destinations = () => {
             </ul>
           </div>
 
-          {/* Local Insights */}
           <div className="mb-8 rounded-2xl bg-gradient-to-br from-primary-50 to-white/70 border border-primary-100 p-4">
             <h4 className="text-sm font-semibold text-primary-800 mb-2">Local Insights</h4>
             <ul className="space-y-2 text-xs text-neutral-700">
@@ -468,7 +462,6 @@ const Destinations = () => {
             </ul>
           </div>
 
-          {/* Support */}
           <div className="mb-8 rounded-2xl bg-white/50 border border-white/30 p-4">
             <h4 className="text-sm font-semibold text-neutral-900 mb-3">Need Help?</h4>
             <div className="flex flex-col gap-2 text-xs text-neutral-700">
@@ -484,7 +477,6 @@ const Destinations = () => {
             </div>
           </div>
 
-          {/* CTA Button */}
           <motion.button
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}

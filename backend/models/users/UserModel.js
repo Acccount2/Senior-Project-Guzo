@@ -1,6 +1,12 @@
+// This file defines the User model, the main account record for the platform.
+// It holds profile and role information, hashes the password before a save,
+// and exposes helpers for password comparison, a display name, and a safe
+// JSON shape that never exposes the stored password.
+
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 
+// Schema that describes a user account and its preferences.
 const userSchema = new mongoose.Schema({
   avatar: { type: String, default: null },
   firstName: { type: String, required: true, trim: true, maxlength: 50 },
@@ -31,10 +37,10 @@ const userSchema = new mongoose.Schema({
   },
 }, { timestamps: true });
 
-// Index for role
+// Index that speeds up lookups that filter users by role.
 userSchema.index({ role: 1 });
 
-// Hash password before saving
+// Hook that hashes a changed password with bcrypt before the document saves.
 userSchema.pre("save", async function(next) {
   if (!this.isModified("password")) return next();
   const salt = await bcrypt.genSalt(12);
@@ -42,17 +48,17 @@ userSchema.pre("save", async function(next) {
   next();
 });
 
-// Compare password
+// Method that checks a plain password candidate against the stored hash.
 userSchema.methods.comparePassword = async function(candidatePassword) {
   return await bcrypt.compare(candidatePassword, this.password);
 };
 
-// Virtual fullName
+// Virtual field that combines the first and last name for display.
 userSchema.virtual("fullName").get(function() {
   return `${this.firstName} ${this.lastName}`;
 });
 
-// Transform output
+// Method that strips the password before the user is sent to a client.
 userSchema.methods.toJSON = function() {
   const user = this.toObject();
   delete user.password;

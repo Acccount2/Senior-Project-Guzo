@@ -1,7 +1,12 @@
+// Location controller for the user side catalogue.
+// It exposes handlers for listing all locations and for fetching a single
+// location together with its weather and points of interest. The heavy work is
+// delegated to the location service.
+
 import * as locationService from '../../../services/user_side/catalog/locationService.js';
 import AppError from '../../../utils/AppError.js';
 
-// Get all locations
+// Return every location, optionally shaped by the provided query parameters.
 export const getLocations = async (req, res) => {
   try {
     const data = await locationService.getLocations(req.query);
@@ -18,7 +23,8 @@ export const getLocations = async (req, res) => {
     });
   }
 };
-// Get location by ID (with weather + POIs)
+
+// Return a single location enriched with its weather and points of interest.
 export const getLocationById = async (req, res) => {
   try {
     const data = await locationService.getLocationById(req.params.id);

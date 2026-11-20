@@ -1,16 +1,17 @@
+// Provider reporting service.
+// Builds the package and booking report shown to tour providers and admins.
 import Package from '../../../models/catalog/Package.js';
 import TourProvider from '../../../models/catalog/TourProvider.js';
 import AppError from '../../../utils/AppError.js';
 
-// Fetch the packages (with their bookings) visible to the given user.
-// Providers only see their own packages; admins see all packages.
+// Return the packages visible to the given user together with their bookings.
+// Providers are limited to their own packages while admins receive every package.
 export const getMyPackagesWithBookings = async (user) => {
   const matchCondition = {};
 
-  // If the user is a provider, only show their packages.
-  // If the user is an admin, the match condition remains empty to fetch all packages.
+  // Providers must resolve their profile first while admins match every package.
   if (user.role === 'provider') {
-    // 1. Find the provider profile for the logged-in user
+    // Look up the provider profile linked to the logged in user.
     const provider = await TourProvider.findOne({ user: user.id });
 
     if (!provider) {
@@ -19,12 +20,12 @@ export const getMyPackagesWithBookings = async (user) => {
     matchCondition.provider = provider._id;
   }
 
-  // 2. Use an aggregation pipeline to fetch packages and their corresponding bookings
+  // Aggregate packages together with the bookings that belong to their departures.
   const packagesWithBookings = await Package.aggregate([
-    // Step 1: Match packages for the provider
+    // Restrict the pipeline to the packages the user may see.
     { $match: matchCondition },
 
-    // Step 2: Lookup bookings associated with the package's departures
+    // Join the departures that belong to each package.
     {
       $lookup: {
         from: "tourdepartures",
@@ -33,6 +34,7 @@ export const getMyPackagesWithBookings = async (user) => {
         as: "departures",
       },
     },
+    // Join the bookings that reference those departures.
     {
       $lookup: {
         from: "bookings",
@@ -42,10 +44,10 @@ export const getMyPackagesWithBookings = async (user) => {
       },
     },
 
-    // Step 3: Unwind bookings to process each one
+    // Flatten the bookings so each one can be processed on its own.
     { $unwind: { path: "$bookings", preserveNullAndEmptyArrays: true } },
 
-    // Step 4: Populate departure details for each booking
+    // Attach the departure details for each booking.
     {
       $lookup: {
         from: "tourdepartures",
@@ -61,7 +63,7 @@ export const getMyPackagesWithBookings = async (user) => {
       },
     },
 
-    // Step 5: Group back to the package level
+    // Group the rows back to one document per package.
     {
       $group: {
         _id: "$_id",
@@ -70,11 +72,11 @@ export const getMyPackagesWithBookings = async (user) => {
         duration: { $first: "$duration" },
         bookings: {
           $push: {
-            // Only push valid booking objects, not empty placeholders
+            // Keep real bookings only and drop the empty placeholders.
             $cond: [
               { $ne: ["$bookings._id", undefined] },
               {
-                // Reshape the booking object
+                // Reshape the booking into the public report shape.
                 _id: "$bookings._id",
                 name: "$bookings.name",
                 email: "$bookings.email",
@@ -84,10 +86,10 @@ export const getMyPackagesWithBookings = async (user) => {
                 status: "$bookings.status",
                 tx_ref: "$bookings.tx_ref",
                 createdAt: "$bookings.createdAt",
-                // Add the populated departure object
+                // Include the populated departure details.
                 departure: "$bookings.departureDetails",
               },
-              "$REMOVE", // Exclude from the array if no booking._id
+              "$REMOVE",
             ],
           },
         },

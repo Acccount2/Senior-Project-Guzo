@@ -1,8 +1,15 @@
-// itineraryController.js - COMPLETE FIXED VERSION
+// Itinerary controller for the user side trip module.
+// It exposes handlers that cover the full itinerary lifecycle, including
+// listing user itineraries, browsing tours and activities, creating and
+// updating itineraries, managing destinations, activities and packages inside
+// individual days, toggling public sharing and generating a plan. All handlers
+// delegate the real work to the itinerary service and translate AppError
+// instances into HTTP responses.
+
 import * as itineraryService from '../../../services/user_side/trip/itineraryService.js';
 import AppError from '../../../utils/AppError.js';
 
-// Get all user itineraries
+// Return the itineraries that belong to the authenticated user.
 export const getUserItineraries = async (req, res) => {
   try {
     const data = await itineraryService.getUserItineraries(req.user.id, req.query);
@@ -15,7 +22,7 @@ export const getUserItineraries = async (req, res) => {
   }
 };
 
-// Get all tours for itinerary building
+// Return the tours that can be used when building an itinerary.
 export const getTours = async (req, res) => {
   try {
     const { tours, total } = await itineraryService.getTours(req.query);
@@ -33,7 +40,7 @@ export const getTours = async (req, res) => {
   }
 };
 
-// Get suggested activities for a destination
+// Return suggested activities for the destination in the route parameters.
 export const getSuggestedActivities = async (req, res) => {
   try {
     const { destinationId } = req.params;
@@ -56,10 +63,10 @@ export const getSuggestedActivities = async (req, res) => {
   }
 };
 
-// Get user itineraries (alias for getUserItineraries)
+// Alias that exposes the user itinerary list under a shorter name.
 export const getItineraries = getUserItineraries;
 
-// Get single itinerary
+// Return a single itinerary owned by the authenticated user.
 export const getItineraryById = async (req, res) => {
   try {
     const data = await itineraryService.getItineraryById(req.user.id, req.params.id);
@@ -72,10 +79,10 @@ export const getItineraryById = async (req, res) => {
   }
 };
 
-// Get itinerary by ID (alias for getItineraryById)
+// Alias that exposes the single itinerary lookup under a shorter name.
 export const getItinerary = getItineraryById;
 
-// Get public itinerary by shareId
+// Return a public itinerary using its share identifier.
 export const getPublicItineraryByShareId = async (req, res) => {
   try {
     const { shareId } = req.params;
@@ -90,7 +97,7 @@ export const getPublicItineraryByShareId = async (req, res) => {
   }
 };
 
-// Create new itinerary
+// Create a new itinerary owned by the authenticated user.
 export const createItinerary = async (req, res) => {
   try {
     const data = await itineraryService.createItinerary(req.user.id, req.body);
@@ -103,7 +110,7 @@ export const createItinerary = async (req, res) => {
   }
 };
 
-// Add destination
+// Add a destination to an existing itinerary.
 export const addDestination = async (req, res) => {
   try {
     const { destinationId } = req.body;
@@ -117,7 +124,7 @@ export const addDestination = async (req, res) => {
   }
 };
 
-// Add activity to specific day
+// Add an activity to a specific day of an itinerary.
 export const addActivityToDay = async (req, res) => {
   try {
     const { itineraryId, dayNumber } = req.params;
@@ -143,7 +150,7 @@ export const addActivityToDay = async (req, res) => {
   }
 };
 
-// Add package to a specific day
+// Add a package to a specific day of an itinerary.
 export const addPackageToDay = async (req, res) => {
   try {
     const { itineraryId, dayNumber } = req.params;
@@ -161,7 +168,7 @@ export const addPackageToDay = async (req, res) => {
   }
 };
 
-// Create a new activity
+// Create a reusable activity record.
 export const createActivity = async (req, res) => {
   try {
     const data = await itineraryService.createActivity(req.body);
@@ -175,10 +182,10 @@ export const createActivity = async (req, res) => {
   }
 };
 
-// Update itinerary name
+// Update the fields of an existing itinerary.
 export const updateItinerary = async (req, res) => {
   try {
-    // The form now sends all fields for an update, not just the name.
+    // The client sends the complete set of fields for the update.
     const data = await itineraryService.updateItinerary(req.user.id, req.params.id, req.body);
     res.json({ success: true, data, message: 'Itinerary updated' });
   } catch (error) {
@@ -189,11 +196,11 @@ export const updateItinerary = async (req, res) => {
   }
 };
 
-// New controller to update a single activity
+// Update a single activity inside a specific day of an itinerary.
 export const updateActivityInDay = async (req, res) => {
   try {
     const { itineraryId, dayNumber, activityId } = req.params;
-    const updates = req.body; // e.g., { name: 'New Name', cost: 150 }
+    const updates = req.body;
     const userId = req.user.id;
 
     const data = await itineraryService.updateActivityInDay(userId, itineraryId, dayNumber, activityId, updates);
@@ -209,7 +216,7 @@ export const updateActivityInDay = async (req, res) => {
   }
 };
 
-// Update day schedule
+// Replace the schedule of a specific day in an itinerary.
 export const updateDaySchedule = async (req, res) => {
   try {
     const { itineraryId, dayNumber } = req.params;
@@ -234,7 +241,7 @@ export const updateDaySchedule = async (req, res) => {
   }
 };
 
-// Toggle itinerary sharing
+// Toggle the public sharing state of an itinerary and return its share identifier.
 export const toggleItinerarySharing = async (req, res) => {
   try {
     const { id } = req.params;
@@ -258,7 +265,7 @@ export const toggleItinerarySharing = async (req, res) => {
   }
 };
 
-// Remove destination
+// Remove a destination from an itinerary.
 export const removeDestination = async (req, res) => {
   try {
     const { destinationId } = req.body;
@@ -272,7 +279,7 @@ export const removeDestination = async (req, res) => {
   }
 };
 
-// Delete itinerary
+// Delete an itinerary owned by the authenticated user.
 export const deleteItinerary = async (req, res) => {
   try {
     await itineraryService.deleteItinerary(req.user.id, req.params.id);
@@ -285,7 +292,7 @@ export const deleteItinerary = async (req, res) => {
   }
 };
 
-// Remove activity from a specific day
+// Remove an activity from a specific day of an itinerary.
 export const removeActivityFromDay = async (req, res) => {
   try {
     const { itineraryId, dayNumber, activityId } = req.params;
@@ -302,7 +309,7 @@ export const removeActivityFromDay = async (req, res) => {
   }
 };
 
-// Remove package from a specific day
+// Remove a package from a specific day of an itinerary.
 export const removePackageFromDay = async (req, res) => {
   try {
     const { itineraryId, dayNumber, packageId } = req.params;
@@ -319,11 +326,11 @@ export const removePackageFromDay = async (req, res) => {
   }
 };
 
-// Simplified itinerary generation
+// Generate a complete itinerary for the identifier in the route parameters.
 export const generateItinerary = async (req, res) => {
   const userId = req.user.id;
   const { id } = req.params;
-  const { smart } = req.query; // New query param to trigger smart generation
+  const { smart } = req.query;
 
   try {
     const itinerary = await itineraryService.generateItinerary(userId, id, smart);

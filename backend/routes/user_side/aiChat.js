@@ -1,3 +1,7 @@
+// Route module for the Guzo AI travel assistant.
+// It exposes one authenticated endpoint that relays chat messages to Gemini
+// and keeps the conversation history sent to the model valid.
+
 import express from 'express';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { authenticate } from '../../middleware/auth.js';
@@ -15,10 +19,12 @@ const SYSTEM_INSTRUCTION = `You are the Guzo AI assistant for a travel website f
 - Cultural heritage content available on this site.
 If a question is not related to Ethiopia or this website’s travel offerings, politely refuse in one short sentence and suggest asking about Ethiopia travel or our tours/packages.`;
 
-// --- Gemini AI Initialization (lazy) ---
+// Lazy Gemini client holders. The client and model are created on first use so
+// that a missing API key does not crash the server during startup.
 let _genAI = null;
 let _model = null;
 
+// Build and cache the Gemini model, or return null when no API key is set.
 const getModel = () => {
   if (_model) return _model;
   const key = process.env.GEMINI_API_KEY;
@@ -31,19 +37,15 @@ const getModel = () => {
   return _model;
 };
 
-/**
- * Sanitizes the chat history to ensure it alternates between 'user' and 'model' roles.
- * It starts with the last valid message and works backwards, keeping the longest valid chain.
- * @param {Array<Object>} history - The raw chat history from the client.
- * @returns {Array<Object>} A sanitized history array with alternating roles.
- */
+// Clean the incoming chat history so roles alternate between user and model,
+// starting from the most recent valid message.
 const sanitizeHistory = (history) => {
   if (!Array.isArray(history) || history.length === 0) {
     return [];
   }
 
   const sanitized = [];
-  // Find the last message with a valid role and start from there (avoid findLastIndex for Node compatibility)
+  // Walk backwards to find the last message that has a valid role.
   let lastValidIndex = -1;
   for (let i = history.length - 1; i >= 0; i--) {
     const role = history[i]?.role;
@@ -56,7 +58,7 @@ const sanitizeHistory = (history) => {
   if (lastValidIndex === -1) return [];
 
   let expectedRole = history[lastValidIndex].role === 'user' ? 'model' : 'user';
-  // Normalize parts/text for Gemini SDK: ensure parts: [{ text }]
+  // Normalize every message so it carries a role and a single text part.
   const normalize = (msg) => {
     const text = Array.isArray(msg.parts) && msg.parts[0]?.text ? msg.parts[0].text : (msg.text ?? '');
     return { role: msg.role, parts: [{ text: String(text) }] };
@@ -69,18 +71,17 @@ const sanitizeHistory = (history) => {
       expectedRole = expectedRole === 'user' ? 'model' : 'user';
     }
   }
-  // Cap to latest 10 turns to avoid long histories
-  const MAX_TURNS = 10; // each turn ~2 messages
+  // Keep only the latest turns so the history does not grow without bound.
+  const MAX_TURNS = 10; // Each turn holds about two messages
   let trimmed = sanitized.slice(-MAX_TURNS * 2);
-  // Ensure the first message is from the user, as required by Gemini
+  // Drop leading model turns because Gemini expects the history to start with a user turn.
   while (trimmed.length && trimmed[0].role !== 'user') {
     trimmed.shift();
   }
   return trimmed;
 };
 
-// --- Chat Route ---
-
+// Chat endpoint that accepts a user message plus prior history and returns a reply.
 router.post(
   '/chat',
   authenticate,
@@ -105,7 +106,7 @@ router.post(
       const { message, history } = req.body;
       const cleanHistory = sanitizeHistory(history);
 
-      // Start a chat session with the provided history
+      // Open a chat session seeded with the cleaned history.
       const chat = model.startChat({
         history: cleanHistory,
         generationConfig: {
@@ -125,7 +126,7 @@ router.post(
 
       res.json({ reply: text });
     } catch (error) {
-      // Log richer error info for debugging
+      // Capture provider details to help debug failed requests.
       const status = error?.status || error?.response?.status;
       const data = error?.response?.data || error?.message || error;
       console.error('Error with Gemini chat:', { status, data });

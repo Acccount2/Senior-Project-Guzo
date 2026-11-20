@@ -1,4 +1,7 @@
-// services/authService.js
+// Authentication and user account service.
+// It handles profile reads and updates, favorite management, password changes,
+// the email verified registration flow and the login and password reset flows.
+
 import jwt from 'jsonwebtoken';
 import crypto from 'crypto';
 import User from '../../../models/users/UserModel.js';
@@ -7,7 +10,10 @@ import Booking from '../../../models/bookings/Booking.js';
 import sendEmail, { sendVerificationEmail } from '../../../utils/emailService.js';
 import AppError from '../../../utils/AppError.js';
 
-// Get current user profile
+// Returns the signed in user profile enriched with stats and cleaned favorites.
+// It counts the tours the user already visited through paid past bookings,
+// removes dangling favorite references and adds favorite counters.
+// Throws an AppError when the user is missing or inactive.
 export const getProfile = async (userId) => {
   const user = await User.findById(userId)
     .populate({
@@ -25,7 +31,7 @@ export const getProfile = async (userId) => {
       populate: { path: 'destination', select: 'name' }
     });
 
-  // Calculate visited places count
+  // Count the distinct tours the user already visited from paid past bookings
   const now = new Date();
   const visitedBookings = await Booking.find({
     user: userId,
@@ -50,11 +56,11 @@ export const getProfile = async (userId) => {
   });
   const visitedPlacesCount = visitedTours.size;
 
-  // Add visitedPlacesCount to the user object before sending
+  // Attach the visited places count to the response object
   const userObject = user.toObject();
   userObject.visitedPlacesCount = visitedPlacesCount;
 
-  // Sanitize favorites: remove dangling/null entries and compute counts
+  // Remove dangling favorite entries and compute the favorite counters
   if (!userObject.preferences) userObject.preferences = {};
   const prefs = userObject.preferences;
   const cleanedFavoriteDestinations = (prefs.favoriteDestinations || []).filter(d => d && d._id && d.name);
@@ -67,7 +73,7 @@ export const getProfile = async (userId) => {
     total: cleanedFavoriteDestinations.length + cleanedFavoriteTours.length
   };
 
-  // Add a check to ensure the user is active, consistent with the login logic
+  // Reject the request when the account is missing or inactive to mirror the login rules
   if (!user || !user.isActive) {
     throw new AppError('User is not active or not found.', 401);
   }
@@ -75,11 +81,11 @@ export const getProfile = async (userId) => {
   return userObject;
 };
 
-// Add destination to favorites
+// Adds a destination to the user favorites when it is not already saved.
 export const addToFavorites = async (userId, destinationId) => {
   const user = await User.findById(userId);
 
-  // Initialize preferences and favoriteDestinations if they don't exist
+  // Ensure the preferences and favorite list containers exist
   if (!user.preferences) {
     user.preferences = {};
   }
@@ -93,11 +99,11 @@ export const addToFavorites = async (userId, destinationId) => {
   }
 };
 
-// Add tour to favorites
+// Adds a tour to the user favorites when it is not already saved.
 export const addTourToFavorites = async (userId, tourId) => {
   const user = await User.findById(userId);
 
-  // Initialize preferences and favoriteTours if they don't exist
+  // Ensure the preferences and favorite list containers exist
   if (!user.preferences) {
     user.preferences = {};
   }
@@ -112,7 +118,8 @@ export const addTourToFavorites = async (userId, tourId) => {
   }
 };
 
-// Update user profile
+// Updates the allowed profile fields of a user and returns the updated document.
+// Only a fixed set of fields is accepted and unknown fields are ignored.
 export const updateProfile = async (userId, body = {}) => {
   const allowedUpdates = [
     'firstName', 'lastName', 'phone', 'dateOfBirth',
@@ -131,14 +138,14 @@ export const updateProfile = async (userId, body = {}) => {
     updates,
     { new: true, runValidators: true }
   ).populate({
-      path: 'preferences.favoriteDestinations',
-      select: 'name images location category ratingAvg ratingCount',
-      populate: {
-        path: 'location',
-        select: 'city region address'
-      }
-    })
-   .populate({
+    path: 'preferences.favoriteDestinations',
+    select: 'name images location category ratingAvg ratingCount',
+    populate: {
+      path: 'location',
+      select: 'city region address'
+    }
+  })
+    .populate({
       path: 'preferences.favoriteTours',
       model: 'Tour',
       populate: { path: 'destination', select: 'name' }
@@ -147,7 +154,9 @@ export const updateProfile = async (userId, body = {}) => {
   return user;
 };
 
-// Change password
+// Changes the password of a user after verifying the current one.
+// Throws an AppError when both passwords are not supplied, the user is missing
+// or the current password does not match.
 export const changePassword = async (userId, payload = {}) => {
   const { currentPassword, newPassword } = payload;
 
@@ -160,18 +169,18 @@ export const changePassword = async (userId, payload = {}) => {
     throw new AppError('User not found', 404);
   }
 
-  // Verify current password
+  // Confirm that the supplied current password matches the stored hash
   const isCurrentPasswordValid = await user.comparePassword(currentPassword);
   if (!isCurrentPasswordValid) {
     throw new AppError('Current password is incorrect', 400);
   }
 
-  // Update password
+  // Store the new password, which the model hashes before saving
   user.password = newPassword;
   await user.save();
 };
 
-// Remove destination from favorites
+// Removes a destination from the user favorites.
 export const removeFromFavorites = async (userId, destinationId) => {
   const user = await User.findById(userId);
   user.preferences.favoriteDestinations = user.preferences.favoriteDestinations.filter(
@@ -180,7 +189,7 @@ export const removeFromFavorites = async (userId, destinationId) => {
   await user.save();
 };
 
-// Remove tour from favorites
+// Removes a tour from the user favorites.
 export const removeTourFromFavorites = async (userId, tourId) => {
   const user = await User.findById(userId);
   user.preferences.favoriteTours = (user.preferences.favoriteTours || []).filter(
@@ -189,18 +198,21 @@ export const removeTourFromFavorites = async (userId, tourId) => {
   await user.save();
 };
 
-// Generate JWT token
+// Signs and returns a JWT for the given user id using the configured secret and expiry.
 export const generateToken = (id) => {
   return jwt.sign({ id }, process.env.JWT_SECRET, {
     expiresIn: process.env.JWT_EXPIRE || '30d'
   });
 };
 
-// Temporary Registration before verification of email
+// Starts the email verified registration flow.
+// It rejects the request when an account or a pending registration already uses the email,
+// then stores a temporary user with a six digit verification code that expires after ten minutes
+// and sends the code by email. The temporary user id is returned so verification can continue.
 export const registerTemp = async (payload = {}) => {
   const { firstName, lastName, email, password, phone, nationality } = payload;
 
-  // Check if user already exists
+  // Block registration when the email is already taken by a real or temporary user
   const existingUser = await User.findOne({ email });
   const existingTemp = await TempUser.findOne({ email });
 
@@ -218,7 +230,8 @@ export const registerTemp = async (payload = {}) => {
     phone,
     nationality,
     verificationCode,
-    expiresAt: new Date(Date.now() + 10 * 60 * 1000) // 10 min expiry
+    // The code stays valid for ten minutes
+    expiresAt: new Date(Date.now() + 10 * 60 * 1000)
   });
 
   await sendVerificationEmail(email, verificationCode);
@@ -226,7 +239,10 @@ export const registerTemp = async (payload = {}) => {
   return { tempUserId: tempUser._id };
 };
 
-// Verify code and create user
+// Completes registration by checking the verification code against the temporary user.
+// On success a real user is created, marked active and email verified, the temporary
+// record is deleted and an auth token is returned together with the user.
+// Throws an AppError when the temporary user is missing, the code expired or the code is wrong.
 export const verifyCode = async (payload = {}) => {
   const { tempUserId, code } = payload;
 
@@ -235,7 +251,7 @@ export const verifyCode = async (payload = {}) => {
   if (tempUser.expiresAt < new Date()) throw new AppError('Verification code expired', 400);
   if (tempUser.verificationCode !== code) throw new AppError('Wrong verification code', 400);
 
-  // create user
+  // Create the permanent user account from the verified temporary data
   const { firstName, lastName, email, password, phone, nationality } = tempUser;
   const user = await User.create({
     firstName,
@@ -245,26 +261,28 @@ export const verifyCode = async (payload = {}) => {
     phone,
     nationality,
     isActive: true,
-    emailVerified: true // Mark email as verified
+    emailVerified: true
   });
 
-  // Delete temp user
+  // Remove the temporary registration record
   await TempUser.deleteOne({ _id: tempUserId });
 
   const token = generateToken(user._id);
   return { user, token };
 };
 
-// Login user
+// Authenticates a user by email and password.
+// It loads the password hash, rejects inactive accounts and wrong passwords,
+// records the last login time and returns the user, a token and a dashboard redirect hint.
 export const login = async (payload = {}) => {
   const { email, password } = payload;
 
-  // Validate input
+  // Require both credentials before hitting the database
   if (!email || !password) {
     throw new AppError('Please provide email and password', 400);
   }
 
-  // Find user and include password
+  // Load the user together with the password hash for comparison
   const user = await User.findOne({ email }).select('+password');
 
   if (!user) {
@@ -275,21 +293,21 @@ export const login = async (payload = {}) => {
     throw new AppError('Account is deactivated', 401);
   }
 
-  // Check password using the model method
+  // Compare the submitted password with the stored hash
   const isPasswordValid = await user.comparePassword(password);
 
   if (!isPasswordValid) {
     throw new AppError('Invalid credentials', 401);
   }
 
-  // Update last login
+  // Record the successful login time
   user.lastLogin = new Date();
   await user.save();
 
-  // Generate token
+  // Issue an auth token for the session
   const token = generateToken(user._id);
 
-  // Create response data
+  // Return the safe user payload with the token and a role based redirect
   return {
     user: user.toJSON(),
     token,
@@ -297,23 +315,25 @@ export const login = async (payload = {}) => {
   };
 };
 
-// Forgot password
+// Starts the password reset flow for an account email.
+// It stores a random reset token with a one hour expiry and emails a reset link.
+// Throws an AppError when no account uses the email.
 export const forgotPassword = async (payload = {}) => {
   const { email } = payload;
 
   const user = await User.findOne({ email });
   if (!user) throw new AppError('No account with that email', 404);
 
-  // Generate token
+  // Create a random reset token valid for one hour
   const token = crypto.randomBytes(32).toString('hex');
   user.resetPasswordToken = token;
   user.resetPasswordExpires = Date.now() + 60 * 60 * 1000;
   await user.save();
 
-  // Reset link
+  // Build the frontend reset link that carries the token
   const resetUrl = `${process.env.FRONTEND_URL}/reset-password/${token}`;
 
-  // Send email
+  // Email the reset link to the user
   await sendEmail({
     to: user.email,
     subject: 'Password Reset Request',
@@ -325,7 +345,9 @@ export const forgotPassword = async (payload = {}) => {
   });
 };
 
-//Reset password
+// Resets the password using a valid reset token.
+// The token and expiry fields are cleared after the new password is saved.
+// Throws an AppError when the token is invalid or expired.
 export const resetPassword = async (token, password) => {
   const user = await User.findOne({
     resetPasswordToken: token,
@@ -340,7 +362,7 @@ export const resetPassword = async (token, password) => {
   await user.save();
 };
 
-//Upload photo
+// Stores the uploaded photo path on the user avatar and returns the updated user.
 export const uploadPhoto = async (userId, filePath) => {
   const user = await User.findById(userId);
   user.avatar = filePath;

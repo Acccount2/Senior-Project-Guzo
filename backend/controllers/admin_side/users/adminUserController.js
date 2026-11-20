@@ -1,8 +1,10 @@
-// controllers/adminUserController.js
+// Admin user controller. It exposes handlers to list and read users, create them
+// and change their role, status or removal through the admin user service.
+
 import * as adminUserService from '../../../services/admin_side/users/adminUserService.js';
 import AppError from '../../../utils/AppError.js';
 
-// Get all users with pagination and filters
+// Return all users with pagination and any applied filters.
 export const getAllUsers = async (req, res) => {
   try {
     const data = await adminUserService.getAllUsers(req.query);
@@ -21,7 +23,7 @@ export const getAllUsers = async (req, res) => {
   }
 };
 
-// Get user activity/statistics
+// Return user activity and statistics for the admin view.
 export const getUserActivity = async (req, res) => {
   try {
     const data = await adminUserService.getUserActivity(req.query);
@@ -39,7 +41,7 @@ export const getUserActivity = async (req, res) => {
   }
 };
 
-// Get user by ID
+// Return a single user using the id from the request parameters.
 export const getUserById = async (req, res) => {
   try {
     const data = await adminUserService.getUserById(req.params.id);
@@ -63,7 +65,7 @@ export const getUserById = async (req, res) => {
   }
 };
 
-// Create user
+// Create a new user from the request body.
 export const createUser = async (req, res) => {
   try {
     const data = await adminUserService.createUser(req.body);
@@ -88,7 +90,7 @@ export const createUser = async (req, res) => {
   }
 };
 
-// Update user role
+// Change the role of an existing user.
 export const updateUserRole = async (req, res) => {
   try {
     const data = await adminUserService.updateUserRole(req.params.id, req.body.role);
@@ -113,7 +115,7 @@ export const updateUserRole = async (req, res) => {
   }
 };
 
-// Update user status (active/inactive)
+// Activate or deactivate a user based on the isActive flag in the request body.
 export const updateUserStatus = async (req, res) => {
   try {
     const { isActive } = req.body;
@@ -139,7 +141,7 @@ export const updateUserStatus = async (req, res) => {
   }
 };
 
-// Bulk update users
+// Apply a bulk action such as activate or delete to the given list of users.
 export const bulkUpdateUsers = async (req, res) => {
   try {
     const { userIds, action, value } = req.body;
@@ -152,6 +154,7 @@ export const bulkUpdateUsers = async (req, res) => {
     });
   } catch (error) {
     if (error instanceof AppError) {
+      // Build a response that also lists any ids that could not be processed.
       const body = {
         success: false,
         message: error.message
@@ -169,7 +172,7 @@ export const bulkUpdateUsers = async (req, res) => {
   }
 };
 
-// Delete user
+// Remove a user identified by the id in the request parameters.
 export const deleteUser = async (req, res) => {
   try {
     const { id } = req.params;

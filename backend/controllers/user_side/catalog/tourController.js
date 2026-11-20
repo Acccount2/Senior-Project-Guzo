@@ -1,7 +1,12 @@
-// controllers/destinations/tourController.js
+// Tour controller for the user side catalogue.
+// It exposes handlers for listing tours with optional filters and for fetching
+// a single tour by its identifier. All data access is delegated to the tour
+// service and results are returned as JSON envelopes.
+
 import * as tourService from '../../../services/user_side/catalog/tourService.js';
 import AppError from '../../../utils/AppError.js';
 
+// Return the list of tours, optionally filtered by the provided query parameters.
 export const getTours = async (req, res) => {
   try {
     const data = await tourService.getTours(req.query);
@@ -12,6 +17,7 @@ export const getTours = async (req, res) => {
   }
 };
 
+// Return a single tour that matches the identifier in the route parameters.
 export const getTourById = async (req, res) => {
   try {
     const data = await tourService.getTourById(req.params.id);

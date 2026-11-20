@@ -1,9 +1,11 @@
-// services/destinations/tourDepartureService.js
+// Tour departure service.
+// Manages scheduled departures for tour packages including filtered listing,
+// creation, update, deletion and bulk generation across a date range.
 import TourDeparture from '../../../models/catalog/TourDeparture.js';
 import Package from '../../../models/catalog/Package.js';
 import AppError from '../../../utils/AppError.js';
 
-// @desc    Get all departures (admin)
+// Return a filtered, sorted and paginated list of departures with the package and tour populated.
 export const getAllDepartures = async (query = {}) => {
   const {
     page = 1,
@@ -19,9 +21,11 @@ export const getAllDepartures = async (query = {}) => {
 
   const filter = {};
 
+  // Translate each provided option into a Mongo query condition.
   if (packageId) filter.package = packageId;
   if (tourId) filter.tour = tourId;
   if (status) filter.status = status;
+  // Narrow the date range on both ends when bounds are provided.
   if (startDate) filter.date = { ...filter.date, $gte: new Date(startDate) };
   if (endDate) filter.date = { ...filter.date, $lte: new Date(endDate) };
 
@@ -46,17 +50,18 @@ export const getAllDepartures = async (query = {}) => {
   };
 };
 
-// @desc    Create a new departure
+// Create a departure for a package on a given date and return it populated.
+// Throws an AppError when the package is missing or the departure already exists.
 export const createDeparture = async (payload) => {
   const { package: packageId, date, slots_available } = payload;
 
-  // Check if package exists
+  // Confirm the parent package exists before creating the departure.
   const packageExists = await Package.findById(packageId);
   if (!packageExists) {
     throw new AppError('Package not found', 404);
   }
 
-  // Check if departure already exists for this package on this date
+  // Reject a duplicate departure for the same package and date.
   const existingDeparture = await TourDeparture.findOne({
     package: packageId,
     date: new Date(date)
@@ -83,7 +88,8 @@ export const createDeparture = async (payload) => {
   return populatedDeparture;
 };
 
-// @desc    Update a departure
+// Update a departure by id and return it populated.
+// Throws an AppError when the departure is missing.
 export const updateDeparture = async (id, updates) => {
   const departure = await TourDeparture.findByIdAndUpdate(
     id,
@@ -100,7 +106,8 @@ export const updateDeparture = async (id, updates) => {
   return departure;
 };
 
-// @desc    Delete a departure
+// Delete a departure by id.
+// Throws an AppError when the departure is missing.
 export const deleteDeparture = async (id) => {
   const departure = await TourDeparture.findByIdAndDelete(id);
 
@@ -111,7 +118,8 @@ export const deleteDeparture = async (id) => {
   return departure;
 };
 
-// @desc    Generate departures for a package
+// Generate departures for a package across a date range using optional weekday filters.
+// Throws an AppError when the package is missing.
 export const generateDepartures = async (payload) => {
   const { packageId, startDate, endDate, daysOfWeek = [], slotsPerDay = 1 } = payload;
 
@@ -124,13 +132,14 @@ export const generateDepartures = async (payload) => {
   const end = new Date(endDate);
   const departures = [];
 
+  // Walk each day in the range and add the slots that match the weekday filter.
   for (let date = new Date(start); date <= end; date.setDate(date.getDate() + 1)) {
-    // If specific days of week are specified, check if current day matches
+    // Skip days that are not part of the requested weekdays.
     if (daysOfWeek.length > 0 && !daysOfWeek.includes(date.getDay())) {
       continue;
     }
 
-    // Check if departure already exists
+    // Skip a day that already has a departure for this package.
     const existingDeparture = await TourDeparture.findOne({
       package: packageId,
       date: new Date(date)
@@ -149,6 +158,7 @@ export const generateDepartures = async (payload) => {
     }
   }
 
+  // Return early when nothing new was generated.
   if (departures.length === 0) {
     return [];
   }

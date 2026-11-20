@@ -1,14 +1,21 @@
+// Booking service for the traveler side of the application.
+// It exposes helpers to read the bookings of a user or guest, to build a receipt,
+// to look up a booking by its payment reference and to run the booking creation
+// and the refund request flows.
+
 import mongoose from 'mongoose';
 import Booking from '../../../models/bookings/Booking.js';
 import TourDeparture from '../../../models/catalog/TourDeparture.js';
 import AppError from '../../../utils/AppError.js';
 
-// Get current user's bookings
+// Returns every booking that belongs to the signed in user.
+// Guest bookings that share the same email address are included as well.
+// Results are ordered with the newest booking first.
 export const getUserBookings = async (userId, userEmail) => {
   const query = {
     $or: [
       { user: userId },
-      { user: null, email: userEmail } // Match guest bookings by email
+      { user: null, email: userEmail }
     ]
   };
 
@@ -20,10 +27,10 @@ export const getUserBookings = async (userId, userEmail) => {
         populate: [
           {
             path: 'tour',
-            select: 'title images destination provider', // Use title
+            select: 'title images destination provider',
             populate: {
               path: 'destination',
-              select: 'name' // Populate the destination name
+              select: 'name'
             }
           },
         ]
@@ -34,7 +41,9 @@ export const getUserBookings = async (userId, userEmail) => {
   return bookings;
 };
 
-// Get receipt URL for a booking (paid only)
+// Returns the booking document used to render a receipt.
+// Access is limited to the owner and only paid bookings can produce a receipt.
+// Throws an AppError when the booking is missing or not paid.
 export const getBookingReceipt = async (id, userId) => {
   const booking = await Booking.findOne({ _id: id, user: userId })
     .populate({
@@ -42,7 +51,7 @@ export const getBookingReceipt = async (id, userId) => {
       populate: {
         path: 'package',
         populate: [
-          { path: 'tour', select: 'title images destination provider' }, // Use title
+          { path: 'tour', select: 'title images destination provider' },
         ]
       }
     });
@@ -57,7 +66,9 @@ export const getBookingReceipt = async (id, userId) => {
   return booking;
 };
 
-// Get a single booking by tx_ref for current user (or any if not authenticated)
+// Returns a booking located by its payment reference.
+// When a user id is supplied the caller must own the booking unless it is a guest booking.
+// Throws an AppError when the reference is missing, the booking is missing or access is denied.
 export const getBookingByTxRef = async (tx_ref, userId) => {
   if (!tx_ref) {
     throw new AppError("tx_ref is required", 400);
@@ -69,7 +80,7 @@ export const getBookingByTxRef = async (tx_ref, userId) => {
       populate: {
         path: 'package',
         populate: [
-          { path: 'tour', select: 'title images destination provider' }, // Use title
+          { path: 'tour', select: 'title images destination provider' },
         ]
       }
     });
@@ -78,7 +89,7 @@ export const getBookingByTxRef = async (tx_ref, userId) => {
     throw new AppError("Booking not found", 404);
   }
 
-  // If user is authenticated, ensure they own the booking or it's a guest booking
+  // A signed in user may only read their own booking while guest bookings stay open
   if (userId && booking.user && booking.user.toString() !== userId) {
     throw new AppError("Unauthorized access to booking.", 403);
   }
@@ -86,7 +97,9 @@ export const getBookingByTxRef = async (tx_ref, userId) => {
   return booking;
 };
 
-// Create a new booking
+// Creates a booking for a tour departure inside a database transaction.
+// It validates the payload, reserves slots on the departure and stores the booking.
+// A failure aborts the transaction so no partial data is written.
 export const createBooking = async (bookingData, userId) => {
   const session = await mongoose.startSession();
   session.startTransaction();
@@ -107,7 +120,7 @@ export const createBooking = async (bookingData, userId) => {
       throw new AppError("Not enough slots available for this departure.", 400);
     }
 
-    // Decrement available slots
+    // Reserve the requested seats and close the departure once the last seat is taken
     departure.slots_available -= travelers;
     if (departure.slots_available === 0) {
       departure.status = 'fully_booked';
@@ -124,7 +137,7 @@ export const createBooking = async (bookingData, userId) => {
       name,
       phone,
       email,
-      status: "pending", // Initial status
+      status: "pending",
     });
 
     await newBooking.save({ session });
@@ -139,7 +152,9 @@ export const createBooking = async (bookingData, userId) => {
   }
 };
 
-// Request refund (within 3 days)
+// Requests a refund for a paid booking that is still inside the three day window.
+// The booking is moved to the refunded status so revenue analytics no longer count it.
+// Throws an AppError when the booking is missing, not paid or past the window.
 export const requestBookingRefund = async (id, userId) => {
   const booking = await Booking.findOne({ _id: id, user: userId });
   if (!booking) {
@@ -156,7 +171,7 @@ export const requestBookingRefund = async (id, userId) => {
     throw new AppError('Refund window expired', 403);
   }
 
-  // Mark as refunded (deducts from revenue since analytics only sums 'paid')
+  // Move the booking to refunded and record when the request was made
   booking.status = 'refunded';
   booking.refundRequestedAt = new Date();
   await booking.save();

@@ -1,5 +1,11 @@
+// This file defines the Testimonial model, which stores customer stories and
+// reviews that can be featured on the site. Each entry links to a user and
+// optionally to a booking, and can carry an extra block with the full
+// experience details such as photos, tips, and accommodation.
+
 import mongoose from 'mongoose';
 
+// Schema that describes an approved or pending customer testimonial.
 const testimonialSchema = new mongoose.Schema({
   user: {
     type: mongoose.Schema.Types.ObjectId,
@@ -13,8 +19,9 @@ const testimonialSchema = new mongoose.Schema({
   location: {
     type: String,
   },
+  // Link to the stored avatar image for this user.
   avatar: {
-    type: String, // URL to user's avatar
+    type: String,
   },
   rating: {
     type: Number,
@@ -31,14 +38,17 @@ const testimonialSchema = new mongoose.Schema({
     required: true,
     maxlength: 500,
   },
+  // Name of the tour or trip this testimonial refers to.
   trip: {
-    type: String, // Name of the tour/trip
+    type: String,
     required: true,
   },
+  // Optional link back to the booking that produced this testimonial.
   booking: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: 'Booking', // Link to the actual booking
+    ref: 'Booking',
   },
+  // Extended review content that a detailed story page can display.
   fullExperience: {
     duration: String,
     highlights: [String],
@@ -51,6 +61,7 @@ const testimonialSchema = new mongoose.Schema({
     accommodation: String,
     groupSize: String,
   },
+  // Moderation state controlled by the admin team.
   status: {
     type: String,
     enum: ['pending', 'approved', 'rejected'],
@@ -60,7 +71,8 @@ const testimonialSchema = new mongoose.Schema({
     type: Boolean,
     default: false,
   },
-  adminNotes: String, // For internal admin feedback
+  // Internal notes kept for admin reference only.
+  adminNotes: String,
 }, {
   timestamps: true,
 });

@@ -1,8 +1,11 @@
-// controllers/provider_side/catalog/locationController.js
+// Provider side location controller. Exposes create, read, update and delete
+// handlers for the locations that belong to the authenticated provider.
+// Every handler delegates to the location service and shapes the HTTP reply.
+
 import * as locationService from '../../../services/provider_side/catalog/locationService.js';
 import AppError from '../../../utils/AppError.js';
 
-// Get all own locations
+// List every location that belongs to the provider.
 export const getOwnLocations = async (req, res) => {
   try {
     const data = await locationService.getOwnLocations(req.provider._id, req.query);
@@ -19,7 +22,7 @@ export const getOwnLocations = async (req, res) => {
   }
 };
 
-// Get own location by ID
+// Return one provider location found by its identifier.
 export const getOwnLocationById = async (req, res) => {
   try {
     const data = await locationService.getOwnLocationById(req.params.id, req.provider._id);
@@ -36,7 +39,7 @@ export const getOwnLocationById = async (req, res) => {
   }
 };
 
-// Create new location
+// Create a new location for the provider and answer with the saved record.
 export const createOwnLocation = async (req, res) => {
   try {
     const data = await locationService.createOwnLocation(req.provider._id, req.body);
@@ -58,7 +61,7 @@ export const createOwnLocation = async (req, res) => {
   }
 };
 
-// Update location
+// Update an existing location that belongs to the provider.
 export const updateOwnLocation = async (req, res) => {
   try {
     const data = await locationService.updateOwnLocation(req.params.id, req.provider._id, req.body);
@@ -80,7 +83,7 @@ export const updateOwnLocation = async (req, res) => {
   }
 };
 
-// Delete location
+// Remove a location that belongs to the provider.
 export const deleteOwnLocation = async (req, res) => {
   try {
     await locationService.deleteOwnLocation(req.params.id, req.provider._id);

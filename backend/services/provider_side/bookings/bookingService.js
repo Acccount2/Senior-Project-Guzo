@@ -1,18 +1,23 @@
-// services/provider_side/bookings/bookingService.js
+// Provider side booking service.
+// Resolves which bookings belong to the current provider and exposes read helpers.
+// Every query is scoped by provider ownership, so a provider can only read their own data.
+// The ownership chain is Booking to TourDeparture to Package to Provider.
+
 import mongoose from 'mongoose';
 import Booking from '../../../models/bookings/Booking.js';
 import Package from '../../../models/catalog/Package.js';
 import TourDeparture from '../../../models/catalog/TourDeparture.js';
 
-// Resolve the booking ids that belong to the provider:
-// Booking.departure -> TourDeparture.package -> Package.provider
+// Collect the departure ids owned by the provider.
+// Package holds the provider link, so packages are fetched first and their departures next.
 const getProviderDepartureIds = async (providerId) => {
   const packages = await Package.find({ provider: providerId }).select('_id');
   const departures = await TourDeparture.find({ package: { $in: packages } }).select('_id');
   return departures.map((d) => d._id);
 };
 
-// Get all bookings for the provider's packages
+// Return all bookings that belong to the packages owned by the provider.
+// Results are sorted newest first and populated with tour and destination details.
 export const getOwnBookings = async (providerId) => {
   const departureIds = await getProviderDepartureIds(providerId);
 
@@ -33,7 +38,9 @@ export const getOwnBookings = async (providerId) => {
   return bookings;
 };
 
-// Per-package summary of bookings for the provider
+// Aggregate a booking summary for each package owned by the provider.
+// The pipeline joins departures then packages, filters by the provider id and
+// groups totals including booking count, traveler count and paid revenue.
 export const getOwnBookedPackages = async (providerId) => {
   const summary = await Booking.aggregate([
     {

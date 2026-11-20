@@ -1,4 +1,12 @@
+// This file defines the CulturalHeritage model, which describes cultural
+// events and experiences such as festivals, heritage sites, and traditional
+// crafts. It stores descriptive text, media, an itinerary, practical travel
+// information, SEO metadata, and a small set of embedded reviews.
+
 import mongoose from "mongoose";
+
+// Sub schema for a single day inside the itinerary, holding the day label and
+// the list of activities planned for that day.
 const itineraryDaySchema = new mongoose.Schema({
   day: {
     type: String,
@@ -10,6 +18,7 @@ const itineraryDaySchema = new mongoose.Schema({
   }]
 });
 
+// Sub schema for practical travel information shown on the detail page.
 const practicalInfoSchema = new mongoose.Schema({
   accommodation: String,
   whatToWear: String,
@@ -18,6 +27,7 @@ const practicalInfoSchema = new mongoose.Schema({
   bestTimeToVisit: String
 });
 
+// Sub schema for a related experience recommendation.
 const relatedExperienceSchema = new mongoose.Schema({
   title: String,
   description: String,
@@ -25,8 +35,9 @@ const relatedExperienceSchema = new mongoose.Schema({
   link: String
 });
 
+// Main schema for a cultural heritage entry.
 const culturalHeritageSchema = new mongoose.Schema({
-  // Basic Information
+  // Basic information
   title: {
     type: String,
     required: true,
@@ -41,8 +52,8 @@ const culturalHeritageSchema = new mongoose.Schema({
     required: true,
     enum: ['Religious Festival', 'Cultural Experience', 'Culinary Heritage', 'Historical Site', 'Traditional Craft', 'Performing Arts']
   },
-  
-  // Location & Timing
+
+  // Location and timing
   season: {
     type: String,
     required: true
@@ -64,6 +75,7 @@ const culturalHeritageSchema = new mongoose.Schema({
     lng: Number
   },
   duration: String,
+
   // Content
   overview: {
     type: String,
@@ -73,7 +85,7 @@ const culturalHeritageSchema = new mongoose.Schema({
   detailedDescription: String,
   culturalSignificance: String,
   historicalContext: String,
-  
+
   // Media
   images: [{
     url: String,
@@ -89,22 +101,22 @@ const culturalHeritageSchema = new mongoose.Schema({
     thumbnail: String
   }],
   audioGuide: String,
-  
+
   // Itinerary
   itinerary: [itineraryDaySchema],
-  
-  // Practical Information
+
+  // Practical information
   practicalInfo: practicalInfoSchema,
-  
-  // Related Experiences
+
+  // Related experiences
   relatedExperiences: [relatedExperienceSchema],
-  
-  // SEO & Metadata
+
+  // Search engine metadata
   metaTitle: String,
   metaDescription: String,
   keywords: [String],
-  
-  // Ratings & Reviews
+
+  // Ratings and reviews
   rating: {
     type: Number,
     min: 0,
@@ -124,8 +136,8 @@ const culturalHeritageSchema = new mongoose.Schema({
     type: Number,
     default: 0
   },
-  
-  // Administrative
+
+  // Administrative fields
   isPublished: {
     type: Boolean,
     default: false
@@ -139,7 +151,7 @@ const culturalHeritageSchema = new mongoose.Schema({
     default: 0
   },
   tags: [String],
-  
+
   // Timestamps
   createdAt: {
     type: Date,
@@ -151,7 +163,7 @@ const culturalHeritageSchema = new mongoose.Schema({
   }
 });
 
-// Update the updatedAt field before saving
+// Hook that refreshes the updatedAt value before the document is saved.
 culturalHeritageSchema.pre('save', function(next) {
   this.updatedAt = Date.now();
   next();

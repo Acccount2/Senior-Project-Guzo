@@ -1,8 +1,11 @@
-// controllers/provider_side/bookings/bookingController.js
+// Provider side booking controller. Handles requests for bookings made against
+// the packages owned by the authenticated provider. Each handler delegates to
+// the booking service and maps failures to the right HTTP response.
+
 import * as bookingService from '../../../services/provider_side/bookings/bookingService.js';
 import AppError from '../../../utils/AppError.js';
 
-// @desc    Get all bookings for the provider's packages
+// Return every booking that belongs to the provider packages.
 export const getOwnBookings = async (req, res) => {
   try {
     const data = await bookingService.getOwnBookings(req.provider._id);
@@ -15,7 +18,7 @@ export const getOwnBookings = async (req, res) => {
   }
 };
 
-// @desc    Get per-package booking summary for the provider
+// Return a booking summary grouped by package for the provider.
 export const getOwnBookedPackages = async (req, res) => {
   try {
     const data = await bookingService.getOwnBookedPackages(req.provider._id);

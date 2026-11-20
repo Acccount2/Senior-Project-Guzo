@@ -1,12 +1,15 @@
+// ProtectedAdminRoute gates a page, shows a loader while auth resolves and checks the required role.
+
 import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../shared/context/AuthContext';
 
+// Wraps a protected page and only renders its children when the user passes the role check.
 const ProtectedAdminRoute = ({ children, requiredRole = 'admin', fallback = null }) => {
   const { user, isLoading } = useAuth();
   const location = useLocation();
 
-  // Show loading state while checking authentication
+  // Shows a centered spinner while the auth state is still loading.
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-neutral-50">
@@ -18,29 +21,29 @@ const ProtectedAdminRoute = ({ children, requiredRole = 'admin', fallback = null
     );
   }
 
-  // Check if user is authenticated
+  // Sends anonymous visitors to the auth page and remembers where they came from.
   if (!user) {
     return <Navigate to="/auth" state={{ from: location }} replace />;
   }
 
-  // Check if user has required role
+  // Decides whether the signed in user is allowed to view this page.
   const hasRequiredRole = () => {
     if (!requiredRole) return true;
-    
+
     const userRole = user.role?.toLowerCase();
     const required = requiredRole.toLowerCase();
-    
-    // Admin has access to everything
+
+    // Admin accounts can open every page.
     if (userRole === 'admin') return true;
 
-    // Regular users only have access to user-level features
+    // Regular users only reach the user level pages.
     if (userRole === 'user' && required === 'user') return true;
-    
+
     return false;
   };
 
   if (!hasRequiredRole()) {
-    // Show fallback component or redirect to unauthorized page
+    // Renders a custom fallback when provided, otherwise shows the access denied screen.
     return fallback || (
       <div className="min-h-screen flex items-center justify-center bg-neutral-50">
         <div className="text-center">

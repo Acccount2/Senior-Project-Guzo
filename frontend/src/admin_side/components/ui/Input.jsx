@@ -1,5 +1,8 @@
+// Input renders a labeled text field with optional icons, validation styling and helper text.
+
 import React from 'react';
 
+// Renders an input with an optional label, start icon, end icon and validation messages.
 const Input = ({
   type = 'text',
   id,
@@ -27,6 +30,7 @@ const Input = ({
     ${className}
   `;
 
+  // Applies the border and background style that matches the current field state.
   if (disabled) {
     inputClasses += ' bg-neutral-100 text-neutral-500 cursor-not-allowed border-neutral-300';
   } else if (error) {
@@ -45,14 +49,14 @@ const Input = ({
           {required && <span className="text-danger-500 ml-1">*</span>}
         </label>
       )}
-      
+
       <div className="relative">
         {startIcon && (
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
             <span className="text-neutral-400">{startIcon}</span>
           </div>
         )}
-        
+
         <input
           type={type}
           id={id}
@@ -68,7 +72,7 @@ const Input = ({
           className={`${inputClasses} ${startIcon ? 'pl-10' : ''} ${endIcon ? 'pr-10' : ''}`}
           {...props}
         />
-        
+
         {endIcon && (
           <div className="absolute inset-y-0 right-0 pr-3 flex items-center">
             <span className="text-neutral-400">{endIcon}</span>

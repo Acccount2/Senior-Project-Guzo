@@ -1,9 +1,11 @@
-// services/destinations/adminTourService.js
+// Admin tour service.
+// Manages tour records for the admin panel such as filtered listing, featured
+// ordering, creation, updates, deletion and CSV or JSON export.
 import Tour from "../../../models/catalog/Tour.js";
-import { Parser } from "json2csv"; // install json2csv: npm i json2csv
+import { Parser } from "json2csv";
 import AppError from "../../../utils/AppError.js";
 
-// GET /api/admin/tours
+// Return a filtered, sorted and paginated list of tours together with the total count.
 export const getAdminTours = async (query = {}) => {
   const {
     search,
@@ -21,8 +23,8 @@ export const getAdminTours = async (query = {}) => {
 
   const filter = {};
 
+  // Apply a case insensitive text search on the title and description.
   if (search) {
-    // text search on title and description
     filter.$or = [
       { title: { $regex: search, $options: "i" } },
       { description: { $regex: search, $options: "i" } }
@@ -30,17 +32,19 @@ export const getAdminTours = async (query = {}) => {
   }
 
   if (destination) filter.destination = destination;
+  // Accept both string and boolean forms of the flags.
   if (typeof isActive !== "undefined" && isActive !== "") {
-    // allow "true"/"false" strings or boolean
     filter.isActive = isActive === "true" || isActive === true;
   }
   if (typeof isFeatured !== "undefined" && isFeatured !== "") {
     filter.isFeatured = isFeatured === "true" || isFeatured === true;
   }
 
+  // Guard the page number so the skip offset never becomes negative.
   const skip = (Math.max(1, Number(page)) - 1) * Number(limit);
   const sort = { [sortBy]: sortOrder === "asc" ? 1 : -1 };
 
+  // Run the list query and the count query together.
   const [tours, total] = await Promise.all([
     Tour.find(filter)
       .populate("destination", "name region")
@@ -54,7 +58,7 @@ export const getAdminTours = async (query = {}) => {
   return { tours, total };
 };
 
-// Get featured tours
+// Return the active featured tours ordered by their featured rank.
 export const getFeaturedTours = async (query = {}) => {
   const { limit = 6 } = query;
 
@@ -62,7 +66,7 @@ export const getFeaturedTours = async (query = {}) => {
     isFeatured: true,
     isActive: true
   })
-    .select('title description images destination category rating reviewCount') // Explicitly select images
+    .select('title description images destination category rating reviewCount')
     .populate('destination', 'name region images')
     .populate('category', 'name')
     .sort({ featuredOrder: -1, createdAt: -1 })
@@ -71,7 +75,8 @@ export const getFeaturedTours = async (query = {}) => {
   return featuredTours;
 };
 
-// GET /api/admin/tours/:id
+// Return one tour by id with its destination and category populated.
+// Throws an AppError when the tour is missing.
 export const getAdminTourById = async (id) => {
   const tour = await Tour.findById(id)
     .populate("destination", "name region")
@@ -80,7 +85,7 @@ export const getAdminTourById = async (id) => {
   return tour;
 };
 
-// Create tour
+// Create a tour from the request body plus any uploaded images.
 export const createTour = async (body = {}, images = []) => {
   const tourData = { ...body, images };
   const tour = new Tour(tourData);
@@ -88,16 +93,17 @@ export const createTour = async (body = {}, images = []) => {
   return tour;
 };
 
-// PATCH /api/admin/tours/:id (partial update)
+// Update a tour and optionally rebuild its image list.
+// Throws an AppError when the tour is missing.
 export const updateAdminTour = async (id, body = {}, newImages = []) => {
   const updates = { ...body };
 
-  // Only modify images if new files are uploaded or existingImages are sent
+  // Only touch the images when new files arrive or the client sends a kept image list.
   if (newImages.length > 0 || updates.existingImages) {
     const existingImages = updates.existingImages ? JSON.parse(updates.existingImages) : [];
     updates.images = [...existingImages, ...newImages];
   }
-  // Clean up the payload regardless
+  // Drop the helper field so it is not persisted on the document.
   if ('existingImages' in updates) {
     delete updates.existingImages;
   }
@@ -117,30 +123,31 @@ export const updateAdminTour = async (id, body = {}, newImages = []) => {
   return tour;
 };
 
-// Toggle featured status for a tour
+// Flip the featured flag of a tour and adjust its featured order.
+// Throws an AppError when the tour is missing.
 export const toggleFeaturedTour = async (id) => {
-  const tour = await Tour.findById(id).select('isFeatured'); // Only fetch what's needed
+  const tour = await Tour.findById(id).select('isFeatured');
 
   if (!tour) throw new AppError('Tour not found', 404);
 
   const newFeaturedStatus = !tour.isFeatured;
   let featuredOrder = 0;
 
-  // If featuring, set order to highest + 1, otherwise reset to 0
+  // Newly featured tours go to the end of the list while unfeatured ones reset to zero.
   if (newFeaturedStatus) {
     const highestFeatured = await Tour.findOne({ isFeatured: true })
       .sort({ featuredOrder: -1 });
     featuredOrder = highestFeatured ? highestFeatured.featuredOrder + 1 : 1;
   }
 
-  // Use findByIdAndUpdate to prevent overwriting other fields
+  // Update only the featured fields so other edits are not overwritten.
   const updatedTour = await Tour.findByIdAndUpdate(
     id,
     {
       isFeatured: newFeaturedStatus,
       featuredOrder: featuredOrder
     },
-    { new: true } // Return the updated document
+    { new: true }
   );
 
   const populatedTour = await Tour.findById(updatedTour._id)
@@ -150,7 +157,7 @@ export const toggleFeaturedTour = async (id) => {
   return { tour: populatedTour, isFeatured: newFeaturedStatus };
 };
 
-// Update featured order for tours
+// Persist the featured order for each tour supplied in the payload.
 export const updateFeaturedOrder = async (tours = []) => {
   const updatePromises = tours.map(({ id, featuredOrder }) =>
     Tour.findByIdAndUpdate(id, { featuredOrder }, { new: true })
@@ -159,14 +166,15 @@ export const updateFeaturedOrder = async (tours = []) => {
   await Promise.all(updatePromises);
 };
 
-// DELETE /api/admin/tours/:id
+// Delete a tour by id.
+// Throws an AppError when the tour is missing.
 export const deleteAdminTour = async (id) => {
   const tour = await Tour.findByIdAndDelete(id);
   if (!tour) throw new AppError("Tour not found", 404);
   return tour;
 };
 
-// GET /api/admin/tours/export?format=csv (exports all tours based on filters)
+// Export tours matching the supplied filters either as raw JSON or as a CSV string.
 export const exportAdminTours = async (query = {}) => {
   const {
     search,
@@ -191,7 +199,7 @@ export const exportAdminTours = async (query = {}) => {
     return { format, tours };
   }
 
-  // CSV export
+  // Flatten each tour into the flat row shape expected by the CSV writer.
   const rows = tours.map(t => ({
     id: t._id.toString(),
     title: t.title,

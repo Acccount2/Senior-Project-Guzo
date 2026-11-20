@@ -1,8 +1,13 @@
-// services/provider_side/catalog/tourService.js
+// Provider side tour service.
+// Manages catalog tours for a single provider, including images and featured state.
+// Every query filters by the provider id so a provider can only reach their own tours.
+
 import Tour from '../../../models/catalog/Tour.js';
 import AppError from '../../../utils/AppError.js';
 
-// GET own tours
+// Return a paginated list of tours owned by the provider.
+// Supports search, destination, active and featured filters plus sorting.
+// The response contains the tours and the total count.
 export const getOwnTours = async (providerId, query = {}) => {
   const {
     search,
@@ -18,7 +23,7 @@ export const getOwnTours = async (providerId, query = {}) => {
   const filter = { provider: providerId };
 
   if (search) {
-    // text search on title and description
+    // Match the search term against the title and description.
     filter.$or = [
       { title: { $regex: search, $options: 'i' } },
       { description: { $regex: search, $options: 'i' } }
@@ -26,10 +31,12 @@ export const getOwnTours = async (providerId, query = {}) => {
   }
 
   if (destination) filter.destination = destination;
+
   if (typeof isActive !== 'undefined' && isActive !== '') {
-    // allow "true"/"false" strings or boolean
+    // Accept the string values true or false as well as real booleans.
     filter.isActive = isActive === 'true' || isActive === true;
   }
+
   if (typeof isFeatured !== 'undefined' && isFeatured !== '') {
     filter.isFeatured = isFeatured === 'true' || isFeatured === true;
   }
@@ -50,37 +57,45 @@ export const getOwnTours = async (providerId, query = {}) => {
   return { tours, total };
 };
 
-// GET own tour by ID
+// Return one tour by id while enforcing provider ownership.
+// Throws an AppError when no matching tour is found.
 export const getOwnTourById = async (id, providerId) => {
   const tour = await Tour.findOne({ _id: id, provider: providerId })
     .populate('destination', 'name region')
     .populate('category', 'name');
+
   if (!tour) throw new AppError('Tour not found', 404);
+
   return tour;
 };
 
-// Create tour
+// Create a tour for the provider.
+// The provider id is forced from the caller and cannot be overridden by the body.
 export const createOwnTour = async (providerId, body = {}, images = []) => {
   const tourData = { ...body, images, provider: providerId };
   const tour = new Tour(tourData);
   await tour.save();
+
   return tour;
 };
 
-// Update tour
+// Update a tour owned by the provider and return the populated result.
+// Internal fields are stripped and images are merged when new files or kept images are sent.
+// Throws an AppError when no matching tour is found.
 export const updateOwnTour = async (id, providerId, body = {}, newImages = []) => {
   const updates = { ...body };
 
-  // Never allow internal fields to be modified through the update payload
+  // Internal fields must never be changed through the update payload.
   delete updates._id;
   delete updates.provider;
 
-  // Only modify images if new files are uploaded or existingImages are sent
+  // Rebuild the image list only when new files or kept images are provided.
   if (newImages.length > 0 || updates.existingImages) {
     const existingImages = updates.existingImages ? JSON.parse(updates.existingImages) : [];
     updates.images = [...existingImages, ...newImages];
   }
-  // Clean up the payload regardless
+
+  // Remove the client side helper field from the payload.
   if ('existingImages' in updates) {
     delete updates.existingImages;
   }
@@ -100,7 +115,9 @@ export const updateOwnTour = async (id, providerId, body = {}, newImages = []) =
   return tour;
 };
 
-// Toggle featured status for a tour
+// Toggle the featured flag of a tour owned by the provider.
+// Featuring a tour places it after the current highest featured order, while
+// unfeaturing resets the order to zero. Returns the tour plus the new flag value.
 export const toggleFeaturedTour = async (id, providerId) => {
   const tour = await Tour.findOne({ _id: id, provider: providerId }).select('isFeatured');
 
@@ -109,21 +126,21 @@ export const toggleFeaturedTour = async (id, providerId) => {
   const newFeaturedStatus = !tour.isFeatured;
   let featuredOrder = 0;
 
-  // If featuring, set order to highest + 1, otherwise reset to 0
+  // When featuring, place this tour after the highest existing featured order.
   if (newFeaturedStatus) {
     const highestFeatured = await Tour.findOne({ isFeatured: true, provider: providerId })
       .sort({ featuredOrder: -1 });
     featuredOrder = highestFeatured ? highestFeatured.featuredOrder + 1 : 1;
   }
 
-  // Use findOneAndUpdate to prevent overwriting other fields
+  // Update through findOneAndUpdate so other fields stay untouched.
   const updatedTour = await Tour.findOneAndUpdate(
     { _id: id, provider: providerId },
     {
       isFeatured: newFeaturedStatus,
       featuredOrder: featuredOrder
     },
-    { new: true } // Return the updated document
+    { new: true }
   );
 
   const populatedTour = await Tour.findById(updatedTour._id)
@@ -133,9 +150,12 @@ export const toggleFeaturedTour = async (id, providerId) => {
   return { tour: populatedTour, isFeatured: newFeaturedStatus };
 };
 
-// Delete tour
+// Delete a tour owned by the provider.
+// Throws an AppError when no matching tour is found.
 export const deleteOwnTour = async (id, providerId) => {
   const tour = await Tour.findOneAndDelete({ _id: id, provider: providerId });
+
   if (!tour) throw new AppError('Tour not found', 404);
+
   return tour;
 };

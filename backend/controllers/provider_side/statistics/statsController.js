@@ -1,8 +1,10 @@
-// controllers/provider_side/statistics/statsController.js
+// Provider side statistics controller. Exposes the single endpoint that
+// returns aggregated statistics for the authenticated provider.
+
 import * as statsService from '../../../services/provider_side/statistics/statsService.js';
 import AppError from '../../../utils/AppError.js';
 
-// @desc    Get provider statistics
+// Return aggregated statistics for the authenticated provider.
 export const getProviderStats = async (req, res) => {
   try {
     const data = await statsService.getProviderStats(req.provider._id);

@@ -1,5 +1,8 @@
+// Button renders a styled button with size, variant, icon and loading support.
+
 import React from 'react';
 
+// Renders a button that adapts its size, color and loading state from props.
 const Button = ({
   children,
   size = 'md',
@@ -13,14 +16,14 @@ const Button = ({
   loading = false,
   ...props
 }) => {
-  // Size Classes
+  // Class list applied for each supported button size.
   const sizeClasses = {
     sm: 'px-4 py-2 text-sm',
     md: 'px-5 py-3 text-sm',
     lg: 'px-6 py-3 text-base',
   };
 
-  // Variant Classes
+  // Class list applied for each supported visual variant.
   const variantClasses = {
     primary:
       'bg-primary-500 text-white shadow-sm hover:bg-primary-600 disabled:bg-primary-300 border border-primary-500',

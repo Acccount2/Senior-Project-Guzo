@@ -1,8 +1,13 @@
-// controllers/destinations/destinationController.js
+// Destination controller for the user side catalogue.
+// It exposes handlers for listing destinations with filters and pagination,
+// listing featured destinations for public pages and fetching a single
+// destination by its identifier. All work is delegated to the destination
+// service.
+
 import * as destinationService from '../../../services/user_side/catalog/destinationService.js';
 import AppError from '../../../utils/AppError.js';
 
-// Get all destinations with filters, search, and pagination
+// Return a filtered and paginated list of destinations.
 export const getDestinations = async (req, res) => {
   try {
     const { destinations, pagination } = await destinationService.getDestinations(req.query);
@@ -21,7 +26,7 @@ export const getDestinations = async (req, res) => {
   }
 };
 
-// Get featured destinations (public)
+// Return the destinations that are marked as featured for public display.
 export const getFeaturedDestinations = async (req, res) => {
   try {
     const data = await destinationService.getFeaturedDestinations(req.query);
@@ -39,7 +44,7 @@ export const getFeaturedDestinations = async (req, res) => {
   }
 };
 
-// Get single destination by ID
+// Return a single destination that matches the identifier in the route parameters.
 export const getDestinationById = async (req, res) => {
   try {
     const data = await destinationService.getDestinationById(req.params.id);

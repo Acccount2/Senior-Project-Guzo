@@ -1,12 +1,19 @@
+// Full screen hero slider for the landing page.
+// It cycles through showcase destinations, animates the background image and
+// text block, and lets travelers jump between slides from several controls.
+
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
+// Renders the animated hero with an auto advancing slide list.
 const Hero = () => {
   const navigate = useNavigate();
+  // Tracks which destination slide is currently shown.
   const [currentSlide, setCurrentSlide] = useState(0);
 
+  // Showcase destinations used by the hero slider.
   const destinations = [
     {
       id: 1,
@@ -50,11 +57,11 @@ const Hero = () => {
     }
   ];
 
-  // Auto-advance slides
+  // Advances the active slide on a fixed interval while the component is mounted.
   useEffect(() => {
     const interval = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % destinations.length);
-    }, 5000); // every 5s
+    }, 5000);
     return () => clearInterval(interval);
   }, []);
 
@@ -68,28 +75,24 @@ const Hero = () => {
 
   return (
     <div className="relative h-screen w-full overflow-hidden">
-      {/* Animated Background */}
-    <AnimatePresence>
-  <motion.div
-    key={currentDestination.id}
-    initial={{ scale: 1.1, filter: "blur(8px)", opacity: 0 }}
-    animate={{ scale: 1, filter: "blur(0px)", opacity: 1 }}
-    exit={{ scale: 0.95, filter: "blur(8px)", opacity: 0 }}
-    transition={{ duration: 1, ease: "easeInOut" }}
-    className="absolute inset-0"
-  >
-    <img
-      src={currentDestination.image}
-      alt={currentDestination.subtitle}
-      className="w-full h-full object-cover"
-    />
-    
-  </motion.div>
-</AnimatePresence>
-<div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/40 to-black/20" />
+      <AnimatePresence>
+        <motion.div
+          key={currentDestination.id}
+          initial={{ scale: 1.1, filter: "blur(8px)", opacity: 0 }}
+          animate={{ scale: 1, filter: "blur(0px)", opacity: 1 }}
+          exit={{ scale: 0.95, filter: "blur(8px)", opacity: 0 }}
+          transition={{ duration: 1, ease: "easeInOut" }}
+          className="absolute inset-0"
+        >
+          <img
+            src={currentDestination.image}
+            alt={currentDestination.subtitle}
+            className="w-full h-full object-cover"
+          />
+        </motion.div>
+      </AnimatePresence>
+      <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/40 to-black/20" />
 
-
-      {/* Left Slide Numbers */}
       <div className="absolute left-8 top-1/2 transform -translate-y-1/2 flex flex-col gap-6 z-20">
         <div className="text-6xl font-light text-white/20 leading-none">
           {String(currentSlide + 1).padStart(2, "0")}
@@ -108,10 +111,8 @@ const Hero = () => {
         </div>
       </div>
 
-      {/* Main Content */}
       <div className="relative z-10 h-full flex items-center">
         <div className="max-w-7xl mx-auto px-8 w-full flex justify-between items-center">
-          {/* Left Content */}
           <motion.div
             key={currentDestination.id + "-text"}
             initial={{ opacity: 0, y: 40 }}
@@ -145,7 +146,6 @@ const Hero = () => {
             </button>
           </motion.div>
 
-          {/* Auto Animated Card Carousel */}
           <div className="hidden lg:flex relative w-[60%] h-80 justify-center items-center">
             {destinations.map((dest, index) => {
               const offset = (index - currentSlide + destinations.length) % destinations.length;
@@ -196,7 +196,6 @@ const Hero = () => {
         </div>
       </div>
 
-      {/* Bottom Navigation */}
       <div className="absolute bottom-12 left-1/2 transform -translate-x-1/2 flex items-center gap-8 z-20">
         <button
           onClick={prevSlide}

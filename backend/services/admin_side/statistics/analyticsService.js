@@ -1,19 +1,21 @@
-// services/admin/analyticsService.js
+// Analytics service.
+// Produces the dashboard metrics, booking analytics and CSV export used by the
+// admin statistics screens.
 import Destination from '../../../models/catalog/Destination.js';
 import Tour from '../../../models/catalog/Tour.js';
 import Booking from '../../../models/bookings/Booking.js';
 import User from '../../../models/users/UserModel.js';
 import Category from '../../../models/catalog/Category.js';
 
-// Get dashboard analytics
+// Return the full dashboard analytics payload for the supplied date range and period.
 export const getDashboardAnalytics = async (query = {}) => {
   const {
     startDate,
     endDate,
-    period = 'month' // can be: day, week, month, year
+    period = 'month'
   } = query;
 
-  // Date range filter
+  // Build the date range filter only when both bounds are provided.
   const dateFilter = {};
   if (startDate && endDate) {
     dateFilter.createdAt = {
@@ -22,7 +24,7 @@ export const getDashboardAnalytics = async (query = {}) => {
     };
   }
 
-  // Run all in parallel
+  // Run every count and aggregate query at once.
   const [
     totalDestinations,
     totalTours,
@@ -45,10 +47,11 @@ export const getDashboardAnalytics = async (query = {}) => {
     Destination.countDocuments({ isFeatured: true }),
     Category.aggregate([
       {
+        // Join the destinations that reference each category.
         $lookup: {
           from: 'destinations',
           localField: '_id',
-          foreignField: 'category', // Destination schema must have category: { type: ObjectId, ref: 'Category' }
+          foreignField: 'category',
           as: 'destinations'
         }
       },
@@ -62,37 +65,37 @@ export const getDashboardAnalytics = async (query = {}) => {
     ])
   ]);
 
-  // Revenue trend by period
+  // Build the revenue trend series for the requested period.
   const revenueTrend = await getRevenueTrend(period, dateFilter);
 
-  // Booking status distribution
+  // Group the bookings by their status.
   const bookingStatus = await Booking.aggregate([
     { $match: dateFilter },
     { $group: { _id: '$status', count: { $sum: 1 } } }
   ]);
 
-  // Popular destinations and tours (join to resolve names from references)
+  // Rank the top destinations and tours while resolving names from their references.
   const popularDestinations = await Booking.aggregate([
     { $match: dateFilter },
-    // Join departure
+    // Attach the departure referenced by the booking.
     { $lookup: { from: 'tourdepartures', localField: 'departure', foreignField: '_id', as: 'dep' } },
     { $unwind: { path: '$dep', preserveNullAndEmptyArrays: true } },
-    // Join package
+    // Attach the package referenced by the departure.
     { $lookup: { from: 'packages', localField: 'dep.package', foreignField: '_id', as: 'pkg' } },
     { $unwind: { path: '$pkg', preserveNullAndEmptyArrays: true } },
-    // Determine tourId (prefer package.tour, fallback to dep.tour)
+    // Resolve the tour id preferring the package tour and falling back to the departure tour.
     { $addFields: { tourId: { $ifNull: ['$pkg.tour', '$dep.tour'] } } },
-    // Join tour using resolved tourId
+    // Attach the tour resolved from that id.
     { $lookup: { from: 'tours', localField: 'tourId', foreignField: '_id', as: 'tour' } },
     { $unwind: { path: '$tour', preserveNullAndEmptyArrays: true } },
-    // Join destination
+    // Attach the destination referenced by the tour.
     { $lookup: { from: 'destinations', localField: 'tour.destination', foreignField: '_id', as: 'dest' } },
     { $unwind: { path: '$dest', preserveNullAndEmptyArrays: true } },
-    // Compute robust destination name: actual destination name -> legacy booking.destinationName -> tour title
+    // Compute a display name preferring the destination name then the legacy name then the tour title.
     { $addFields: { computedDestinationName: { $ifNull: [ '$dest.name', { $ifNull: [ '$destinationName', '$tour.title' ] } ] } } },
-    // Build a unified grouping key: prefer destination _id, otherwise fall back to the computed name
+    // Build a grouping key preferring the destination id and falling back to the computed name.
     { $addFields: { groupKey: { $ifNull: [ '$dest._id', '$computedDestinationName' ] } } },
-    // Group by the unified key so mixed records (with/without refs) collapse together
+    // Group by that key so records with and without references collapse together.
     {
       $group: {
         _id: '$groupKey',
@@ -116,10 +119,10 @@ export const getDashboardAnalytics = async (query = {}) => {
     { $limit: 5 }
   ]);
 
-  // User growth
+  // Build the user growth series for the same period.
   const userGrowth = await getUserGrowth(period, dateFilter);
 
-  // Response
+  // Assemble the response consumed by the dashboard.
   return {
     overview: {
       totalDestinations,
@@ -131,17 +134,18 @@ export const getDashboardAnalytics = async (query = {}) => {
       featuredDestinations
     },
     revenueTrend,
+    // Convert the grouped status rows into a status keyed map.
     bookingStatus: bookingStatus.reduce((acc, item) => {
       acc[item._id] = item.count;
       return acc;
     }, {}),
     popularDestinations,
     userGrowth,
-    categories // already has { name, icon, count }
+    categories
   };
 };
 
-// Revenue trend data
+// Build the revenue series grouped by the requested period bucket.
 const getRevenueTrend = async (period, dateFilter) => {
   const format = {
     day: '%Y-%m-%d',
@@ -163,7 +167,7 @@ const getRevenueTrend = async (period, dateFilter) => {
   ]);
 };
 
-// User growth data
+// Build the new user series grouped by the requested period bucket.
 const getUserGrowth = async (period, dateFilter) => {
   const format = {
     day: '%Y-%m-%d',
@@ -184,8 +188,7 @@ const getUserGrowth = async (period, dateFilter) => {
   ]);
 };
 
-
-// Get detailed booking analytics
+// Return aggregate booking metrics such as revenue and cancellation totals.
 export const getBookingAnalytics = async (query = {}) => {
   const { startDate, endDate } = query;
 
@@ -197,6 +200,7 @@ export const getBookingAnalytics = async (query = {}) => {
     };
   }
 
+  // One group stage that computes every metric in a single pass.
   const analytics = await Booking.aggregate([
     { $match: dateFilter },
     {
@@ -205,6 +209,7 @@ export const getBookingAnalytics = async (query = {}) => {
         totalRevenue: { $sum: '$totalAmount' },
         totalBookings: { $sum: 1 },
         averageBookingValue: { $avg: '$totalAmount' },
+        // Count completed and cancelled bookings with conditional sums.
         completedBookings: {
           $sum: { $cond: [{ $eq: ['$status', 'completed'] }, 1, 0] }
         },
@@ -215,6 +220,7 @@ export const getBookingAnalytics = async (query = {}) => {
     }
   ]);
 
+  // Fall back to zeroed metrics when no booking matched the filter.
   return analytics[0] || {
     totalRevenue: 0,
     totalBookings: 0,
@@ -224,7 +230,7 @@ export const getBookingAnalytics = async (query = {}) => {
   };
 };
 
-// In your analyticsService.js
+// Export the dashboard analytics as a CSV string for the supplied date range.
 export const exportAnalytics = async (query = {}) => {
   const { startDate, endDate } = query;
 
@@ -238,17 +244,17 @@ export const exportAnalytics = async (query = {}) => {
 
   const analytics = await getDashboardAnalyticsData(dateFilter);
 
-  // Convert to CSV
+  // Flatten the analytics payload into a CSV document.
   return convertAnalyticsToCSV(analytics);
 };
 
+// Convert the overview metrics into a simple CSV document.
 const convertAnalyticsToCSV = (data) => {
   const headers = ['Metric', 'Value', 'Date Range'];
   const rows = [
     ['Total Revenue', data.overview.totalRevenue, 'N/A'],
     ['Total Bookings', data.overview.totalBookings, 'N/A'],
     ['Total Users', data.overview.totalUsers, 'N/A'],
-    // Add more rows as needed
   ];
 
   return [headers, ...rows].map(row => row.join(',')).join('\n');

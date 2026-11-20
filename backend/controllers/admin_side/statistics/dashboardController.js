@@ -1,8 +1,10 @@
-// controllers/admin/dashboardController.js
+// Dashboard controller for the admin side. It exposes handlers that return the
+// main dashboard statistics and the list of recent activities.
+
 import * as dashboardService from '../../../services/admin_side/statistics/dashboardService.js';
 import AppError from '../../../utils/AppError.js';
 
-// Get dashboard statistics
+// Return the aggregated statistics shown on the admin dashboard.
 export const getDashboardStats = async (req, res) => {
   try {
     const data = await dashboardService.getDashboardStats();
@@ -21,7 +23,7 @@ export const getDashboardStats = async (req, res) => {
   }
 };
 
-// Get recent activities
+// Return the most recent activities for the admin dashboard.
 export const getRecentActivities = async (req, res) => {
   try {
     const data = await dashboardService.getRecentActivities(req.query);

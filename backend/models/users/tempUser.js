@@ -1,6 +1,12 @@
+// This file defines the TempUser model, which holds account details during the
+// signup verification step. A record stays until the email verification code
+// is confirmed, and it carries an expiry timestamp plus a helper that compares
+// a plain password candidate against the stored value.
+
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 
+// Schema that describes a temporary account awaiting email verification.
 const tempUserSchema = new mongoose.Schema({
   firstName: { type: String, required: true, trim: true, maxlength: 50 },
   lastName: { type: String, required: true, trim: true, maxlength: 50 },
@@ -12,15 +18,7 @@ const tempUserSchema = new mongoose.Schema({
   expiresAt: { type: Date, required: true },
 }, { timestamps: true });
 
-// Hash password before saving
-// tempUserSchema.pre("save", async function(next) {
-//   if (!this.isModified("password")) return next();
-//   const salt = await bcrypt.genSalt(12);
-//   this.password = await bcrypt.hash(this.password, salt);
-//   next();
-// });
-
-// Compare password
+// Method that checks a plain password candidate against the stored value.
 tempUserSchema.methods.comparePassword = async function(candidatePassword) {
   return await bcrypt.compare(candidatePassword, this.password);
 };

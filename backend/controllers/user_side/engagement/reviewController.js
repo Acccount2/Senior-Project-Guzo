@@ -1,11 +1,12 @@
+// Review controller for the user side engagement module.
+// It exposes handlers for listing the reviews of a tour and for submitting a
+// new review by an authenticated user. The controller delegates to the review
+// service and maps AppError instances to HTTP responses.
+
 import * as reviewService from '../../../services/user_side/engagement/reviewService.js';
 import AppError from '../../../utils/AppError.js';
 
-/**
- * @desc    Get all reviews for a specific tour
- * @route   GET /api/reviews/tour/:tourId
- * @access  Public
- */
+// Return every review that belongs to the tour in the route parameters.
 export const getTourReviews = async (req, res) => {
   try {
     const data = await reviewService.getTourReviews(req.params.tourId);
@@ -18,10 +19,7 @@ export const getTourReviews = async (req, res) => {
   }
 };
 
-/**
- * @route   POST /api/reviews
- * @access  Private
- */
+// Submit a new review for a tour on behalf of the authenticated user.
 export const createReview = async (req, res) => {
   const { tourId, rating, comment } = req.body;
   const userId = req.user.id;

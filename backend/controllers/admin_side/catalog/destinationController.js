@@ -1,8 +1,10 @@
-// controllers/destinations/destinationController.js
+// Destination controller for the admin side. It exposes handlers to create,
+// update and delete destinations through the destination service.
+
 import * as destinationService from '../../../services/admin_side/catalog/destinationService.js';
 import AppError from '../../../utils/AppError.js';
 
-// Create new destination
+// Create a new destination from the request body.
 export const createDestination = async (req, res) => {
   try {
     const data = await destinationService.createDestination(req.body);
@@ -21,7 +23,7 @@ export const createDestination = async (req, res) => {
   }
 };
 
-// Update destination
+// Update an existing destination using the id from the request parameters.
 export const updateDestination = async (req, res) => {
   try {
     const data = await destinationService.updateDestination(req.params.id, req.body);
@@ -46,7 +48,7 @@ export const updateDestination = async (req, res) => {
   }
 };
 
-// Delete destination
+// Remove a destination identified by the id in the request parameters.
 export const deleteDestination = async (req, res) => {
   try {
     await destinationService.deleteDestination(req.params.id);

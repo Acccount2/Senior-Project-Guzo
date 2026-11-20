@@ -1,8 +1,13 @@
-// services/destinations/destinationService.js
+// Destination service for the catalog area.
+// It powers the destination listing with filtering, sorting and pagination,
+// exposes a featured list for public pages and resolves a single destination
+// together with similar places from the same categories.
+
 import Destination from '../../../models/catalog/Destination.js';
 import AppError from '../../../utils/AppError.js';
 
-// Build filter/sort/pagination for the destination listing
+// Returns a paginated destination list built from the incoming query options.
+// It supports category, region, rating and free text filters plus a configurable sort order.
 export const getDestinations = async (query = {}) => {
   const {
     page = 1,
@@ -15,19 +20,19 @@ export const getDestinations = async (query = {}) => {
     minRating
   } = query;
 
-  // Build filter object
+  // Start from active destinations and narrow the result with the active filters
   const filter = { isActive: true };
 
   if (category) filter.categories = { $in: [category] };
   if (region) filter.region = new RegExp(region, 'i');
   if (minRating) filter.ratingAvg = { $gte: parseFloat(minRating) };
 
-  // Text search
+  // Switch to a full text search when a search term is provided
   if (search) {
     filter.$text = { $search: search };
   }
 
-  // Sort options
+  // Translate the requested field and direction into a sort object
   const sortOptions = {};
   sortOptions[sortBy] = sortOrder === 'asc' ? 1 : -1;
 
@@ -56,7 +61,8 @@ export const getDestinations = async (query = {}) => {
   };
 };
 
-// Featured destinations (public)
+// Returns the destinations flagged as featured for public display.
+// Results are ordered by the featured rank and then by newest first.
 export const getFeaturedDestinations = async (query = {}) => {
   const { limit = 8 } = query;
 
@@ -70,7 +76,9 @@ export const getFeaturedDestinations = async (query = {}) => {
     .limit(parseInt(limit));
 };
 
-// Fetch one destination plus similar destinations from the same categories
+// Returns a single destination by id together with similar destinations.
+// Similar items share at least one category and exclude the current destination.
+// Throws an AppError when no destination matches the given id.
 export const getDestinationById = async (id) => {
   const destination = await Destination.findById(id)
     .populate('categories', 'name description icon')
@@ -80,7 +88,7 @@ export const getDestinationById = async (id) => {
     throw new AppError('Destination not found', 404);
   }
 
-  // Get similar destinations (same category, different destination)
+  // Collect the category ids so related destinations can be found
   let categoryIds = [];
   if (Array.isArray(destination.categories)) {
     categoryIds = destination.categories.map(cat => cat._id);

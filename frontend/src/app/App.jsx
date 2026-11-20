@@ -1,8 +1,11 @@
+// Root component of the application. It wires up the router, the auth context,
+// and the top level route groups for the user, admin, and provider areas.
+
 import React, { useEffect, useState } from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import API from "../shared/api/api";
 
-// Pages
+// Public page imports
 import Home from "../user_side/Home/Home";
 import Help from "../user_side/Help/Help";
 import Privacy from "../user_side/Privacy/Privacy";
@@ -14,11 +17,11 @@ import AuthSuccess from "../user_side/AuthSuccess/AuthSuccess";
 import ItineraryBuilder from "../user_side/ItineraryBuilder/ItineraryBuilder";
 import PublicItineraryPage from '../user_side/PublicItineraryPage/PublicItineraryPage';
 
-// Admin
+// Router imports for the admin and provider areas
 import AdminRouter from "../admin_side/AdminRouter";
 import ProviderRouter from "../provider_side/ProviderRouter";
 
-// Components
+// Shared layout, auth, and account imports
 import Navbar from "./layout/Navbar";
 import About from "../user_side/About/About";
 import Footer from "./layout/Footer";
@@ -30,18 +33,18 @@ import ForgotPassword from "../user_side/ForgotPassword/ForgotPassword";
 import ItineraryForm from "../user_side/ItineraryBuilder/components/ItineraryForm";
 import ResetPassword from "../user_side/ResetPassword/ResetPassword";
 
-//Bookings
+// Booking and payment imports
 import BookingPage from "../user_side/BookingPage/BookingPage";
 import PaymentStatus from "../user_side/PaymentStatus/PaymentStatus";
 
+// Cultural heritage detail import
 import CulturalHeritageDetail from '../user_side/CulturalHeritageDetail/CulturalHeritageDetail';
-// import CulturalHighlights from './components/CulturalHighlights';
 
 function App() {
   const [message, setMessage] = useState("Loading...");
 
+  // Confirm that the backend API is reachable and keep the returned message.
   useEffect(() => {
-    // Test API connection
     API.get("/")
       .then(res => setMessage(res.data.message))
       .catch(err => {
@@ -56,8 +59,8 @@ function App() {
         <Routes>
           <Route path="/admin/*" element={<AdminRouter />} />
           <Route path="/provider/*" element={<ProviderRouter />} />
-             <Route path="/booking/:departureId" element={<BookingPage />} />
-                <Route path="/payment-status" element={<PaymentStatus />} />
+          <Route path="/booking/:departureId" element={<BookingPage />} />
+          <Route path="/payment-status" element={<PaymentStatus />} />
           <Route path="/*" element={
             <>
               <Navbar />
@@ -68,12 +71,11 @@ function App() {
                 <Route path="/help" element={<Help />} />
                 <Route path="/privacy" element={<Privacy />} />
                 <Route path="/terms" element={<Terms />} />
-                <Route path="/profile/itinerary-form" element={<ProtectedRoute fallback={<AuthPage />}> <ItineraryForm /></ProtectedRoute>}/>
-                <Route path="/profile" element={<ProtectedRoute fallback={<AuthPage />}> <ProfilePage /></ProtectedRoute>}/>
-                <Route path="/itinerary-builder" element={<ProtectedRoute fallback={<AuthPage />}> <ItineraryBuilder /></ProtectedRoute>}/>
-                <Route path="/itinerary-builder/:id" element={<ProtectedRoute fallback={<AuthPage />}> <ItineraryBuilder /></ProtectedRoute>}/>
-                <Route path="/share/itinerary/:shareId" element={<PublicItineraryPage />} 
-        />
+                <Route path="/profile/itinerary-form" element={<ProtectedRoute fallback={<AuthPage />}> <ItineraryForm /></ProtectedRoute>} />
+                <Route path="/profile" element={<ProtectedRoute fallback={<AuthPage />}> <ProfilePage /></ProtectedRoute>} />
+                <Route path="/itinerary-builder" element={<ProtectedRoute fallback={<AuthPage />}> <ItineraryBuilder /></ProtectedRoute>} />
+                <Route path="/itinerary-builder/:id" element={<ProtectedRoute fallback={<AuthPage />}> <ItineraryBuilder /></ProtectedRoute>} />
+                <Route path="/share/itinerary/:shareId" element={<PublicItineraryPage />} />
 
                 <Route path="/auth/success" element={<AuthSuccess />} />
                 <Route path="/forgot-password" element={<ForgotPassword />} />
@@ -81,7 +83,6 @@ function App() {
 
                 <Route path="/destinations/*" element={<DestinationModule />} />
                 <Route path="/cultural-heritage/:id" element={<CulturalHeritageDetail />} />
-        {/* <Route path="/" element={<CulturalHighlights />} /> */}
               </Routes>
               <Footer />
             </>
@@ -90,7 +91,7 @@ function App() {
       </AuthProvider>
     </Router>
   );
-  
+
 }
 
 export default App;

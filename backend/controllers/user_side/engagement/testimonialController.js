@@ -1,10 +1,13 @@
+// Testimonial controller for the user side engagement module.
+// It exposes handlers for listing featured testimonials for public pages and
+// for creating a testimonial with optional photo uploads. Uploaded images are
+// pushed to Cloudinary before the record is created.
+
 import * as testimonialService from '../../../services/user_side/engagement/testimonialService.js';
 import AppError from '../../../utils/AppError.js';
 import { uploadToCloudinary } from '../../../config/cloudinary.js';
 
-// @desc    Get featured testimonials (for public)
-// @route   GET /api/testimonials/featured
-// @access  Public
+// Return the testimonials that are marked as featured for public display.
 export const getFeaturedTestimonials = async (req, res) => {
   try {
     const data = await testimonialService.getFeaturedTestimonials();
@@ -17,11 +20,10 @@ export const getFeaturedTestimonials = async (req, res) => {
   }
 };
 
-// @desc    Create a new testimonial
-// @route   POST /api/testimonials
-// @access  Private (User)
+// Create a testimonial for the authenticated user, uploading any attached photos.
 export const createTestimonial = async (req, res) => {
   try {
+    // Upload every attached image and keep the resulting URL with its alt text.
     const photoUploads = [];
     if (req.files && req.files.length > 0) {
       for (const file of req.files) {

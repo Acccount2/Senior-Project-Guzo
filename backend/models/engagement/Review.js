@@ -1,7 +1,14 @@
+// This file defines the Review model for user feedback on tours. Each review
+// links to one tour and one user, stores a numeric rating between one and
+// five, and an optional written comment. Static helpers recalculate the
+// average rating and review count for the tour and its parent destination
+// whenever a review is saved or removed.
+
 import mongoose from "mongoose";
 import Tour from "../catalog/Tour.js";
 import TourProvider from "../catalog/TourProvider.js";
 
+// Schema that describes every field stored for a single review.
 const reviewSchema = new mongoose.Schema(
   {
     tour: {
@@ -28,7 +35,8 @@ const reviewSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-// Static method to calculate average rating for a tour
+// Static method that recalculates the average rating and review count for the
+// given tour and then refreshes the parent destination totals.
 reviewSchema.statics.calculateAverageRating = async function (tourId) {
   const stats = await this.aggregate([
     { $match: { tour: tourId } },
@@ -47,7 +55,7 @@ reviewSchema.statics.calculateAverageRating = async function (tourId) {
       rating: stats.length > 0 ? stats[0].ratingAvg : 0,
     });
 
-    // After updating the tour, update the parent destination's average rating
+    // Once the tour totals are updated, refresh the destination totals too.
     if (tour) {
       await Tour.calculateAverageRating(tour.destination);
     }
@@ -56,12 +64,12 @@ reviewSchema.statics.calculateAverageRating = async function (tourId) {
   }
 };
 
-// Call the average rating calculator after saving a review
+// Hook that refreshes the average rating after a review is saved.
 reviewSchema.post("save", function () {
   this.constructor.calculateAverageRating(this.tour);
 });
 
-// Also update when a review is removed
+// Hook that refreshes the average rating after a review is removed.
 reviewSchema.post("remove", function () {
   this.constructor.calculateAverageRating(this.tour);
 });

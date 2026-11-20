@@ -1,10 +1,16 @@
+// Horizontally scrollable showcase of featured tours fetched from the tours API.
+// It manages loading state, arrow visibility based on scroll position, and
+// offers left and right controls plus a link to the full tour list.
+
 import React, { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { adminToursApi, assetBase } from "../../../shared/api/api";
 import { toast } from "react-hot-toast";
 import { Star, MapPin, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 
+// Renders the featured tours carousel with navigation arrows and loading states.
 const FeaturedDestinations = () => {
+  // Holds the fetched tours plus the flags that drive the scroll arrows.
   const [featuredTours, setFeaturedTours] = useState([]);
   const [loading, setLoading] = useState(true);
   const [scrollPosition, setScrollPosition] = useState(0);
@@ -13,16 +19,19 @@ const FeaturedDestinations = () => {
   const scrollContainerRef = useRef(null);
   const API_BASE = import.meta.env.VITE_API_BASE_URL || assetBase;
 
+  // Loads the featured tours once when the section mounts.
   useEffect(() => {
     fetchFeaturedTours();
   }, []);
 
+  // Recomputes the arrow visibility on mount and whenever the window resizes.
   useEffect(() => {
     checkScrollButtons();
     window.addEventListener('resize', checkScrollButtons);
     return () => window.removeEventListener('resize', checkScrollButtons);
   }, [featuredTours]);
 
+  // Requests the featured tours and stores them in state.
   const fetchFeaturedTours = async () => {
     try {
       setLoading(true);
@@ -40,6 +49,7 @@ const FeaturedDestinations = () => {
     }
   };
 
+  // Builds a full image URL from a tour, falling back to a placeholder image.
   const getImageUrl = (tour) => {
     const primaryImage = tour.images?.find((img) => img.isPrimary) || tour.images?.[0];
     let imageUrl = primaryImage?.url || tour.imageUrl || "/placeholder-image.jpg";
@@ -49,6 +59,7 @@ const FeaturedDestinations = () => {
     return imageUrl;
   };
 
+  // Decides which arrows should be visible based on the current scroll offset.
   const checkScrollButtons = () => {
     if (scrollContainerRef.current) {
       const { scrollLeft, scrollWidth, clientWidth } = scrollContainerRef.current;
@@ -57,18 +68,21 @@ const FeaturedDestinations = () => {
     }
   };
 
+  // Scrolls the carousel one card to the left with a smooth animation.
   const scrollLeft = () => {
     if (scrollContainerRef.current) {
       scrollContainerRef.current.scrollBy({ left: -300, behavior: 'smooth' });
     }
   };
 
+  // Scrolls the carousel one card to the right with a smooth animation.
   const scrollRight = () => {
     if (scrollContainerRef.current) {
       scrollContainerRef.current.scrollBy({ left: 300, behavior: 'smooth' });
     }
   };
 
+  // Tracks the scroll offset and refreshes the arrow visibility while scrolling.
   const handleScroll = () => {
     if (scrollContainerRef.current) {
       setScrollPosition(scrollContainerRef.current.scrollLeft);
@@ -82,7 +96,6 @@ const FeaturedDestinations = () => {
 
   return (
     <section className="py-[65px] bg-gradient-to-br from-white via-neutral-50 to-info-50">
-      {/* Header */}
       <div className="max-w-7xl mx-auto px-6 lg:px-8">
         <div className="text-center mb-16">
           <div className="inline-flex items-center gap-2 px-4 py-2 bg-success-100 text-success-600 rounded-full text-sm font-medium mb-6">
@@ -102,10 +115,8 @@ const FeaturedDestinations = () => {
         </div>
       </div>
 
-      {/* Horizontal Scrollable Section */}
       {featuredTours.length > 0 ? (
         <div className="relative max-w-7xl mx-auto">
-          {/* Navigation Arrows */}
           {showLeftArrow && (
             <button
               onClick={scrollLeft}
@@ -114,7 +125,7 @@ const FeaturedDestinations = () => {
               <ChevronLeft size={24} />
             </button>
           )}
-          
+
           {showRightArrow && (
             <button
               onClick={scrollRight}
@@ -124,7 +135,6 @@ const FeaturedDestinations = () => {
             </button>
           )}
 
-          {/* Scrollable Container */}
           <div
             ref={scrollContainerRef}
             onScroll={handleScroll}
@@ -142,7 +152,6 @@ const FeaturedDestinations = () => {
               >
                 <div className="group relative h-[450px] rounded-3xl shadow-lg hover:shadow-2xl transform hover:-translate-y-2 transition-all duration-500 overflow-hidden cursor-pointer">
                   <Link to={`/destinations/tours/${tour._id}`} className="block h-full">
-                    {/* Background Image */}
                     <div className="absolute inset-0">
                       <img
                         src={getImageUrl(tour)}
@@ -153,7 +162,6 @@ const FeaturedDestinations = () => {
                       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
                     </div>
 
-                    {/* Overlay */}
                     <div className="absolute inset-0 flex flex-col justify-end p-6 text-white">
                       <div className="flex items-center gap-2 text-sm font-medium text-white/90 mb-3">
                         <MapPin size={14} />
@@ -178,7 +186,6 @@ const FeaturedDestinations = () => {
             ))}
           </div>
 
-          {/* CTA below scrollable section */}
           <div className="text-center mt-10">
             <Link
               to="/destinations/tours"

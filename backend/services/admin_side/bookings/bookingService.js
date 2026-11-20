@@ -1,9 +1,12 @@
+// Booking administration service.
+// This module provides helpers used by the admin panel to list, inspect,
+// update and remove customer bookings while keeping departure inventory in sync.
 import mongoose from 'mongoose';
 import Booking from '../../../models/bookings/Booking.js';
 import TourDeparture from '../../../models/catalog/TourDeparture.js';
 import AppError from '../../../utils/AppError.js';
 
-// Admin: Get all bookings
+// Return every booking sorted by newest first with the departure, package and tour relations populated.
 export const getAllBookings = async () => {
   const bookings = await Booking.find({})
     .populate({
@@ -13,10 +16,10 @@ export const getAllBookings = async () => {
         populate: [
           {
             path: 'tour',
-            select: 'title images destination provider', // Use title
+            select: 'title images destination provider',
             populate: {
               path: 'destination',
-              select: 'name' // Populate the destination name
+              select: 'name'
             }
           },
         ]
@@ -27,7 +30,8 @@ export const getAllBookings = async () => {
   return bookings;
 };
 
-// Admin: Get booking by ID
+// Return a single booking by id with its departure and package relations populated.
+// Throws an AppError when the booking is missing.
 export const getBookingById = async (id) => {
   const booking = await Booking.findById(id)
     .populate({
@@ -45,7 +49,9 @@ export const getBookingById = async (id) => {
   return booking;
 };
 
-// Admin: Update booking status
+// Validate the requested status, load the booking and persist the change.
+// Sets paidAt the first time a booking becomes paid.
+// Throws an AppError when the status is invalid or the booking is missing.
 export const updateBookingStatus = async (id, status) => {
   if (!["pending", "paid", "failed", "refund_requested", "refunded"].includes(status)) {
     throw new AppError("Invalid status", 400);
@@ -65,7 +71,8 @@ export const updateBookingStatus = async (id, status) => {
   return booking;
 };
 
-// Admin: Delete a booking
+// Remove a booking inside a transaction and release its reserved departure slots
+// back to inventory when the booking is still pending or paid.
 export const deleteBooking = async (id) => {
   const session = await mongoose.startSession();
   session.startTransaction();
@@ -75,7 +82,7 @@ export const deleteBooking = async (id) => {
       throw new Error("Booking not found.");
     }
 
-    // Increment slots back if booking was confirmed
+    // Give the reserved seats back and reopen the departure when it was fully booked.
     if (booking.status === 'paid' || booking.status === 'pending') {
       const departure = await TourDeparture.findById(booking.departure).session(session);
       if (departure) {

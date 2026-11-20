@@ -1,14 +1,18 @@
-// services/destinations/packageService.js
+// Package service.
+// Manages tour packages for the admin panel including filtered listing,
+// provider scoped listing, creation, update and deletion of packages together
+// with their associated departures.
 import Package from '../../../models/catalog/Package.js';
 import Tour from '../../../models/catalog/Tour.js';
 import TourDeparture from '../../../models/catalog/TourDeparture.js';
 import AppError from '../../../utils/AppError.js';
 
-// @desc    Get all packages
+// Return a paginated package list with optional filters plus the total and active counts.
 export const getAllPackages = async (query = {}) => {
   const { page = 1, limit = 10, search = '', tour, isActive, isFeatured } = query;
   const filter = {};
   if (search) filter.name = { $regex: search, $options: 'i' };
+  // Resolve the tour filter by matching tour titles first.
   if (tour && tour.trim()) {
     const matchingTours = await Tour.find({ title: { $regex: tour.trim(), $options: 'i' } }).select('_id');
     filter.tour = { $in: matchingTours.map(t => t._id) };
@@ -16,6 +20,7 @@ export const getAllPackages = async (query = {}) => {
   if (typeof isActive !== 'undefined' && isActive !== '') filter.isActive = isActive === 'true' || isActive === true;
   if (typeof isFeatured !== 'undefined' && isFeatured !== '') filter.isFeatured = isFeatured === 'true' || isFeatured === true;
   const skip = (page - 1) * limit;
+  // Fetch the page of packages together with the total and active counts.
   const [packages, total, totalActive] = await Promise.all([
     Package.find(filter)
       .populate('tour', 'title destination')
@@ -27,7 +32,7 @@ export const getAllPackages = async (query = {}) => {
     Package.countDocuments({ ...filter, isActive: true })
   ]);
 
-  // Fetch departures for each package and ensure isActive/isFeatured are present
+  // Attach each package departures and default the flag fields when they are absent.
   const packagesWithStatus = await Promise.all(packages.map(async pkg => {
     const departures = await TourDeparture.find({ package: pkg._id });
     return {
@@ -47,7 +52,8 @@ export const getAllPackages = async (query = {}) => {
   };
 };
 
-// @desc    Get all packages for a specific provider
+// Return a paginated package list owned by one provider.
+// Throws an AppError when no provider id is supplied.
 export const getPackagesByProvider = async (providerId, query = {}) => {
   const { page = 1, limit = 10, sortBy = 'createdAt', sortOrder = 'desc' } = query;
 
@@ -78,7 +84,8 @@ export const getPackagesByProvider = async (providerId, query = {}) => {
   };
 };
 
-// @desc    Get a single package by ID
+// Return one package by id with its tour, provider and departures populated.
+// Throws an AppError when the package is missing.
 export const getPackageById = async (id) => {
   const pkg = await Package.findById(id)
     .populate('tour', 'title destination')
@@ -92,18 +99,18 @@ export const getPackageById = async (id) => {
   return pkg;
 };
 
-// @desc    Create a new package
+// Create a package and optionally its departures and return both results.
 export const createPackage = async (payload) => {
-  // Separate departures from package data
+  // Pull the departures array out so the rest can be saved as the package body.
   const { departures, ...packageData } = payload;
   const newPackage = new Package(packageData);
   await newPackage.save();
 
-  // If departures are provided, create them and store references
+  // Create each supplied departure once and link it back to the package.
   let createdDepartures = [];
   if (Array.isArray(departures) && departures.length > 0) {
     for (const dep of departures) {
-      // Avoid duplicate departures for same date
+      // Skip a departure that already exists for the same date.
       const exists = await TourDeparture.findOne({ package: newPackage._id, date: new Date(dep.date) });
       if (!exists) {
         const newDeparture = new TourDeparture({
@@ -115,19 +122,21 @@ export const createPackage = async (payload) => {
         });
         await newDeparture.save();
         createdDepartures.push(newDeparture);
-        // Push reference to package.departures
+        // Store the reference on the package.
         newPackage.departures.push(newDeparture._id);
       }
     }
-    await newPackage.save(); // Save updated departures array
+    // Persist the updated departures array.
+    await newPackage.save();
   }
 
   return { newPackage, createdDepartures };
 };
 
-// @desc    Update a package
+// Update a package and upsert any supplied departures and return both results.
+// Throws an AppError when the package is missing.
 export const updatePackage = async (id, payload) => {
-  // Separate departures from package data
+  // Pull the departures array out so the rest can be applied as package fields.
   const { departures, ...packageData } = payload;
   const updatedPackage = await Package.findByIdAndUpdate(
     id,
@@ -139,11 +148,11 @@ export const updatePackage = async (id, payload) => {
     throw new AppError('Package not found', 404);
   }
 
-  // If departures are provided, upsert them and update references
+  // Upsert each supplied departure and keep the package references in sync.
   let upsertedDepartures = [];
   if (Array.isArray(departures) && departures.length > 0) {
     for (const dep of departures) {
-      // Upsert: update if exists, else create
+      // Update the departure when the date matches otherwise create it.
       const filter = { package: updatedPackage._id, date: new Date(dep.date) };
       const update = {
         tour: updatedPackage.tour,
@@ -153,7 +162,7 @@ export const updatePackage = async (id, payload) => {
       const opts = { upsert: true, new: true, setDefaultsOnInsert: true };
       const upserted = await TourDeparture.findOneAndUpdate(filter, update, opts);
       upsertedDepartures.push(upserted);
-      // Add reference if not already present
+      // Add the reference only when it is not already stored on the package.
       if (!updatedPackage.departures.includes(upserted._id)) {
         updatedPackage.departures.push(upserted._id);
       }
@@ -164,7 +173,8 @@ export const updatePackage = async (id, payload) => {
   return { updatedPackage, upsertedDepartures };
 };
 
-// @desc    Delete a package
+// Delete a package by id.
+// Throws an AppError when the package is missing.
 export const deletePackage = async (id) => {
   const deletedPackage = await Package.findByIdAndDelete(id);
 

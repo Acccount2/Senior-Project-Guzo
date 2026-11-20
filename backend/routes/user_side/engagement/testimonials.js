@@ -1,3 +1,6 @@
+// Testimonial routes.
+// Anyone can read featured testimonials and signed in users can submit a new one.
+
 import express from 'express';
 import {
   createTestimonial,
@@ -10,11 +13,10 @@ const upload = multer({ storage: multer.memoryStorage() });
 
 const router = express.Router();
 
-// Public route
+// List featured testimonials for the public site.
 router.get('/featured', getFeaturedTestimonials);
 
-// User route
+// Create a testimonial with up to five uploaded photos.
 router.post('/', protect, upload.array('photos', 5), createTestimonial);
-
 
 export default router;

@@ -1,10 +1,12 @@
-// controllers/destinations/tourDepartureController.js
+// Tour departure controller for the user side catalogue.
+// It exposes handlers for listing departures that belong to a package or to a
+// tour, and for fetching a single departure populated with its package and tour
+// details. The controller delegates to the tour departure service.
+
 import * as tourDepartureService from '../../../services/user_side/catalog/tourDepartureService.js';
 import AppError from '../../../utils/AppError.js';
 
-// @desc    Get all departures for a package
-// @route   GET /api/departures/package/:packageId
-// @access  Public
+// Return all departures that belong to the package in the route parameters.
 export const getDeparturesByPackage = async (req, res) => {
   try {
     const data = await tourDepartureService.getDeparturesByPackage(req.params.packageId, req.query);
@@ -21,9 +23,7 @@ export const getDeparturesByPackage = async (req, res) => {
   }
 };
 
-// @desc    Get all departures for a tour
-// @route   GET /api/departures/tour/:tourId
-// @access  Public
+// Return all departures that belong to the tour in the route parameters.
 export const getDeparturesByTour = async (req, res) => {
   try {
     const data = await tourDepartureService.getDeparturesByTour(req.params.tourId, req.query);
@@ -40,7 +40,7 @@ export const getDeparturesByTour = async (req, res) => {
   }
 };
 
-// Get a single TourDeparture by ID, populated with package and tour details
+// Return a single departure populated with its package and tour details.
 export const getDepartureById = async (req, res) => {
   try {
     const data = await tourDepartureService.getDepartureById(req.params.id);

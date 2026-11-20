@@ -1,16 +1,18 @@
-// services/admin/dashboardService.js
+// Dashboard service.
+// Aggregates the headline statistics and the recent activity feed shown on the
+// admin dashboard home screen.
 import User from '../../../models/users/UserModel.js';
 import Destination from '../../../models/catalog/Destination.js';
 import Tour from '../../../models/catalog/Tour.js';
 
-// Get dashboard statistics
+// Return the dashboard statistics block with totals, trends and growth analytics.
 export const getDashboardStats = async () => {
-  // Get current date and date 30 days ago for trend calculation
+  // Anchor the trend windows on today, thirty days ago and sixty days ago.
   const currentDate = new Date();
   const thirtyDaysAgo = new Date(currentDate.getTime() - 30 * 24 * 60 * 60 * 1000);
   const sixtyDaysAgo = new Date(currentDate.getTime() - 60 * 24 * 60 * 60 * 1000);
 
-  // Get total counts
+  // Resolve every count and aggregate needed by the dashboard in one batch.
   const [
     totalDestinations,
     totalTours,
@@ -26,16 +28,16 @@ export const getDashboardStats = async () => {
     usersByRole,
     destinationsByCategory
   ] = await Promise.all([
-    // Total counts
+    // Global totals.
     Destination.countDocuments(),
     Tour.countDocuments(),
     User.countDocuments(),
 
-    // Active content
+    // Active content totals.
     Destination.countDocuments({ isActive: true }),
     Tour.countDocuments({ isActive: { $ne: false } }),
 
-    // Recent counts (last 30 days)
+    // Recent and previous thirty day windows used for the trends.
     User.countDocuments({ createdAt: { $gte: thirtyDaysAgo } }),
     User.countDocuments({
       createdAt: { $gte: sixtyDaysAgo, $lt: thirtyDaysAgo }
@@ -49,7 +51,7 @@ export const getDashboardStats = async () => {
       createdAt: { $gte: sixtyDaysAgo, $lt: thirtyDaysAgo }
     }),
 
-    // Additional analytics
+    // Extra breakdowns for the analytics section.
     User.aggregate([
       { $group: { _id: '$role', count: { $sum: 1 } } }
     ]),
@@ -58,7 +60,7 @@ export const getDashboardStats = async () => {
     ])
   ]);
 
-  // Calculate trends
+  // Compare a recent value against the previous window and describe the change.
   const calculateTrend = (current, previous) => {
     if (previous === 0) return current > 0 ? { direction: 'up', percentage: 100 } : { direction: 'neutral', percentage: 0 };
     const change = ((current - previous) / previous) * 100;
@@ -72,7 +74,7 @@ export const getDashboardStats = async () => {
   const destinationsTrend = calculateTrend(recentDestinations, previousDestinations);
   const toursTrend = calculateTrend(recentTours, previousTours);
 
-  // Get total favorites/bookings count (using favorites as booking proxy)
+  // Count favorites as a stand in for bookings until real booking data is wired in.
   const totalBookings = await User.aggregate([
     { $unwind: { path: '$favorites', preserveNullAndEmptyArrays: true } },
     { $group: { _id: null, count: { $sum: 1 } } }
@@ -95,6 +97,7 @@ export const getDashboardStats = async () => {
       users: {
         total: totalUsers,
         trend: usersTrend,
+        // Convert the grouped role rows into a role keyed map.
         byRole: usersByRole.reduce((acc, item) => {
           acc[item._id] = item.count;
           return acc;
@@ -102,7 +105,8 @@ export const getDashboardStats = async () => {
       },
       bookings: {
         total: bookingsCount,
-        trend: { direction: 'up', percentage: '5.2' } // Placeholder trend
+        // Static placeholder until real booking trends are tracked.
+        trend: { direction: 'up', percentage: '5.2' }
       }
     },
     analytics: {
@@ -116,34 +120,32 @@ export const getDashboardStats = async () => {
   };
 };
 
-// Get recent activities
+// Return a merged and time sorted activity feed for the dashboard.
 export const getRecentActivities = async (query = {}) => {
   const limit = parseInt(query.limit) || 10;
 
-  // Get recent users
+  // Pull the latest users, destinations and tours.
   const recentUsers = await User.find()
     .sort({ createdAt: -1 })
     .limit(3)
     .select('firstName lastName email createdAt');
 
-  // Get recent destinations
   const recentDestinations = await Destination.find()
     .sort({ createdAt: -1 })
     .limit(3)
     .select('name createdAt');
-    // .populate('createdBy', 'firstName lastName');
+    // The creator populate is intentionally left disabled here.
 
-  // Get recent tours
   const recentTours = await Tour.find()
     .sort({ updatedAt: -1 })
     .limit(3)
     .select('title updatedAt');
-    // .populate('createdBy', 'firstName lastName');
+    // The creator populate is intentionally left disabled here.
 
-  // Create activity feed
+  // Collect every activity into a single feed.
   const activities = [];
 
-  // Add recent users
+  // Add one entry per recent user.
   recentUsers.forEach(user => {
     activities.push({
       type: 'user',
@@ -154,7 +156,7 @@ export const getRecentActivities = async (query = {}) => {
     });
   });
 
-  // Add recent destinations
+  // Add one entry per recent destination.
   recentDestinations.forEach(destination => {
     const creatorName = destination.createdBy
       ? `${destination.createdBy.firstName} ${destination.createdBy.lastName}`
@@ -168,7 +170,7 @@ export const getRecentActivities = async (query = {}) => {
     });
   });
 
-  // Add recent tours
+  // Add one entry per recent tour.
   recentTours.forEach(tour => {
     const creatorName = tour.createdBy
       ? `${tour.createdBy.firstName} ${tour.createdBy.lastName}`
@@ -182,11 +184,11 @@ export const getRecentActivities = async (query = {}) => {
     });
   });
 
-  // Sort by time and limit
+  // Sort the feed by time and keep only the requested number of entries.
   activities.sort((a, b) => new Date(b.time) - new Date(a.time));
   const limitedActivities = activities.slice(0, limit);
 
-  // Format time to relative format
+  // Render an absolute date as a short relative phrase.
   const formatTimeAgo = (date) => {
     const now = new Date();
     const diffInSeconds = Math.floor((now - new Date(date)) / 1000);
@@ -197,10 +199,11 @@ export const getRecentActivities = async (query = {}) => {
     return `${Math.floor(diffInSeconds / 86400)} days ago`;
   };
 
+  // Attach the relative time to each activity while keeping the raw time.
   const formattedActivities = limitedActivities.map(activity => ({
     ...activity,
     timeAgo: formatTimeAgo(activity.time),
-    time: activity.time // Keep original time for sorting if needed
+    time: activity.time
   }));
 
   return formattedActivities;

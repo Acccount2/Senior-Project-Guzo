@@ -1,4 +1,7 @@
-// server/routes/payments/stripeRoutes.js
+// Stripe payment routes for the user side.
+// They expose a health check, a checkout session lookup and an endpoint that
+// creates a Stripe checkout session.
+
 import express from "express";
 import Stripe from "stripe";
 import dotenv from "dotenv";
@@ -11,12 +14,12 @@ const router = express.Router();
 const stripeSecretKey = process.env.STRIPE_SECRET_KEY;
 const stripe = stripeSecretKey ? new Stripe(stripeSecretKey) : null;
 
-// Health check
+// Simple health check so clients can confirm the provider is reachable.
 router.get("/health", (_req, res) => {
   res.json({ ok: true, provider: "stripe" });
 });
 
-// Session lookup
+// Look up a Stripe checkout session and its receipt link.
 router.get("/session",
   [ query('session_id').isString().notEmpty() ],
   validate,
@@ -49,7 +52,7 @@ router.get("/session",
   }
 });
 
-// Create checkout session
+// Create a Stripe checkout session for a booking.
 router.post("/create-checkout-session",
   [ body('totalAmountCents').isInt({ min: 1 }) ],
   validate,

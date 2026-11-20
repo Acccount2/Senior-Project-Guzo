@@ -1,8 +1,12 @@
-// controllers/destinations/categoryController.js
+// Category controller for the user side catalogue.
+// It exposes read only handlers that list every category and fetch a single
+// category by its identifier. Both handlers delegate to the category service
+// and format the result as a JSON envelope.
+
 import * as categoryService from '../../../services/user_side/catalog/categoryService.js';
 import AppError from '../../../utils/AppError.js';
 
-// Get all categories
+// Return every category available in the catalogue.
 export const getCategories = async (req, res) => {
   try {
     const data = await categoryService.getCategories();
@@ -20,7 +24,7 @@ export const getCategories = async (req, res) => {
   }
 };
 
-// Get single category by ID
+// Return a single category that matches the identifier in the route parameters.
 export const getCategoryById = async (req, res) => {
   try {
     const data = await categoryService.getCategoryById(req.params.id);

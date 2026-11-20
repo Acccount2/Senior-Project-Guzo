@@ -1,7 +1,13 @@
+// Authentication controller for the user side.
+// It exposes handlers for profile reading and updating, favorite management for
+// destinations and tours, password and account recovery flows, registration
+// with email verification, login, token creation and avatar upload. Business
+// logic lives in the auth service and errors are mapped to HTTP responses.
+
 import * as authService from '../../../services/user_side/users/authService.js';
 import AppError from '../../../utils/AppError.js';
 
-// Get current user profile
+// Return the profile of the authenticated user.
 export const getProfile = async (req, res) => {
   try {
     const data = await authService.getProfile(req.user.id);
@@ -25,7 +31,7 @@ export const getProfile = async (req, res) => {
   }
 };
 
-// Add destination to favorites
+// Add a destination to the favorites of the authenticated user.
 export const addToFavorites = async (req, res) => {
   try {
     await authService.addToFavorites(req.user.id, req.body.destinationId);
@@ -43,7 +49,7 @@ export const addToFavorites = async (req, res) => {
   }
 };
 
-// Add tour to favorites
+// Add a tour to the favorites of the authenticated user.
 export const addTourToFavorites = async (req, res) => {
   try {
     await authService.addTourToFavorites(req.user.id, req.body.tourId);
@@ -61,7 +67,7 @@ export const addTourToFavorites = async (req, res) => {
   }
 };
 
-// Update user profile
+// Update the profile of the authenticated user.
 export const updateProfile = async (req, res) => {
   try {
     const data = await authService.updateProfile(req.user.id, req.body);
@@ -80,7 +86,7 @@ export const updateProfile = async (req, res) => {
   }
 };
 
-// Change password
+// Change the password of the authenticated user.
 export const changePassword = async (req, res) => {
   try {
     await authService.changePassword(req.user.id, req.body);
@@ -104,7 +110,7 @@ export const changePassword = async (req, res) => {
   }
 };
 
-// Remove destination from favorites
+// Remove a destination from the favorites of the authenticated user.
 export const removeFromFavorites = async (req, res) => {
   try {
     await authService.removeFromFavorites(req.user.id, req.params.destinationId);
@@ -122,7 +128,7 @@ export const removeFromFavorites = async (req, res) => {
   }
 };
 
-// Remove tour from favorites
+// Remove a tour from the favorites of the authenticated user.
 export const removeTourFromFavorites = async (req, res) => {
   try {
     await authService.removeTourFromFavorites(req.user.id, req.params.tourId);
@@ -140,10 +146,10 @@ export const removeTourFromFavorites = async (req, res) => {
   }
 };
 
-// Generate JWT token
+// Create a signed token for the given user identifier.
 export const generateToken = (id) => authService.generateToken(id);
 
-// Temporary Registration before verification of email
+// Register a user temporarily and send a verification code before the account is created.
 export const registerTemp = async (req, res) => {
   try {
     const { tempUserId } = await authService.registerTemp(req.body);
@@ -168,7 +174,7 @@ export const registerTemp = async (req, res) => {
   }
 };
 
-// Verify code and create user
+// Verify the emailed code and create the user account.
 export const verifyCode = async (req, res) => {
   try {
     const data = await authService.verifyCode(req.body);
@@ -185,8 +191,7 @@ export const verifyCode = async (req, res) => {
   }
 };
 
-// Login user
-// In your backend authController.js - update the login function
+// Authenticate a user and return the session details.
 export const login = async (req, res) => {
   try {
     const data = await authService.login(req.body);
@@ -211,7 +216,7 @@ export const login = async (req, res) => {
   }
 };
 
-// Forgot password
+// Start the password recovery flow by sending a reset email.
 export const forgotPassword = async (req, res) => {
   try {
     await authService.forgotPassword(req.body);
@@ -228,7 +233,7 @@ export const forgotPassword = async (req, res) => {
   }
 };
 
-//Reset password
+// Complete the password recovery flow using the token from the email link.
 export const resetPassword = async (req, res) => {
   try {
     await authService.resetPassword(req.params.token, req.body.password);
@@ -245,7 +250,7 @@ export const resetPassword = async (req, res) => {
   }
 };
 
-//Upload photo
+// Store a new avatar image for the authenticated user.
 export const uploadPhoto = async (req, res) => {
   try {
     if (!req.file) {

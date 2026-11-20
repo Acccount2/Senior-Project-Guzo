@@ -1,8 +1,11 @@
-// controllers/destinations/adminTourController.js
+// Tour controller for the admin side. It handles listing, reading, creating,
+// updating, featuring, exporting and deleting tours and it passes the uploaded
+// images to the tour service.
+
 import * as adminTourService from '../../../services/admin_side/catalog/adminTourService.js';
 import AppError from '../../../utils/AppError.js';
 
-// GET /api/admin/tours
+// Return all tours that match the query filters for the admin view.
 export const getAdminTours = async (req, res) => {
   try {
     const data = await adminTourService.getAdminTours(req.query);
@@ -20,7 +23,7 @@ export const getAdminTours = async (req, res) => {
   }
 };
 
-// Get featured tours
+// Return only the tours that are marked as featured.
 export const getFeaturedTours = async (req, res) => {
   try {
     const data = await adminTourService.getFeaturedTours(req.query);
@@ -37,7 +40,7 @@ export const getFeaturedTours = async (req, res) => {
   }
 };
 
-// GET /api/admin/tours/:id
+// Return a single tour using the id from the request parameters.
 export const getAdminTourById = async (req, res) => {
   try {
     const data = await adminTourService.getAdminTourById(req.params.id);
@@ -51,7 +54,7 @@ export const getAdminTourById = async (req, res) => {
   }
 };
 
-// Create tour
+// Create a tour and attach the uploaded images, marking the first one as primary.
 export const createTour = async (req, res) => {
   try {
     const images = req.files ? req.files.map(file => ({ url: file.path, alt: file.originalname, isPrimary: false })) : [];
@@ -69,7 +72,7 @@ export const createTour = async (req, res) => {
   }
 };
 
-// PATCH /api/admin/tours/:id (partial update)
+// Apply a partial update to a tour and include any newly uploaded images.
 export const updateAdminTour = async (req, res) => {
   try {
     const newImages = req.files ? req.files.map(file => ({ url: file.path, alt: file.originalname })) : [];
@@ -86,7 +89,7 @@ export const updateAdminTour = async (req, res) => {
   }
 };
 
-// Toggle featured status for a tour
+// Flip the featured flag on a tour and report the new state.
 export const toggleFeaturedTour = async (req, res) => {
   try {
     const { tour, isFeatured } = await adminTourService.toggleFeaturedTour(req.params.id);
@@ -104,10 +107,10 @@ export const toggleFeaturedTour = async (req, res) => {
   }
 };
 
-// Update featured order for tours
+// Save the display order of the featured tours supplied in the request body.
 export const updateFeaturedOrder = async (req, res) => {
   try {
-    const { tours } = req.body; // Array of { id, featuredOrder }
+    const { tours } = req.body; // Array of objects that each hold an id and a featuredOrder
 
     await adminTourService.updateFeaturedOrder(tours);
 
@@ -123,7 +126,7 @@ export const updateFeaturedOrder = async (req, res) => {
   }
 };
 
-// DELETE /api/admin/tours/:id
+// Remove a tour identified by the id in the request parameters.
 export const deleteAdminTour = async (req, res) => {
   try {
     await adminTourService.deleteAdminTour(req.params.id);
@@ -137,7 +140,7 @@ export const deleteAdminTour = async (req, res) => {
   }
 };
 
-// GET /api/admin/tours/export?format=csv (exports all tours based on filters)
+// Export tours from the current filters either as JSON or as a downloadable CSV file.
 export const exportAdminTours = async (req, res) => {
   try {
     const { format, tours, csv } = await adminTourService.exportAdminTours(req.query);
@@ -146,7 +149,7 @@ export const exportAdminTours = async (req, res) => {
       return res.json({ success: true, data: tours });
     }
 
-    // CSV export
+    // Send the generated CSV file to the client as a download.
     res.header("Content-Type", "text/csv");
     res.attachment("tours.csv");
     return res.send(csv);

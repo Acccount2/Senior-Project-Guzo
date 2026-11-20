@@ -1,8 +1,10 @@
-// services/destinations/destinationService.js
+// Destination service.
+// Provides plain create, update and delete helpers for destination records
+// and always returns the record with its categories and location populated.
 import Destination from '../../../models/catalog/Destination.js';
 import AppError from '../../../utils/AppError.js';
 
-// Create a destination and return it with populated relations
+// Create a destination and return it with its relations populated.
 export const createDestination = async (payload) => {
   const destination = new Destination(payload);
   await destination.save();
@@ -14,7 +16,8 @@ export const createDestination = async (payload) => {
   return populatedDestination;
 };
 
-// Update a destination
+// Update a destination by id and return it with its relations populated.
+// Throws an AppError when the destination is missing.
 export const updateDestination = async (id, payload) => {
   const destination = await Destination.findByIdAndUpdate(
     id,
@@ -31,7 +34,8 @@ export const updateDestination = async (id, payload) => {
   return destination;
 };
 
-// Delete a destination
+// Delete a destination by id.
+// Throws an AppError when the destination is missing.
 export const deleteDestination = async (id) => {
   const destination = await Destination.findByIdAndDelete(id);
 

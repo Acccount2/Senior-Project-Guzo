@@ -1,13 +1,14 @@
-// controllers/admin/analyticsController.js
+// Analytics controller for the admin side. It exposes handlers that return
+// dashboard and booking analytics and that export analytics data as a CSV file.
+
 import * as analyticsService from '../../../services/admin_side/statistics/analyticsService.js';
 import AppError from '../../../utils/AppError.js';
 
-// Get dashboard analytics
+// Return the main dashboard analytics summary.
 export const getDashboardAnalytics = async (req, res) => {
   try {
     const data = await analyticsService.getDashboardAnalytics(req.query);
 
-    // Response
     res.json({
       success: true,
       data
@@ -21,7 +22,7 @@ export const getDashboardAnalytics = async (req, res) => {
   }
 };
 
-// Get detailed booking analytics
+// Return detailed booking analytics.
 export const getBookingAnalytics = async (req, res) => {
   try {
     const data = await analyticsService.getBookingAnalytics(req.query);
@@ -39,7 +40,7 @@ export const getBookingAnalytics = async (req, res) => {
   }
 };
 
-// In your analyticsController.js
+// Build an analytics CSV file and send it to the client as a download.
 export const exportAnalytics = async (req, res) => {
   try {
     const csvData = await analyticsService.exportAnalytics(req.query);

@@ -1,12 +1,17 @@
+// Card grid that highlights popular Ethiopian destinations with a rating badge.
+// The destination list is static local data rendered as responsive cards.
+
 import React from 'react';
 import { Star } from 'lucide-react';
 
+// Renders the destination grid section.
 const Destinations = () => {
+  // Static destination entries with a name, a rating, and an image file.
   const destinations = [
     {
       name: 'Lalibela',
       rating: 4.8,
-      image: 'lalibela.jpg' 
+      image: 'lalibela.jpg'
     },
     {
       name: 'Axum',
@@ -58,7 +63,7 @@ const Destinations = () => {
           {destinations.map((destination, index) => (
             <div key={index} className="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300 group">
               <div className="relative">
-                <img 
+                <img
                   src={destination.image}
                   alt={destination.name}
                   className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
@@ -70,7 +75,6 @@ const Destinations = () => {
               </div>
               <div className="p-6">
                 <h3 className="text-lg font-semibold text-neutral-900 mb-2">{destination.name}</h3>
-                {/* Only static info, no price or unrelated fields */}
               </div>
             </div>
           ))}
@@ -87,5 +91,3 @@ const Destinations = () => {
 };
 
 export default Destinations;
-
-

@@ -1,8 +1,10 @@
-// controllers/destinations/categoryController.js
+// Category controller for the admin side. It exposes handlers to create, update
+// and delete tour categories through the category service.
+
 import * as categoryService from '../../../services/admin_side/catalog/categoryService.js';
 import AppError from '../../../utils/AppError.js';
 
-// Create new category
+// Create a new category from the request body.
 export const createCategory = async (req, res) => {
   try {
     const data = await categoryService.createCategory(req.body);
@@ -21,7 +23,7 @@ export const createCategory = async (req, res) => {
   }
 };
 
-// Update category
+// Update an existing category using the id from the request parameters.
 export const updateCategory = async (req, res) => {
   try {
     const data = await categoryService.updateCategory(req.params.id, req.body);
@@ -46,7 +48,7 @@ export const updateCategory = async (req, res) => {
   }
 };
 
-// Delete category
+// Remove a category identified by the id in the request parameters.
 export const deleteCategory = async (req, res) => {
   try {
     await categoryService.deleteCategory(req.params.id);

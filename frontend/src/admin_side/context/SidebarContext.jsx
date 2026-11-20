@@ -1,7 +1,10 @@
+// SidebarContext shares the sidebar expanded, mobile and hover state across the admin layout.
+
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
 const SidebarContext = createContext(undefined);
 
+// Hook that exposes the sidebar context and fails fast when used outside the provider.
 export const useSidebar = () => {
   const context = useContext(SidebarContext);
   if (!context) {
@@ -10,12 +13,13 @@ export const useSidebar = () => {
   return context;
 };
 
+// Provides sidebar state and toggle helpers to every child component.
 export const SidebarProvider = ({ children }) => {
   const [isExpanded, setIsExpanded] = useState(true);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
 
-  // Handle screen size changes
+  // Closes the mobile drawer whenever the viewport grows to desktop width.
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth >= 1024) {

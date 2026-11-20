@@ -1,8 +1,16 @@
 import mongoose from "mongoose";
 
+// Category model for the MERN backend.
+// Groups tours into broad themes such as Historical or Cultural experiences.
+
 const categorySchema = new mongoose.Schema({
-  name: { type: String, required: true, unique: true }, // e.g., Historical, Cultural
-  description: { type: String }, 
+  // Display name of the category, kept unique across all records
+  name: { type: String, required: true, unique: true },
+
+  // Optional longer text describing what the category covers
+  description: { type: String },
+
+  // Tour provider that owns this category
   provider: { type: mongoose.Schema.Types.ObjectId, ref: "TourProvider", index: true },
 }, { timestamps: true });
 

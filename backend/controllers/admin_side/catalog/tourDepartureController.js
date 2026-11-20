@@ -1,10 +1,11 @@
-// controllers/destinations/tourDepartureController.js
+// Tour departure controller for the admin side. It exposes handlers to list,
+// create, update, delete and auto generate tour departures through the departure
+// service.
+
 import * as tourDepartureService from '../../../services/admin_side/catalog/tourDepartureService.js';
 import AppError from '../../../utils/AppError.js';
 
-// @desc    Get all departures (admin)
-// @route   GET /api/admin/departures
-// @access  Private/Admin
+// Return all departures that match the query filters.
 export const getAllDepartures = async (req, res) => {
   try {
     const data = await tourDepartureService.getAllDepartures(req.query);
@@ -18,9 +19,7 @@ export const getAllDepartures = async (req, res) => {
   }
 };
 
-// @desc    Create a new departure
-// @route   POST /api/admin/departures
-// @access  Private/Admin
+// Create a new departure from the request body.
 export const createDeparture = async (req, res) => {
   try {
     const data = await tourDepartureService.createDeparture(req.body);
@@ -38,9 +37,7 @@ export const createDeparture = async (req, res) => {
   }
 };
 
-// @desc    Update a departure
-// @route   PUT /api/admin/departures/:id
-// @access  Private/Admin
+// Update an existing departure using the id from the request parameters.
 export const updateDeparture = async (req, res) => {
   try {
     const data = await tourDepartureService.updateDeparture(req.params.id, req.body);
@@ -58,9 +55,7 @@ export const updateDeparture = async (req, res) => {
   }
 };
 
-// @desc    Delete a departure
-// @route   DELETE /api/admin/departures/:id
-// @access  Private/Admin
+// Remove a departure identified by the id in the request parameters.
 export const deleteDeparture = async (req, res) => {
   try {
     await tourDepartureService.deleteDeparture(req.params.id);
@@ -77,13 +72,12 @@ export const deleteDeparture = async (req, res) => {
   }
 };
 
-// @desc    Generate departures for a package
-// @route   POST /api/admin/departures/generate
-// @access  Private/Admin
+// Generate departures for a package and report how many were created.
 export const generateDepartures = async (req, res) => {
   try {
     const data = await tourDepartureService.generateDepartures(req.body);
 
+    // When nothing new was needed, reply with an empty result and a short notice.
     if (data.length === 0) {
       return res.json({
         success: true,

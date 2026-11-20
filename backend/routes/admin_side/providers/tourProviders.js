@@ -1,4 +1,7 @@
-// routes/tourProviders.js
+// Route module for admin tour provider management.
+// Mounted under /api/admin and serves the tour provider endpoints.
+// Public read routes plus guarded create, update and delete routes.
+
 import express from "express";
 import mongoose from "mongoose";
 import TourProvider from "../../../models/catalog/TourProvider.js";
@@ -7,13 +10,13 @@ import { authenticate, authorize } from "../../../middleware/auth.js";
 
 const router = express.Router();
 
-// GET /api/tour-providers - Get all providers
+// List all active providers with optional search, status and sort filters
 router.get("/", async (req, res) => {
   try {
     const { search, country, specialty, isVerified, status, sort } = req.query;
     const filter = { isActive: true };
 
-    // Verification status filter ("all" leaves both verified and pending)
+    // Status filter. The value all keeps both verified and pending providers
     if (status === 'verified') filter.isVerified = true;
     else if (status === 'pending') filter.isVerified = false;
     else if (isVerified !== undefined) filter.isVerified = isVerified === 'true';
@@ -33,16 +36,14 @@ router.get("/", async (req, res) => {
     const providers = await TourProvider.find(filter)
       .select('-businessRegistrationNumber')
       .sort(sortMap[sort] || { createdAt: -1 });
-    //   .populate('user', 'name email')
-    //   .populate('createdBy', 'name email');
-    
+
     res.json({ success: true, data: providers });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
 });
 
-// 
+// Aggregate the provider totals, the verified count and the average rating
 router.get('/stats', async (req, res) => {
   try {
     const totalProviders = await TourProvider.countDocuments();
@@ -65,6 +66,7 @@ router.get('/stats', async (req, res) => {
   }
 });
 
+// Export every provider record without any filter
 router.get('/export', async (req, res) => {
   try {
     const providers = await TourProvider.find();
@@ -74,11 +76,11 @@ router.get('/export', async (req, res) => {
   }
 });
 
-
+// Mark a single provider as verified
 router.patch('/:id/verify', async (req, res) => {
   const { id } = req.params;
 
-  // Validate ObjectId
+  // Reject identifiers that are not valid Mongo ids
   if (!mongoose.Types.ObjectId.isValid(id)) {
     return res.status(400).json({ success: false, message: 'Invalid provider ID' });
   }
@@ -103,26 +105,23 @@ router.patch('/:id/verify', async (req, res) => {
   }
 });
 
-
-// GET /api/tour-providers/:id - Get specific provider
+// Read a single provider by its identifier
 router.get("/:id", async (req, res) => {
   try {
     const provider = await TourProvider.findById(req.params.id)
       .select('-businessRegistrationNumber')
-    //   .populate('user', 'name email')
-    //   .populate('createdBy', 'name email');
-    
+
     if (!provider) {
       return res.status(404).json({ success: false, message: "Tour provider not found" });
     }
-    
+
     res.json({ success: true, data: provider });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
 });
 
-// POST /api/tour-providers - Create new tour provider (Admin only)
+// Create a tour provider and its linked login account, requires an admin
 router.post("/create", authenticate, authorize("admin"), async (req, res) => {
   let createdUser = null;
   try {
@@ -137,7 +136,7 @@ router.post("/create", authenticate, authorize("admin"), async (req, res) => {
       });
     }
 
-    // Check for duplicate registration number
+    // Reject a registration number that already exists
     const existingProvider = await TourProvider.findOne({
       businessRegistrationNumber: providerData.businessRegistrationNumber,
     });
@@ -153,7 +152,7 @@ router.post("/create", authenticate, authorize("admin"), async (req, res) => {
     let user = await User.findOne({ email: email.toLowerCase() });
 
     if (user) {
-      // Never silently promote an existing non-provider account
+      // Never silently promote an existing account that is not a provider
       if (user.role !== "provider") {
         return res.status(400).json({
           success: false,
@@ -185,8 +184,6 @@ router.post("/create", authenticate, authorize("admin"), async (req, res) => {
     const provider = new TourProvider({
       ...providerData,
       user: user._id,
-      // If you want to track the admin who created it:
-      // createdBy: req.user.id
     });
 
     await provider.save();
@@ -206,7 +203,7 @@ router.post("/create", authenticate, authorize("admin"), async (req, res) => {
   }
 });
 
-// PUT /api/tour-providers/:id - Update provider
+// Update a provider, allowed for its owner or an admin
 router.put("/:id", authenticate, async (req, res) => {
   try {
     const provider = await TourProvider.findById(req.params.id);
@@ -215,12 +212,12 @@ router.put("/:id", authenticate, async (req, res) => {
       return res.status(404).json({ success: false, message: "Tour provider not found" });
     }
 
-    // Check if user owns this provider or is admin
+    // Reject the request unless the caller owns the provider or is an admin
     if (provider.user && provider.user.toString() !== req.user.id && req.user.role !== 'admin') {
       return res.status(403).json({ success: false, message: "Access denied" });
     }
 
-    // Only update allowed fields
+    // Only these fields may be written by this route
     const allowedFields = [
       "companyName",
       "businessRegistrationNumber",
@@ -246,7 +243,7 @@ router.put("/:id", authenticate, async (req, res) => {
 
     await provider.save();
 
-    // Return fresh provider with all expected fields
+    // Return the fresh provider record without the registration number
     const updatedProvider = await TourProvider.findById(provider._id)
       .select('-businessRegistrationNumber');
 
@@ -257,17 +254,16 @@ router.put("/:id", authenticate, async (req, res) => {
   }
 });
 
-
-// DELETE /api/tour-providers/:id - Delete provider
+// Delete a provider together with its linked user account, requires an admin
 router.delete("/:id", authenticate, authorize('admin'), async (req, res) => {
   try {
     const provider = await TourProvider.findById(req.params.id);
-    
+
     if (!provider) {
       return res.status(404).json({ success: false, message: "Tour provider not found" });
     }
 
-    // Also delete the associated user account
+    // Also remove the associated user account
     await User.findByIdAndDelete(provider.user);
     await TourProvider.findByIdAndDelete(req.params.id);
 

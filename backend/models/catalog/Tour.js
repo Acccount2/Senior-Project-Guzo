@@ -1,33 +1,47 @@
-// models/destinations/Tour.js
 import mongoose from "mongoose";
 import Destination from "./Destination.js";
+
+// Tour model for the MERN backend.
+// The top level travel experience that belongs to a destination and category,
+// feeding packages, departures and reviews.
 
 const TourSchema = new mongoose.Schema(
   {
     title: { type: String, required: true },
+
+    // Destination this tour belongs to
     destination: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Destination",
       required: true,
     },
+
     description: { type: String, required: true },
+
+    // Gallery images with alternative text for accessibility
     images: [
       {
         url: { type: String, required: true },
         alt: { type: String },
       },
     ],
+
+    // Category that classifies this tour
     category: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Category",
       required: true,
     },
+
+    // Reviews attached to this tour
     reviews: [
       {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Review",
       },
     ],
+
+    // Aggregated rating values refreshed as reviews arrive
     rating: {
       type: Number,
       default: 0,
@@ -38,9 +52,13 @@ const TourSchema = new mongoose.Schema(
       type: Number,
       default: 0,
     },
+
+    // Curation flags used to promote the tour on listings
     isFeatured: { type: Boolean, default: false },
     featuredOrder: { type: Number, default: 0 },
     isActive: { type: Boolean, default: true },
+
+    // Tour provider that owns this tour
     provider: { type: mongoose.Schema.Types.ObjectId, ref: "TourProvider", index: true },
   },
   { timestamps: true }

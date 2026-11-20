@@ -1,9 +1,11 @@
+// Testimonial controller for the admin side. It exposes handlers to list
+// testimonials, count the pending ones and moderate or remove them through the
+// testimonial service.
+
 import * as testimonialService from '../../../services/admin_side/engagement/testimonialService.js';
 import AppError from '../../../utils/AppError.js';
 
-// @desc    Get all testimonials (for admin)
-// @route   GET /api/testimonials
-// @access  Private (Admin)
+// Return every testimonial for the admin view.
 export const getTestimonials = async (req, res) => {
   try {
     const data = await testimonialService.getTestimonials();
@@ -16,9 +18,7 @@ export const getTestimonials = async (req, res) => {
   }
 };
 
-// @desc    Get count of pending testimonials
-// @route   GET /api/testimonials/pending-count
-// @access  Private (Admin)
+// Return the number of testimonials that are still waiting for moderation.
 export const getPendingTestimonialsCount = async (req, res) => {
   try {
     const count = await testimonialService.getPendingTestimonialsCount();
@@ -31,9 +31,7 @@ export const getPendingTestimonialsCount = async (req, res) => {
   }
 };
 
-// @desc    Update testimonial status (approve/reject)
-// @route   PATCH /api/testimonials/:id/status
-// @access  Private (Admin)
+// Approve or reject a testimonial and store any admin notes sent with the request.
 export const updateTestimonialStatus = async (req, res) => {
   try {
     const { status, adminNotes } = req.body;
@@ -47,9 +45,7 @@ export const updateTestimonialStatus = async (req, res) => {
   }
 };
 
-// @desc    Toggle featured status
-// @route   PATCH /api/testimonials/:id/feature
-// @access  Private (Admin)
+// Flip the featured flag on a testimonial.
 export const toggleFeatureTestimonial = async (req, res) => {
   try {
     const data = await testimonialService.toggleFeatureTestimonial(req.params.id);
@@ -62,9 +58,7 @@ export const toggleFeatureTestimonial = async (req, res) => {
   }
 };
 
-// @desc    Delete a testimonial
-// @route   DELETE /api/testimonials/:id
-// @access  Private (Admin)
+// Remove a testimonial identified by the id in the request parameters.
 export const deleteTestimonial = async (req, res) => {
   try {
     await testimonialService.deleteTestimonial(req.params.id);

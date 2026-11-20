@@ -1,3 +1,6 @@
+// Route module for admin tour package management.
+// Mounted at /api/admin/packages and every route requires an admin token.
+
 import express from 'express';
 import {
   getAllPackages,
@@ -11,15 +14,20 @@ import { protect, restrictTo } from '../../../middleware/auth.js';
 
 const router = express.Router();
 
-// Protected admin routes
+// Read packages that belong to a single provider
 router.get("/by-provider/:providerId", protect, restrictTo('admin'), getPackagesByProvider);
-router.use(protect); 
-router.use(restrictTo('admin')); 
+
+// Every route below this point requires an authenticated admin
+router.use(protect);
+router.use(restrictTo('admin'));
+
+// Collection routes for packages, list all packages or create a new one
 router
   .route('/')
   .get(getAllPackages)
   .post(createPackage);
 
+// Single package routes, read, replace or remove one package
 router
   .route('/:id')
   .get(getPackageById)

@@ -1,11 +1,15 @@
+// Route table for the provider portal. Every provider page is wrapped by the
+// route guard and the shared layout so only authenticated providers and admins
+// can reach the screens. Unknown paths fall back to the dashboard.
+
 import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 
-// Layout and Route Protection
+// Shared layout and route protection
 import ProviderLayout from './layout/ProviderLayout.jsx';
 import ProtectedProviderRoute from './components/ProtectedProviderRoute.jsx';
 
-// Page Components
+// Page components
 import Dashboard from './pages/Dashboard/Dashboard.jsx';
 import DestinationManagement from './pages/Destinations/DestinationManagement.jsx';
 import DestinationForm from './pages/Destinations/components/DestinationForm.jsx';
@@ -17,10 +21,10 @@ import PackageManagement from './pages/Packages/PackageManagement.jsx';
 import PackageForm from './pages/Packages/components/PackageForm.jsx';
 import BookingManagement from './pages/Bookings/BookingManagement.jsx';
 
+// Declares every provider URL path and maps it to its page component.
 const ProviderRouter = () => {
   return (
     <Routes>
-      {/* Provider Dashboard Layout */}
       <Route path="/" element={
         <ProtectedProviderRoute>
           <ProviderLayout>
@@ -29,7 +33,6 @@ const ProviderRouter = () => {
         </ProtectedProviderRoute>
       } />
 
-      {/* Dashboard */}
       <Route path="/dashboard" element={
         <ProtectedProviderRoute>
           <ProviderLayout>
@@ -38,7 +41,6 @@ const ProviderRouter = () => {
         </ProtectedProviderRoute>
       } />
 
-      {/* Destination Management */}
       <Route path="/destinations" element={
         <ProtectedProviderRoute>
           <ProviderLayout>
@@ -63,7 +65,6 @@ const ProviderRouter = () => {
         </ProtectedProviderRoute>
       } />
 
-      {/* Category Management */}
       <Route path="/categories" element={
         <ProtectedProviderRoute>
           <ProviderLayout>
@@ -72,7 +73,6 @@ const ProviderRouter = () => {
         </ProtectedProviderRoute>
       } />
 
-      {/* Location Management */}
       <Route path="/locations" element={
         <ProtectedProviderRoute>
           <ProviderLayout>
@@ -81,7 +81,6 @@ const ProviderRouter = () => {
         </ProtectedProviderRoute>
       } />
 
-      {/* Tour Management */}
       <Route path="/tours" element={
         <ProtectedProviderRoute>
           <ProviderLayout>
@@ -106,7 +105,6 @@ const ProviderRouter = () => {
         </ProtectedProviderRoute>
       } />
 
-      {/* Package Management */}
       <Route path="/packages" element={
         <ProtectedProviderRoute>
           <ProviderLayout>
@@ -131,7 +129,6 @@ const ProviderRouter = () => {
         </ProtectedProviderRoute>
       } />
 
-      {/* Bookings */}
       <Route path="/bookings" element={
         <ProtectedProviderRoute>
           <ProviderLayout>
@@ -140,7 +137,6 @@ const ProviderRouter = () => {
         </ProtectedProviderRoute>
       } />
 
-      {/* Catch-all route */}
       <Route path="*" element={<Navigate to="/provider/dashboard" replace />} />
     </Routes>
   );

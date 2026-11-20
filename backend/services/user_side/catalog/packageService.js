@@ -1,8 +1,13 @@
-// services/destinations/packageService.js
+// Package service for the catalog area.
+// It returns the packages that belong to a tour and applies the optional
+// price, difficulty and duration filters supplied by the caller.
+
 import Package from '../../../models/catalog/Package.js';
 import AppError from '../../../utils/AppError.js';
 
-// @desc    Get all packages for a specific tour
+// Returns every package for the given tour ordered by ascending price.
+// Optional filters narrow the result by price range, difficulty and duration.
+// Throws an AppError when the tour id is missing.
 export const getPackagesByTour = async (tourId, query = {}) => {
   const { minPrice, maxPrice, difficulty, duration } = query;
 
@@ -12,7 +17,7 @@ export const getPackagesByTour = async (tourId, query = {}) => {
 
   const filter = { tour: tourId };
 
-  // Apply filters
+  // Layer the optional filters on top of the tour constraint
   if (minPrice) filter.price = { ...(filter.price || {}), $gte: Number(minPrice) };
   if (maxPrice) filter.price = { ...(filter.price || {}), $lte: Number(maxPrice) };
   if (difficulty) filter.difficulty = difficulty;

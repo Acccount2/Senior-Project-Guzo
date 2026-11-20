@@ -1,15 +1,16 @@
+// Review routes for tours.
+// Signed in users can post a review and anyone can read the reviews for a tour.
+
 import express from "express";
 import { createReview, getTourReviews } from "../../../controllers/user_side/engagement/reviewController.js";
 import { authenticate } from "../../../middleware/auth.js";
 
 const router = express.Router();
 
-// @route   POST /api/reviews
-// @desc    Create a new review
+// Create a new review for a tour.
 router.post("/", authenticate, createReview);
 
-// @route   GET /api/reviews/tour/:tourId
-// @desc    Get all reviews for a tour
+// List all reviews that belong to the given tour.
 router.get("/tour/:tourId", getTourReviews);
 
 export default router;

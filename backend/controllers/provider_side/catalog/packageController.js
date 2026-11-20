@@ -1,8 +1,11 @@
-// controllers/provider_side/catalog/packageController.js
+// Provider side package controller. Exposes create, read, update and delete
+// handlers for the travel packages owned by the authenticated provider.
+// Create and update also return the departure documents handled by the service.
+
 import * as packageService from '../../../services/provider_side/catalog/packageService.js';
 import AppError from '../../../utils/AppError.js';
 
-// @desc    Get all own packages
+// List every package that belongs to the provider.
 export const getOwnPackages = async (req, res) => {
   try {
     const data = await packageService.getOwnPackages(req.provider._id, req.query);
@@ -19,7 +22,7 @@ export const getOwnPackages = async (req, res) => {
   }
 };
 
-// @desc    Get a single own package by ID
+// Return one provider package found by its identifier.
 export const getOwnPackageById = async (req, res) => {
   try {
     const data = await packageService.getOwnPackageById(req.params.id, req.provider._id);
@@ -33,7 +36,7 @@ export const getOwnPackageById = async (req, res) => {
   }
 };
 
-// @desc    Create a new package
+// Create a package together with its departures and return both.
 export const createOwnPackage = async (req, res) => {
   try {
     const { newPackage, createdDepartures } = await packageService.createOwnPackage(req.provider._id, req.body);
@@ -47,7 +50,7 @@ export const createOwnPackage = async (req, res) => {
   }
 };
 
-// @desc    Update an own package
+// Update a package and upsert its departures then return both.
 export const updateOwnPackage = async (req, res) => {
   try {
     const { updatedPackage, upsertedDepartures } = await packageService.updateOwnPackage(req.params.id, req.provider._id, req.body);
@@ -61,7 +64,7 @@ export const updateOwnPackage = async (req, res) => {
   }
 };
 
-// @desc    Delete an own package
+// Remove a package that belongs to the provider.
 export const deleteOwnPackage = async (req, res) => {
   try {
     await packageService.deleteOwnPackage(req.params.id, req.provider._id);

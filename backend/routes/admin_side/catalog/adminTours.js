@@ -1,3 +1,7 @@
+// Route module for admin tour management.
+// Mounted at /api/admin/tours.
+// The featured list is public while the remaining routes require an admin token.
+
 import express from "express";
 import {
   getAdminTours,
@@ -15,20 +19,29 @@ import upload from '../../../config/uploadCloudinary.js';
 
 const router = express.Router();
 
-router.get('/featured', getFeaturedTours); 
+// Public route that lists featured tours
+router.get('/featured', getFeaturedTours);
 
-router.use(protect); 
-router.use(restrictTo('admin')); 
+// Every route below this point requires an authenticated admin
+router.use(protect);
+router.use(restrictTo('admin'));
 
+// Read routes for tours. The export path is declared before the identifier
+// route so it is not captured by the generic match.
 router.get("/", getAdminTours);
-
 router.get("/export", exportAdminTours);
 router.get("/:id", getAdminTourById);
+
+// Write routes for tours, images are uploaded to Cloudinary
 router.post("/", upload.array('images', 10), createTour);
 router.put("/:id", upload.array('images', 10), updateAdminTour);
 router.patch("/:id", upload.array('images', 10), updateAdminTour);
-router.patch('/:id/toggle-featured', toggleFeaturedTour); // New route
-router.patch('/update-featured-order', updateFeaturedOrder); 
+
+// Featured flag routes for tours
+router.patch('/:id/toggle-featured', toggleFeaturedTour);
+router.patch('/update-featured-order', updateFeaturedOrder);
+
+// Remove a tour by its identifier
 router.delete("/:id", deleteAdminTour);
 
 export default router;

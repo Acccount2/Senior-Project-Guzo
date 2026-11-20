@@ -1,3 +1,6 @@
+// Application entry point. It configures the Express middleware stack, mounts
+// every API route group, connects to MongoDB, and starts the HTTP server.
+
 import express from "express";
 import mongoose from "mongoose";
 import dotenv from "dotenv";
@@ -13,7 +16,7 @@ import createDefaultAdmin from './scripts/createAdmin.js';
 
 dotenv.config();
 
-// Import routes
+// Public and user facing route imports
 import stripeRoutes from "./routes/user_side/payments/stripeRoutes.js";
 import chapaRoutes from "./routes/user_side/payments/chapaRoutes.js";
 import destinationRoutes from './routes/user_side/catalog/destinations.js';
@@ -23,7 +26,8 @@ import adminCategoryWriteRoutes from './routes/admin_side/catalog/categories.js'
 import locationRoutes from './routes/user_side/catalog/locations.js';
 import adminLocationWriteRoutes from './routes/admin_side/catalog/locations.js';
 import tourRoutes from './routes/user_side/catalog/tours.js';
-//admin routes
+
+// Admin route imports
 import adminDestinationsRoutes from './routes/admin_side/catalog/adminDestinations.js';
 import adminUsersRoutes from './routes/admin_side/users/adminUsers.js';
 import dashboardRoutes from './routes/admin_side/statistics/dashboardRoutes.js';
@@ -41,13 +45,14 @@ import packageRoutes from './routes/user_side/catalog/packages.js';
 import adminPackageRoutes from './routes/admin_side/catalog/packages.js';
 import tourDepartureRoutes from './routes/user_side/catalog/tourDepartures.js';
 import adminTourDepartureRoutes from './routes/admin_side/catalog/tourDepartures.js';
-import providerRoutes from './routes/admin_side/providers/provider.js'; // Import new provider routes
+import providerRoutes from './routes/admin_side/providers/provider.js';
 import itineraryRoutes from './routes/user_side/trip/itineraries.js';
 import activityRoutes from './routes/user_side/trip/activities.js';
-import reviewRoutes from './routes/user_side/engagement/reviews.js'; // Import review routes
-import testimonialRoutes from './routes/user_side/engagement/testimonials.js'; // Import testimonial routes
+import reviewRoutes from './routes/user_side/engagement/reviews.js';
+import testimonialRoutes from './routes/user_side/engagement/testimonials.js';
 import adminTestimonialRoutes from './routes/admin_side/engagement/testimonials.js';
-// provider routes
+
+// Provider portal route imports
 import providerCategoryRoutes from './routes/provider_side/catalog/categories.js';
 import providerLocationRoutes from './routes/provider_side/catalog/locations.js';
 import providerDestinationRoutes from './routes/provider_side/catalog/destinations.js';
@@ -62,9 +67,8 @@ const app = express();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// ------------------- Middleware Configuration -------------------
-
-// CORS middleware
+// Middleware configuration
+// CORS is configured first so browsers receive the correct access headers.
 app.use(
   cors({
     origin: (origin, callback) => {
@@ -75,7 +79,8 @@ app.use(
         "https://guzoproject.vercel.app"
       ];
 
-      // Allow requests with no origin (like mobile apps or curl requests) and from deploy previews
+      // Requests with no origin such as mobile apps or curl calls are allowed,
+      // together with any origin that appears in the allowed list.
       if (!origin || allowedOrigins.includes(origin)) {
         callback(null, true);
       } else {
@@ -86,40 +91,43 @@ app.use(
   })
 );
 
-// Security middleware (Helmet, Morgan, Rate Limiting) should go first
+// Security middleware runs before the routes so every request is protected.
 app.use(helmet({
   crossOriginResourcePolicy: { policy: "cross-origin" },
 }));
+
 app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));
+
+// Rate limiter caps how many requests a single client can make in a time window.
 const limiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 500, // Increase the limit to allow more requests
+  windowMs: 15 * 60 * 1000,
+  max: 500,
   standardHeaders: true,
   legacyHeaders: false,
 });
 app.use(limiter);
 
-// Mount Stripe webhook BEFORE general body parsing to preserve raw body
+// The Stripe webhook is mounted before the general body parser so the raw
+// request body stays available for signature verification.
 app.use("/api/payments/stripe/webhook", express.json({
   verify: (req, res, buf) => {
     req.rawBody = buf;
   }
 }));
 
-// General body parsing middleware
+// General body parsers that read JSON and form encoded request payloads.
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
 
-// Initialize Passport AFTER body parsing
+// Passport is initialized after the body parsers have run.
 setupPassport();
 app.use(passport.initialize());
 
-// Correctly serve static images from the 'public/uploads' directory
+// Serve uploaded images from the public uploads folder.
 app.use("/uploads", express.static(path.join(__dirname, "public", "uploads")));
 
-// ------------------- API Routes -------------------
-
-// All routes must come after middleware has been configured
+// API routes
+// Every route group is mounted after the middleware above has been configured.
 app.use("/api/payments/stripe", stripeRoutes);
 app.use("/api/payments/chapa", chapaRoutes);
 app.use('/api/destinations/tours', tourRoutes);
@@ -140,16 +148,16 @@ app.use('/api/bookings', adminBookingsRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/ai', aiChatRoutes);
 app.use("/api/cultural-heritage", culturalHeritagePublicRoutes);
-app.use("/api/admin/cultural-heritage", culturalHeritageAdminRoutes); 
+app.use("/api/admin/cultural-heritage", culturalHeritageAdminRoutes);
 app.use('/api/admin/packages', packageRoutes);
 app.use('/api/admin/packages', adminPackageRoutes);
 app.use('/api/departures', tourDepartureRoutes);
 app.use('/api/departures', adminTourDepartureRoutes);
-app.use('/api/admin/provider', providerRoutes); // Mount new provider routes
+app.use('/api/admin/provider', providerRoutes);
 app.use('/api/itineraries', itineraryRoutes);
 app.use('/api/activities', activityRoutes);
-app.use('/api/reviews', reviewRoutes); // Mount review routes
-app.use('/api/testimonials', testimonialRoutes); // Mount testimonial routes
+app.use('/api/reviews', reviewRoutes);
+app.use('/api/testimonials', testimonialRoutes);
 app.use('/api/testimonials', adminTestimonialRoutes);
 
 // Provider portal routes
@@ -162,23 +170,23 @@ app.use('/api/provider/bookings', providerBookingRoutes);
 app.use('/api/provider/stats', providerStatsRoutes);
 app.use('/api/provider/profile', providerProfileRoutes);
 
-// Test API route for frontend connectivity
+// Simple health check endpoint used to confirm the API is reachable.
 app.get("/api", (req, res) => {
   res.json({ message: "API is working!" });
 });
 
-// ------------------- Database Connection & Server Start -------------------
-
+// Database connection and server start
 mongoose.connect(process.env.MONGO_URI)
   .then(async () => {
     console.log("MongoDB Connected");
-    // Create default admin user if none exists
+
+    // Create the default admin account when none exists yet.
     console.log("\n🔧 Checking for admin user...");
-    await createDefaultAdmin(false); // Don't disconnect from MongoDB
+    await createDefaultAdmin(false);
   })
   .catch(err => console.error(err));
 
-// Default route
+// Root route that confirms the backend process is running.
 app.get("/", (req, res) => {
   res.send("Guzo Backend Running");
 });
@@ -188,7 +196,5 @@ app.listen(PORT, () => {
   console.log(`✅ Server running on port ${PORT}`);
 });
 
-
-
-
+// Global error handler that converts thrown errors into a JSON response.
 app.use(errorHandler);

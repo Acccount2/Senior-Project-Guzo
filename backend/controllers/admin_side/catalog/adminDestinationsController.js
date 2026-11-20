@@ -1,7 +1,11 @@
+// Destination controller for the admin side. It provides handlers for reading,
+// creating, updating, featuring and deleting destinations, and it forwards the
+// image data uploaded with the request to the destination service.
+
 import * as adminDestinationsService from '../../../services/admin_side/catalog/adminDestinationsService.js';
 import AppError from '../../../utils/AppError.js';
 
-// Get all destinations (admin sees all, including inactive)
+// List all destinations with pagination. Administrators also see inactive entries.
 export const getAdminDestinations = async (req, res) => {
   try {
     const { destinations, pagination } = await adminDestinationsService.getAdminDestinations(req.query);
@@ -19,7 +23,7 @@ export const getAdminDestinations = async (req, res) => {
   }
 };
 
-// Get featured destinations
+// Return only the destinations that are marked as featured.
 export const getFeaturedDestinations = async (req, res) => {
   try {
     const data = await adminDestinationsService.getFeaturedDestinations(req.query);
@@ -36,7 +40,7 @@ export const getFeaturedDestinations = async (req, res) => {
   }
 };
 
-// Get single destination by ID (admin)
+// Return a single destination for the admin view using the id in the request.
 export const getAdminDestinationById = async (req, res) => {
   try {
     const data = await adminDestinationsService.getAdminDestinationById(req.params.id);
@@ -50,12 +54,12 @@ export const getAdminDestinationById = async (req, res) => {
   }
 };
 
-// Create a new destination (admin/provider)
+// Create a destination and attach the uploaded images, marking the first one as primary.
 export const createAdminDestination = async (req, res) => {
   try {
     const images = req.files ? req.files.map(file => ({ url: file.path, alt: file.originalname, isPrimary: false })) : [];
     if (images.length > 0) {
-      images[0].isPrimary = true; // Set the first uploaded image as primary
+      images[0].isPrimary = true; // Mark the first uploaded image as the primary one
     }
 
     const data = await adminDestinationsService.createAdminDestination(req.body, images);
@@ -69,10 +73,10 @@ export const createAdminDestination = async (req, res) => {
   }
 };
 
-// Update a destination (admin/provider)
+// Update an existing destination and pass along any newly uploaded images.
 export const updateAdminDestination = async (req, res) => {
   try {
-    // Handle new image uploads
+    // Collect the newly uploaded images from the request.
     const newImages = req.files ? req.files.map(file => ({ url: file.path, alt: file.originalname })) : [];
 
     const data = await adminDestinationsService.updateAdminDestination(req.params.id, req.body, newImages);
@@ -86,7 +90,7 @@ export const updateAdminDestination = async (req, res) => {
   }
 };
 
-// Toggle featured status
+// Flip the featured flag on a destination and report the new state.
 export const toggleFeaturedDestination = async (req, res) => {
   try {
     const { destination, isFeatured } = await adminDestinationsService.toggleFeaturedDestination(req.params.id);
@@ -104,10 +108,10 @@ export const toggleFeaturedDestination = async (req, res) => {
   }
 };
 
-// Update featured order
+// Save the display order of the featured destinations supplied in the request body.
 export const updateFeaturedOrder = async (req, res) => {
   try {
-    const { destinations } = req.body; // Array of { id, featuredOrder }
+    const { destinations } = req.body; // Array of objects that each hold an id and a featuredOrder
 
     await adminDestinationsService.updateFeaturedOrder(destinations);
 
@@ -123,7 +127,7 @@ export const updateFeaturedOrder = async (req, res) => {
   }
 };
 
-// Delete a destination (admin/provider)
+// Remove a destination identified by the id in the request parameters.
 export const deleteAdminDestination = async (req, res) => {
   try {
     await adminDestinationsService.deleteAdminDestination(req.params.id);
@@ -137,7 +141,7 @@ export const deleteAdminDestination = async (req, res) => {
   }
 };
 
-// In your destinations routes
+// Search destinations by name using the query string sent with the request.
 export const searchDestinationByName = async (req, res) => {
   try {
     const data = await adminDestinationsService.searchDestinationByName(req.query);

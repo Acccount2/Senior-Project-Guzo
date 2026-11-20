@@ -1,4 +1,7 @@
-// server/routes/payments/chapaRoutes.js
+// Chapa payment routes for the user side.
+// They expose a health check, a transaction verification endpoint and an
+// endpoint that initializes a Chapa checkout and stores a pending booking.
+
 import express from "express";
 import axios from "axios";
 import { body } from 'express-validator';
@@ -7,20 +10,21 @@ import dotenv from "dotenv";
 import Booking from "../../../models/bookings/Booking.js";
 import sendEmail from "../../../utils/emailService.js";
 import { generateBookingReceiptPDF } from "../../../utils/pdfReceipt.js";
-import TourDeparture from "../../../models/catalog/TourDeparture.js"; // New import
+import TourDeparture from "../../../models/catalog/TourDeparture.js";
 import crypto from "crypto";
 import { optionalAuthenticate } from "../../../middleware/auth.js";
+
 dotenv.config();
 const router = express.Router();
 
 const chapaSecretKey = process.env.CHAPA_SECRET_KEY;
 
-// Health check
+// Simple health check so clients can confirm the provider is reachable.
 router.get("/health", (_req, res) => {
   res.json({ ok: true, provider: "chapa" });
 });
 
-// Verify payment
+// Verify a Chapa transaction and update the related booking accordingly.
 router.get("/verify", async (req, res) => {
   try {
     if (!chapaSecretKey) return res.status(500).json({ error: "Chapa not configured" });
@@ -36,20 +40,20 @@ router.get("/verify", async (req, res) => {
     );
 
     const status = resp?.data?.data?.status;
-    // Idempotent update: only move from pending->paid/failed
+    // Only move a pending booking so repeated checks stay idempotent.
     const update = status === "success" ? { status: "paid", paidAt: new Date() } : { status: "failed" };
     const result = await Booking.updateOne(
       { tx_ref, status: { $in: ["pending", status === "success" ? "failed" : "paid" ] } },
       { $set: update }
     );
 
-    // Send confirmation email only if we transitioned to paid
+    // Send the confirmation email only when the booking just became paid.
     if (status === "success" && result?.modifiedCount > 0) {
       try {
         const booking = await Booking.findOne({ tx_ref }).populate({ path: 'departure', populate: 'tour' });
         if (booking?.email) {
           const subject = `Booking Confirmed — ${booking.tx_ref}`;
-          const brandColor = "#10b981"; // emerald-500
+          const brandColor = "#10b981"; // Accent color used in the email header
           const paidAt = new Date(booking.paidAt || Date.now()).toLocaleString();
           const tourTitle = booking?.departure?.tour?.title || '';
           const depDate = booking?.departure?.date
@@ -83,7 +87,7 @@ router.get("/verify", async (req, res) => {
               </div>
             </div>`;
 
-          // Generate PDF receipt attachment
+          // Build the PDF receipt and attach it to the email.
           const pdfBuffer = await generateBookingReceiptPDF(booking);
           await sendEmail({
             to: booking.email,
@@ -100,7 +104,7 @@ router.get("/verify", async (req, res) => {
         }
       } catch (emailErr) {
         console.error('Failed to send booking confirmation email:', emailErr?.message || emailErr);
-        // Do not affect the verify response
+        // Any email failure must not change the verify response.
       }
     }
 
@@ -111,12 +115,12 @@ router.get("/verify", async (req, res) => {
   }
 });
 
-// Initialize payment
+// Initialize a Chapa checkout and create a pending booking for it.
 router.post(
   "/initialize",
   optionalAuthenticate,
   [
-    body('departureId').isMongoId(), // Validate departureId
+    body('departureId').isMongoId(), // Must be a valid Mongo id
     body('ticketType').isIn(['Adult','Student','Child']),
     body('travelers').isInt({ min: 1 }),
     body('totalAmountCents').isInt({ min: 1 }),
@@ -127,8 +131,8 @@ router.post(
       if (!chapaSecretKey) throw new Error("Chapa not configured");
 
       const { departureId, ticketType, travelers, totalAmountCents, name, email, phone } = req.body || {};
-      
-      // Get userId from the authenticated user if available, otherwise it's a guest.
+
+      // Prefer the signed in user details and fall back to guest details from the body.
       const userId = req.user ? req.user.id : null;
       const userEmail = req.user ? req.user.email : email;
       const userName = req.user ? `${req.user.firstName} ${req.user.lastName}` : name;
@@ -162,7 +166,7 @@ router.post(
       const computedTotalAmountCents = Math.round(unitPrice * Number(travelers) * 100);
       const amount = (computedTotalAmountCents / 100).toFixed(2);
 
-      // Decrement available slots
+      // Reserve the requested number of seats on the departure.
       departure.slots_available -= travelers;
       if (departure.slots_available === 0) {
         departure.status = 'fully_booked';

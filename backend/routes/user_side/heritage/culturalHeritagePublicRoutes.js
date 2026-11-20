@@ -1,9 +1,13 @@
+// Public cultural heritage routes.
+// They list published cultural heritage items and return a single item by id.
+
 import express from "express";
 import CulturalHeritage from "../../../models/heritage/CulturalHeritage.js";
 
 const router = express.Router();
 
-// GET all cultural heritage items (public)
+// List cultural heritage items with optional filters for category, region,
+// featured flag, search text and pagination.
 router.get("/", async (req, res) => {
   try {
     const { category, region, featured, page = 1, limit = 10, search, all } = req.query;
@@ -42,7 +46,7 @@ router.get("/", async (req, res) => {
   }
 });
 
-// GET single cultural heritage item by slug (public)
+// Return a single published cultural heritage item by id.
 router.get("/:id", async (req, res) => {
   try {
     const culturalHeritage = await CulturalHeritage.findOne({

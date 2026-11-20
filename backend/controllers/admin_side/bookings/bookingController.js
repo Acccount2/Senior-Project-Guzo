@@ -1,12 +1,16 @@
+// Booking controller for the admin side. It exposes handlers to list, read,
+// update and remove bookings while delegating all data access to the booking service.
+
 import * as bookingService from '../../../services/admin_side/bookings/bookingService.js';
 import AppError from '../../../utils/AppError.js';
 
-// Admin: Get all bookings
+// Return every booking in the system for the admin view.
 export const getAllBookings = async (req, res) => {
   try {
     const bookings = await bookingService.getAllBookings();
     return res.json({ success: true, data: bookings });
   } catch (error) {
+    // Send a known application error with its own status code.
     if (error instanceof AppError) {
       return res.status(error.statusCode).json({ success: false, message: error.message });
     }
@@ -14,7 +18,7 @@ export const getAllBookings = async (req, res) => {
   }
 };
 
-// Admin: Get booking by ID
+// Return a single booking using the id taken from the request parameters.
 export const getBookingById = async (req, res) => {
   try {
     const booking = await bookingService.getBookingById(req.params.id);
@@ -27,7 +31,7 @@ export const getBookingById = async (req, res) => {
   }
 };
 
-// Admin: Update booking status
+// Change the status of a booking using the value supplied in the request body.
 export const updateBookingStatus = async (req, res) => {
   try {
     const { status } = req.body;
@@ -43,7 +47,7 @@ export const updateBookingStatus = async (req, res) => {
   }
 };
 
-// Admin: Delete a booking
+// Remove a booking identified by the id in the request parameters.
 export const deleteBooking = async (req, res) => {
   try {
     await bookingService.deleteBooking(req.params.id);

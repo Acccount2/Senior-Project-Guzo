@@ -1,9 +1,11 @@
-// services/adminUserService.js
+// Admin user service.
+// Provides user management for the admin panel such as filtered listing,
+// activity reporting, creation, role and status changes, bulk updates and deletion.
 import User from '../../../models/users/UserModel.js';
 import mongoose from 'mongoose';
 import AppError from '../../../utils/AppError.js';
 
-// Get all users with pagination and filters
+// Return a paginated and filtered user list together with summary statistics.
 export const getAllUsers = async (query = {}) => {
   const {
     page = 1,
@@ -16,9 +18,10 @@ export const getAllUsers = async (query = {}) => {
     sortOrder = 'desc'
   } = query;
 
-  // Build filter object
+  // Build the filter conditions from the supplied options.
   const filter = {};
 
+  // Apply a case insensitive search on the name fields and email.
   if (search) {
     filter.$or = [
       { firstName: { $regex: search, $options: 'i' } },
@@ -31,14 +34,13 @@ export const getAllUsers = async (query = {}) => {
   if (isActive !== '') filter.isActive = isActive === 'true';
   if (emailVerified !== '') filter.emailVerified = emailVerified === 'true';
 
-  // Build sort object
+  // Build the sort object from the requested field and direction.
   const sort = {};
   sort[sortBy] = sortOrder === 'desc' ? -1 : 1;
 
-  // Calculate pagination
+  // Convert the page and limit into a skip offset.
   const skip = (parseInt(page) - 1) * parseInt(limit);
 
-  // Get users with pagination
   const users = await User.find(filter)
     .sort(sort)
     .skip(skip)
@@ -47,10 +49,9 @@ export const getAllUsers = async (query = {}) => {
     .populate('preferences.favoriteDestinations', 'name')
     .populate('preferences.favoriteTours', 'name');
 
-  // Get total count
   const total = await User.countDocuments(filter);
 
-  // Get statistics
+  // Aggregate the account totals used by the summary cards.
   const stats = await User.aggregate([
     {
       $group: {
@@ -74,6 +75,7 @@ export const getAllUsers = async (query = {}) => {
       hasNextPage: page * limit < total,
       hasPrevPage: page > 1
     },
+    // Fall back to zeroed statistics when the collection is empty.
     stats: stats[0] || {
       totalUsers: 0,
       activeUsers: 0,
@@ -84,11 +86,11 @@ export const getAllUsers = async (query = {}) => {
   };
 };
 
-// Get user activity/statistics
+// Return the registration and login activity series for the requested period.
 export const getUserActivity = async (query = {}) => {
   const { period = '7d' } = query;
 
-  // Calculate date range
+  // Resolve the period code into a concrete start date, defaulting to seven days.
   const now = new Date();
   let startDate;
 
@@ -106,7 +108,7 @@ export const getUserActivity = async (query = {}) => {
       startDate = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
   }
 
-  // Get user registrations over time
+  // Count new registrations per day inside the window.
   const registrations = await User.aggregate([
     {
       $match: {
@@ -129,7 +131,7 @@ export const getUserActivity = async (query = {}) => {
     }
   ]);
 
-  // Get active users (users who logged in recently)
+  // Count users who logged in per day inside the window.
   const activeUsers = await User.aggregate([
     {
       $match: {
@@ -159,7 +161,8 @@ export const getUserActivity = async (query = {}) => {
   };
 };
 
-// Get user by ID
+// Return a single user by id with the password removed and favorites populated.
+// Throws an AppError when the id is malformed or the user is missing.
 export const getUserById = async (id) => {
   if (!mongoose.Types.ObjectId.isValid(id)) {
     throw new AppError('Invalid user ID', 400);
@@ -177,10 +180,12 @@ export const getUserById = async (id) => {
   return user;
 };
 
-// Create user
+// Validate the payload, create a user and return the stored document without the password.
+// Throws an AppError when a required field is missing, the role is invalid, the password is too short or the email is taken.
 export const createUser = async (payload = {}) => {
   const { firstName, lastName, email, password, phone, role = 'user' } = payload;
 
+  // Reject a payload that misses any required field.
   if (!firstName || !lastName || !email || !password) {
     throw new AppError('First name, last name, email, and password are required', 400);
   }
@@ -189,10 +194,12 @@ export const createUser = async (payload = {}) => {
     throw new AppError('Invalid role. Must be user, provider, or admin', 400);
   }
 
+  // Enforce the minimal password length.
   if (password.length < 6) {
     throw new AppError('Password must be at least 6 characters', 400);
   }
 
+  // Block duplicate accounts that share the same email.
   const existing = await User.findOne({ email: email.toLowerCase() });
   if (existing) {
     throw new AppError('A user with this email already exists', 409);
@@ -211,7 +218,8 @@ export const createUser = async (payload = {}) => {
   return await User.findById(created._id).select('-password');
 };
 
-// Update user role
+// Change the role of a user and return the updated document.
+// Throws an AppError when the id is malformed, the role is invalid or the user is missing.
 export const updateUserRole = async (id, role) => {
   if (!mongoose.Types.ObjectId.isValid(id)) {
     throw new AppError('Invalid user ID', 400);
@@ -234,7 +242,8 @@ export const updateUserRole = async (id, role) => {
   return user;
 };
 
-// Update user status (active/inactive)
+// Activate or deactivate a user and return the updated document.
+// Throws an AppError when the id is malformed or the user is missing.
 export const updateUserStatus = async (id, isActive) => {
   if (!mongoose.Types.ObjectId.isValid(id)) {
     throw new AppError('Invalid user ID', 400);
@@ -253,13 +262,14 @@ export const updateUserStatus = async (id, isActive) => {
   return user;
 };
 
-// Bulk update users
+// Apply a bulk action to many users at once and return the affected counts.
+// Throws an AppError when the id list is empty, invalid or the action is not allowed.
 export const bulkUpdateUsers = async (userIds, action, value) => {
   if (!Array.isArray(userIds) || userIds.length === 0) {
     throw new AppError('User IDs array is required', 400);
   }
 
-  // Validate all user IDs
+  // Validate every id before the bulk operation runs.
   const invalidIds = userIds.filter(id => !mongoose.Types.ObjectId.isValid(id));
   if (invalidIds.length > 0) {
     const error = new AppError('Invalid user IDs found', 400);
@@ -270,6 +280,7 @@ export const bulkUpdateUsers = async (userIds, action, value) => {
   let updateData = {};
   let message = '';
 
+  // Translate the requested action into the matching update payload.
   switch (action) {
     case 'activate':
       updateData = { isActive: true };
@@ -287,7 +298,7 @@ export const bulkUpdateUsers = async (userIds, action, value) => {
       message = 'User roles updated successfully';
       break;
     case 'delete': {
-      // Don't allow deletion of admin users
+      // Block the bulk delete when any target is an admin account.
       const adminUsers = await User.find({
         _id: { $in: userIds },
         role: 'admin'
@@ -321,13 +332,14 @@ export const bulkUpdateUsers = async (userIds, action, value) => {
   };
 };
 
-// Delete user
+// Delete a user by id.
+// Throws an AppError when the id is malformed, the target is an admin or the user is missing.
 export const deleteUser = async (id) => {
   if (!mongoose.Types.ObjectId.isValid(id)) {
     throw new AppError('Invalid user ID', 400);
   }
 
-  // Don't allow deletion of admin users
+  // Block the delete when the target is an admin account.
   const user = await User.findById(id);
   if (user && user.role === 'admin') {
     throw new AppError('Cannot delete admin users', 403);

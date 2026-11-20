@@ -1,12 +1,12 @@
+// AdminRouter maps every admin URL to its page and guards each route with the admin role check.
+
 import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 
-// Layout and Route Protection
 import AdminLayout from './layout/AdminLayout.jsx';
 import ProtectedAdminRoute from './components/ProtectedAdminRoute.jsx';
-import DestinationForm from './pages/Destinations/components/DestinationForm.jsx'; // Consider moving to a 'components' or 'forms' folder
+import DestinationForm from './pages/Destinations/components/DestinationForm.jsx';
 
-// Page Components
 import Dashboard from './pages/Dashboard/Dashboard.jsx';
 import AnalyticsDashboard from './pages/Analytics/AnalyticsDashboard.jsx';
 import UserManagement from './pages/Users/UserManagement.jsx';
@@ -19,14 +19,14 @@ import TourProviderManagement from './pages/TourProviders/TourProviderManagement
 import TourProviderForm from './pages/TourProviders/components/TourProviderForm.jsx';
 import ProviderTours from './pages/TourProviders/components/ProviderTours.jsx';
 import CulturalHeritageList from './pages/CulturalHeritage/CulturalHeritageList.jsx';
-import CulturalHeritageForm from './pages/CulturalHeritage/components/CulturalHeritageForm.jsx'; 
+import CulturalHeritageForm from './pages/CulturalHeritage/components/CulturalHeritageForm.jsx';
 import PackageManagement from './pages/Packages/PackageManagement.jsx';
 import PackageForm from './pages/Packages/components/PackageForm.jsx';
 import TestimonialManagement from './pages/Testimonials/TestimonialManagement.jsx';
 import BookingHistory from './pages/Bookings/BookingHistory.jsx';
 import MyPackages from './pages/MyPackages/MyPackages.jsx';
 
-// Placeholder components for not-yet-implemented pages
+// Renders a friendly stand in block for routes that are not implemented yet.
 const PlaceholderPage = ({ title, description }) => (
   <div className="flex items-center justify-center min-h-[60vh]">
     <div className="text-center">
@@ -40,47 +40,42 @@ const PlaceholderPage = ({ title, description }) => (
   </div>
 );
 
-// Using actual TourManagement component now
-
+// Placeholder page shown for the create or edit tour form route.
 const TourForm = () => (
-  <PlaceholderPage 
-    title="Add/Edit Tour" 
-    description="Create or edit tour packages with detailed information and pricing" 
+  <PlaceholderPage
+    title="Add/Edit Tour"
+    description="Create or edit tour packages with detailed information and pricing"
   />
 );
 
-// Category Management is now imported above
-
-// Location Management is now imported above
-
-// Analytics placeholder
+// Placeholder page shown for the analytics section.
 const Analytics = () => (
-  <PlaceholderPage 
-    title="Analytics Dashboard" 
-    description="Platform performance metrics, user statistics, and business intelligence" 
+  <PlaceholderPage
+    title="Analytics Dashboard"
+    description="Platform performance metrics, user statistics, and business intelligence"
   />
 );
 
-// Settings placeholder
+// Placeholder page shown for the settings section.
 const Settings = () => (
-  <PlaceholderPage 
-    title="Admin Settings" 
-    description="System configuration, email templates, and administrative preferences" 
+  <PlaceholderPage
+    title="Admin Settings"
+    description="System configuration, email templates, and administrative preferences"
   />
 );
 
-// Bookings placeholder
+// Placeholder page shown for the booking management section.
 const BookingManagement = () => (
-  <PlaceholderPage 
-    title="Booking Management" 
-    description="View and manage tour bookings, payments, and customer inquiries" 
+  <PlaceholderPage
+    title="Booking Management"
+    description="View and manage tour bookings, payments, and customer inquiries"
   />
 );
 
+// Registers every admin route and wraps each page with the auth guard and the layout.
 const AdminRouter = () => {
   return (
     <Routes>
-      {/* Admin Dashboard Layout */}
       <Route path="/" element={
         <ProtectedAdminRoute requiredRole="admin">
           <AdminLayout>
@@ -89,7 +84,6 @@ const AdminRouter = () => {
         </ProtectedAdminRoute>
       } />
 
-      {/* Dashboard */}
       <Route path="/dashboard" element={
         <ProtectedAdminRoute requiredRole="admin">
           <AdminLayout>
@@ -98,7 +92,6 @@ const AdminRouter = () => {
         </ProtectedAdminRoute>
       } />
 
-      {/* Destination Management */}
       <Route path="/destinations" element={
         <ProtectedAdminRoute requiredRole="admin">
           <AdminLayout>
@@ -106,7 +99,7 @@ const AdminRouter = () => {
           </AdminLayout>
         </ProtectedAdminRoute>
       } />
-      
+
       <Route path="/destinations/create" element={
         <ProtectedAdminRoute requiredRole="admin">
           <AdminLayout>
@@ -114,7 +107,7 @@ const AdminRouter = () => {
           </AdminLayout>
         </ProtectedAdminRoute>
       } />
-      
+
       <Route path="/destinations/:id/edit" element={
         <ProtectedAdminRoute requiredRole="admin">
           <AdminLayout>
@@ -123,7 +116,6 @@ const AdminRouter = () => {
         </ProtectedAdminRoute>
       } />
 
-      {/* Category Management */}
       <Route path="/categories" element={
         <ProtectedAdminRoute requiredRole="admin">
           <AdminLayout>
@@ -132,7 +124,6 @@ const AdminRouter = () => {
         </ProtectedAdminRoute>
       } />
 
-      {/* Location Management */}
       <Route path="/locations" element={
         <ProtectedAdminRoute requiredRole="admin">
           <AdminLayout>
@@ -141,7 +132,6 @@ const AdminRouter = () => {
         </ProtectedAdminRoute>
       } />
 
-      {/* Tour Management */}
       <Route path="/tours" element={
         <ProtectedAdminRoute requiredRole="admin">
           <AdminLayout>
@@ -149,7 +139,7 @@ const AdminRouter = () => {
           </AdminLayout>
         </ProtectedAdminRoute>
       } />
-      
+
       <Route path="/tours/create" element={
         <ProtectedAdminRoute requiredRole="admin">
           <AdminLayout>
@@ -157,7 +147,7 @@ const AdminRouter = () => {
           </AdminLayout>
         </ProtectedAdminRoute>
       } />
-      
+
       <Route path="/tours/:id/edit" element={
         <ProtectedAdminRoute requiredRole="admin">
           <AdminLayout>
@@ -166,7 +156,6 @@ const AdminRouter = () => {
         </ProtectedAdminRoute>
       } />
 
-      {/* Package Management */}
       <Route path="/packages" element={
         <ProtectedAdminRoute requiredRole="admin">
           <AdminLayout>
@@ -191,7 +180,6 @@ const AdminRouter = () => {
         </ProtectedAdminRoute>
       } />
 
-      {/* User Management */}
       <Route path="/users" element={
         <ProtectedAdminRoute requiredRole="admin">
           <AdminLayout>
@@ -200,17 +188,14 @@ const AdminRouter = () => {
         </ProtectedAdminRoute>
       } />
 
-      {/* Analytics */}
-    <Route path="/analytics" element={
-  <ProtectedAdminRoute requiredRole="admin">
-    <AdminLayout>
-      <AnalyticsDashboard />
-    </AdminLayout>
-  </ProtectedAdminRoute>
-} />
+      <Route path="/analytics" element={
+        <ProtectedAdminRoute requiredRole="admin">
+          <AdminLayout>
+            <AnalyticsDashboard />
+          </AdminLayout>
+        </ProtectedAdminRoute>
+      } />
 
-
-      {/* Booking Management */}
       <Route path="/bookings" element={
         <ProtectedAdminRoute requiredRole="admin">
           <AdminLayout>
@@ -219,7 +204,6 @@ const AdminRouter = () => {
         </ProtectedAdminRoute>
       } />
 
-      {/* Booking History */}
       <Route path="/bookings/history" element={
         <ProtectedAdminRoute requiredRole="admin">
           <AdminLayout>
@@ -228,7 +212,6 @@ const AdminRouter = () => {
         </ProtectedAdminRoute>
       } />
 
-      {/* Settings */}
       <Route path="/settings" element={
         <ProtectedAdminRoute requiredRole="admin">
           <AdminLayout>
@@ -236,8 +219,6 @@ const AdminRouter = () => {
           </AdminLayout>
         </ProtectedAdminRoute>
       } />
-
-      
 
       <Route path="/settings/*" element={
         <ProtectedAdminRoute requiredRole="admin">
@@ -247,51 +228,46 @@ const AdminRouter = () => {
         </ProtectedAdminRoute>
       } />
 
-      {/* Tour Provider Management */}
       <Route path="/tour-providers" element={
-  <ProtectedAdminRoute requiredRole="admin">
-    <AdminLayout>
-      <TourProviderManagement />
-    </AdminLayout>
-  </ProtectedAdminRoute>
-} />
+        <ProtectedAdminRoute requiredRole="admin">
+          <AdminLayout>
+            <TourProviderManagement />
+          </AdminLayout>
+        </ProtectedAdminRoute>
+      } />
 
-<Route path="/tour-providers/create" element={
-  <ProtectedAdminRoute requiredRole="admin">
-    <AdminLayout>
-      <TourProviderForm />
-    </AdminLayout>
-  </ProtectedAdminRoute>
-} />
+      <Route path="/tour-providers/create" element={
+        <ProtectedAdminRoute requiredRole="admin">
+          <AdminLayout>
+            <TourProviderForm />
+          </AdminLayout>
+        </ProtectedAdminRoute>
+      } />
 
-<Route path="/tour-providers/:id/edit" element={
-  <ProtectedAdminRoute requiredRole="admin">
-    <AdminLayout>
-      <TourProviderForm />
-    </AdminLayout>
-  </ProtectedAdminRoute>
-} />
+      <Route path="/tour-providers/:id/edit" element={
+        <ProtectedAdminRoute requiredRole="admin">
+          <AdminLayout>
+            <TourProviderForm />
+          </AdminLayout>
+        </ProtectedAdminRoute>
+      } />
 
-<Route path="/tour-providers/:id/tours" element={
-  <ProtectedAdminRoute requiredRole="admin">
-    <AdminLayout>
-      <ProviderTours />
-    </AdminLayout>
-      </ProtectedAdminRoute>
-} />
+      <Route path="/tour-providers/:id/tours" element={
+        <ProtectedAdminRoute requiredRole="admin">
+          <AdminLayout>
+            <ProviderTours />
+          </AdminLayout>
+        </ProtectedAdminRoute>
+      } />
 
-<Route path="/provider/my-packages" element={
-  <ProtectedAdminRoute requiredRole="admin">
-    <AdminLayout>
-      <MyPackages />
-    </AdminLayout>
-  </ProtectedAdminRoute>
-} />
+      <Route path="/provider/my-packages" element={
+        <ProtectedAdminRoute requiredRole="admin">
+          <AdminLayout>
+            <MyPackages />
+          </AdminLayout>
+        </ProtectedAdminRoute>
+      } />
 
-
-
-
-      {/* Cultural Heritage Management */}
       <Route path="/cultural-heritage" element={
         <ProtectedAdminRoute requiredRole="admin">
           <AdminLayout>
@@ -299,18 +275,23 @@ const AdminRouter = () => {
           </AdminLayout>
         </ProtectedAdminRoute>
       } />
+
       <Route path="/cultural-heritage/create" element={
         <ProtectedAdminRoute requiredRole="admin">
           <AdminLayout>
             <CulturalHeritageForm />
-            </AdminLayout>
-          </ProtectedAdminRoute>
-      } />
-      <Route path="/cultural-heritage/:id/edit" element={
-        <ProtectedAdminRoute requiredRole="admin"><AdminLayout><CulturalHeritageForm /></AdminLayout></ProtectedAdminRoute>
+          </AdminLayout>
+        </ProtectedAdminRoute>
       } />
 
-      {/* Testimonial Management */}
+      <Route path="/cultural-heritage/:id/edit" element={
+        <ProtectedAdminRoute requiredRole="admin">
+          <AdminLayout>
+            <CulturalHeritageForm />
+          </AdminLayout>
+        </ProtectedAdminRoute>
+      } />
+
       <Route path="/testimonials" element={
         <ProtectedAdminRoute requiredRole="admin">
           <AdminLayout>
@@ -319,7 +300,6 @@ const AdminRouter = () => {
         </ProtectedAdminRoute>
       } />
 
-      {/* Catch-all route */}
       <Route path="*" element={<Navigate to="/admin/dashboard" replace />} />
     </Routes>
   );

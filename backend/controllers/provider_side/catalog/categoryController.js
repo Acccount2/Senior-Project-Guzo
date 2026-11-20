@@ -1,8 +1,11 @@
-// controllers/provider_side/catalog/categoryController.js
+// Provider side category controller. Exposes create, read, update and delete
+// handlers for the categories that belong to the authenticated provider.
+// Every handler delegates to the category service and shapes the HTTP reply.
+
 import * as categoryService from '../../../services/provider_side/catalog/categoryService.js';
 import AppError from '../../../utils/AppError.js';
 
-// Get all own categories
+// List every category that belongs to the provider.
 export const getOwnCategories = async (req, res) => {
   try {
     const data = await categoryService.getOwnCategories(req.provider._id);
@@ -19,7 +22,7 @@ export const getOwnCategories = async (req, res) => {
   }
 };
 
-// Get own category by ID
+// Return one provider category found by its identifier.
 export const getOwnCategoryById = async (req, res) => {
   try {
     const data = await categoryService.getOwnCategoryById(req.params.id, req.provider._id);
@@ -36,7 +39,7 @@ export const getOwnCategoryById = async (req, res) => {
   }
 };
 
-// Create new category
+// Create a new category for the provider and answer with the saved record.
 export const createOwnCategory = async (req, res) => {
   try {
     const data = await categoryService.createOwnCategory(req.provider._id, req.body);
@@ -58,7 +61,7 @@ export const createOwnCategory = async (req, res) => {
   }
 };
 
-// Update category
+// Update an existing category that belongs to the provider.
 export const updateOwnCategory = async (req, res) => {
   try {
     const data = await categoryService.updateOwnCategory(req.params.id, req.provider._id, req.body);
@@ -80,7 +83,7 @@ export const updateOwnCategory = async (req, res) => {
   }
 };
 
-// Delete category
+// Remove a category that belongs to the provider.
 export const deleteOwnCategory = async (req, res) => {
   try {
     await categoryService.deleteOwnCategory(req.params.id, req.provider._id);

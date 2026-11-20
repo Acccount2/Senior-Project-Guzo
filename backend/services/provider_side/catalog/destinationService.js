@@ -1,8 +1,13 @@
-// services/provider_side/catalog/destinationService.js
+// Provider side destination service.
+// Builds, reads, updates and deletes catalog destinations owned by a provider.
+// All queries filter by the provider id so a provider can only reach their own destinations.
+
 import Destination from '../../../models/catalog/Destination.js';
 import AppError from '../../../utils/AppError.js';
 
-// Get all own destinations (paginated)
+// Return a paginated list of destinations owned by the provider.
+// Supports filters for category, region, search text, active flag, featured flag and sorting.
+// The response contains the destinations plus pagination metadata.
 export const getOwnDestinations = async (providerId, query = {}) => {
   const {
     page = 1,
@@ -16,6 +21,7 @@ export const getOwnDestinations = async (providerId, query = {}) => {
     sortOrder = 'desc'
   } = query;
 
+  // The ownership filter is always applied before any optional filter.
   const filter = { provider: providerId };
 
   if (category) filter.categories = { $in: [category] };
@@ -29,6 +35,7 @@ export const getOwnDestinations = async (providerId, query = {}) => {
     filter.isFeatured = isFeatured === 'true' || isFeatured === true;
   }
 
+  // Search across name, description and tags when a term is provided.
   if (search) {
     filter.$or = [
       { name: { $regex: search, $options: 'i' } },
@@ -65,7 +72,8 @@ export const getOwnDestinations = async (providerId, query = {}) => {
   };
 };
 
-// Get own destination by ID
+// Return one destination by id while enforcing provider ownership.
+// Throws an AppError when no matching destination is found.
 export const getOwnDestinationById = async (id, providerId) => {
   const destination = await Destination.findOne({ _id: id, provider: providerId })
     .populate('categories', 'name description icon')
@@ -76,10 +84,12 @@ export const getOwnDestinationById = async (id, providerId) => {
   return destination;
 };
 
-// Create a new destination
+// Create a destination for the provider and return it with populated relations.
+// The provider id is forced from the caller and cannot be overridden by the body.
 export const createOwnDestination = async (providerId, body = {}, images = []) => {
   const destinationData = { ...body, images, provider: providerId };
-  // Parse stringified fields from FormData
+
+  // FormData sends complex fields as JSON strings, so parse them before saving.
   if (body.priceRange) destinationData.priceRange = JSON.parse(body.priceRange);
   if (body.features) destinationData.features = JSON.parse(body.features);
 
@@ -93,14 +103,16 @@ export const createOwnDestination = async (providerId, body = {}, images = []) =
   return populatedDestination;
 };
 
-// Update a destination
+// Update a destination owned by the provider and return the populated document.
+// Kept images arrive as a JSON string and are merged with any newly uploaded images.
+// Throws an AppError when no matching destination is found.
 export const updateOwnDestination = async (id, providerId, body = {}, newImages = []) => {
   const updates = { ...body };
 
-  // Handle existing images sent from the frontend
+  // Merge the images kept on the client with the newly uploaded files.
   const existingImages = updates.existingImages ? JSON.parse(updates.existingImages) : [];
   updates.images = [...existingImages, ...newImages];
-  delete updates.existingImages; // Clean up payload
+  delete updates.existingImages;
 
   if (updates.priceRange) updates.priceRange = JSON.parse(updates.priceRange);
   if (updates.features) updates.features = JSON.parse(updates.features);
@@ -118,7 +130,8 @@ export const updateOwnDestination = async (id, providerId, body = {}, newImages 
   return destination;
 };
 
-// Delete a destination
+// Delete a destination owned by the provider.
+// Throws an AppError when no matching destination is found.
 export const deleteOwnDestination = async (id, providerId) => {
   const destination = await Destination.findOneAndDelete({ _id: id, provider: providerId });
 

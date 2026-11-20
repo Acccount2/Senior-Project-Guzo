@@ -1,9 +1,12 @@
+// Package controller for the user side catalogue.
+// It exposes a single handler that lists the packages belonging to a given
+// tour. The controller delegates the query to the package service and formats
+// the response body.
+
 import * as packageService from '../../../services/user_side/catalog/packageService.js';
 import AppError from '../../../utils/AppError.js';
 
-// @desc    Get all packages for a specific tour
-// @route   GET /api/packages/by-tour/:tourId
-// @access  Public
+// Return all packages that belong to the tour identified in the route parameters.
 export const getPackagesByTour = async (req, res) => {
   try {
     const data = await packageService.getPackagesByTour(req.params.tourId, req.query);

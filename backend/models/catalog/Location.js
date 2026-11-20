@@ -1,11 +1,17 @@
 import mongoose from "mongoose";
 
+// Location model for the MERN backend.
+// Holds the precise address and geographic coordinates for a destination,
+// including the region, city and map position.
+
 const locationSchema = new mongoose.Schema({
-  address: { type: String }, // e.g., Amhara, Oromia
-  region: { type: String }, // e.g., Bahir Dar, Addis Ababa
+  address: { type: String },
+  region: { type: String },
   city: { type: String },
-  latitude: { type: Number }, 
+  latitude: { type: Number },
   longitude: { type: Number },
+
+  // Tour provider that owns this location
   provider: { type: mongoose.Schema.Types.ObjectId, ref: "TourProvider", index: true },
 }, { timestamps: true });
 
