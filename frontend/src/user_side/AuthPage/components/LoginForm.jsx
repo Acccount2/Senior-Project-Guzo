@@ -19,6 +19,8 @@ const schema = yup.object({
 export const LoginForm = ({ onSwitchToRegister }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [rememberMe, setRememberMe] = useState(false);
+  const [serverError, setServerError] = useState("");
   const { login } = useAuth();
   const navigate = useNavigate();
 
@@ -38,30 +40,23 @@ export const LoginForm = ({ onSwitchToRegister }) => {
   // Submits the credentials and sends the user to a redirect target or a role based default page.
   const onSubmit = async (data) => {
     setIsLoading(true);
+    setServerError("");
     try {
-      console.log('LoginForm: Submitting data:', {
-        email: data.email,
-        hasPassword: !!data.password
-      });
-
-      const result = await login(data.email, data.password);
-      console.log('LoginForm: Login result:', result);
+      const result = await login(data.email, data.password, rememberMe);
 
       if (result && result.user) {
-        await new Promise(resolve => setTimeout(resolve, 100));
-
         if (result.redirectTo) {
           navigate(result.redirectTo);
         } else if (result.user.role === 'admin') {
           navigate('/admin/dashboard');
+        } else if (result.user.role === 'provider') {
+          navigate('/provider/dashboard');
         } else {
           navigate('/profile');
         }
       }
     } catch (error) {
-      console.error("LoginForm: Login error:", error);
-      const errorMessage = error.response?.data?.message || error.message || "Login failed";
-      alert(errorMessage);
+      setServerError(error.response?.data?.message || "Login failed. Please try again.");
     } finally {
       setIsLoading(false);
     }
@@ -141,6 +136,8 @@ export const LoginForm = ({ onSwitchToRegister }) => {
                   id="remember-me"
                   name="remember-me"
                   type="checkbox"
+                  checked={rememberMe}
+                  onChange={(e) => setRememberMe(e.target.checked)}
                   className="h-4 w-4 text-primary-600 focus:ring-primary-500 border-neutral-300 rounded"
                 />
                 <label htmlFor="remember-me" className="ml-2 block text-sm text-neutral-700">
@@ -154,6 +151,10 @@ export const LoginForm = ({ onSwitchToRegister }) => {
                 <Link to="/forgot-password">Forgot password?</Link>
               </button>
             </div>
+
+            {serverError && (
+              <p className="text-sm text-danger-600 text-center">{serverError}</p>
+            )}
 
             <button
               type="submit"

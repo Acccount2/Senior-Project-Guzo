@@ -1,5 +1,5 @@
 import { useState } from "react";
-import axios from "axios";
+import api from "../../shared/api/api";
 
 // Password recovery page. Sends the entered email to the reset endpoint and shows the server response.
 export default function ForgotPassword() {
@@ -10,10 +10,10 @@ export default function ForgotPassword() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const res = await axios.post(`${import.meta.env.VITE_ASSET_BASE_URL}/api/auth/forgot-password`, { email });
-      setMessage(res.data.msg);
+      const res = await api.post("/auth/forgot-password", { email });
+      setMessage(res.data.message);
     } catch (err) {
-      setMessage(err.response?.data?.msg || "Something went wrong");
+      setMessage(err.response?.data?.message || "Something went wrong");
     }
   };
 

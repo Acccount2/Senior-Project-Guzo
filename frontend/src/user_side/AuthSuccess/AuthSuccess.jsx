@@ -1,34 +1,44 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../shared/context/AuthContext";
 
-// Landing point after an OAuth redirect. Reads the token from the URL and finishes the authentication handshake.
+// Landing point after an OAuth redirect. The backend has already set the refresh
+// cookie, so this page exchanges it for an access token and routes the user on.
 const AuthSuccess = () => {
   const navigate = useNavigate();
-  const { authenticateWithToken } = useAuth();
-  const [loading, setLoading] = useState(true);
+  const { restoreSession } = useAuth();
+  const hasRunRef = useRef(false);
 
-  // Runs once on mount to exchange the URL token for a session, then routes the user onward.
+  // Runs once on mount to finish the authentication handshake and route onward.
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const token = params.get("token");
+    if (hasRunRef.current) return;
+    hasRunRef.current = true;
 
-    if (token) {
-      (async () => {
-        try {
-          await authenticateWithToken(token);
-          navigate("/profile", { replace: true });
-        } catch (err) {
-          console.error("OAuth completion failed:", err);
-          navigate("/auth");
-          alert("Failed to complete login");
-        }
-      })();
-    } else {
-        navigate("/auth");
-        alert("Token is missing");
-    }
-  }, []);
+    const params = new URLSearchParams(window.location.search);
+    const failed = params.get("error");
+
+    (async () => {
+      if (failed) {
+        navigate("/auth", { replace: true });
+        return;
+      }
+
+      const user = await restoreSession();
+
+      if (!user) {
+        navigate("/auth", { replace: true });
+        return;
+      }
+
+      if (user.role === "admin") {
+        navigate("/admin/dashboard", { replace: true });
+      } else if (user.role === "provider") {
+        navigate("/provider/dashboard", { replace: true });
+      } else {
+        navigate("/profile", { replace: true });
+      }
+    })();
+  }, [navigate, restoreSession]);
 
   return (
     <div className="flex items-center justify-center min-h-screen">

@@ -9,6 +9,8 @@
 
 // export default API;
 import axios from "axios";
+import { getAccessToken, clearAccessToken, notifyUnauthorized } from "./tokenStore";
+import { refreshAccessToken } from "./session";
 
 
 // Prefer environment variable, otherwise fallback to localhost
@@ -28,34 +30,93 @@ const api = axios.create({
   withCredentials: true,
 });
 
+// Endpoints that must never trigger the refresh and retry cycle, either because
+// they are the authentication calls themselves or because a 401 is a valid
+// outcome that the UI needs to see.
+const AUTH_PATHS = [
+  '/auth/login',
+  '/auth/register-temp',
+  '/auth/verify-code',
+  '/auth/resend-code',
+  '/auth/refresh',
+  '/auth/logout',
+  '/auth/forgot-password',
+  '/auth/reset-password',
+];
 
+const isAuthRequest = (url = '') => AUTH_PATHS.some((path) => url.includes(path));
 
-// Request interceptor for logging and auth token
-api.interceptors.request.use(
-  (config) => {
-    const token = localStorage.getItem('token');
-    if (token) {
-      config.headers = config.headers || {};
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-    console.log(`🔄 API Request: ${config.method?.toUpperCase()} ${config.url}`);
-    return config;
-  },
-  (error) => {
-    console.error('API Request Error:', error);
-    return Promise.reject(error);
+// Attach the in-memory access token to every outgoing request.
+api.interceptors.request.use((config) => {
+  const token = getAccessToken();
+  if (token) {
+    config.headers = config.headers || {};
+    config.headers.Authorization = `Bearer ${token}`;
   }
-);
+  return config;
+});
 
-// Response interceptor for error handling
+// Concurrent 401 responses are queued while a single refresh request is in
+// flight so the API is not refreshed several times at once.
+let isRefreshing = false;
+let pendingRequests = [];
+
+const flushPendingRequests = (error, token = null) => {
+  pendingRequests.forEach(({ resolve, reject }) => {
+    if (error) reject(error);
+    else resolve(token);
+  });
+  pendingRequests = [];
+};
+
+// Response interceptor that silently refreshes an expired access token once and
+// replays the original request. When the refresh fails the session is cleared
+// and the app is told the user must sign in again.
 api.interceptors.response.use(
-  (response) => {
-    console.log(`API Response: ${response.status} ${response.config.url}`);
-    return response;
-  },
-  (error) => {
-    console.error('API Response Error:', error.response?.data || error.message);
-    return Promise.reject(error);
+  (response) => response,
+  async (error) => {
+    const originalRequest = error.config;
+    const status = error.response?.status;
+
+    if (
+      status !== 401 ||
+      !originalRequest ||
+      originalRequest._retry ||
+      isAuthRequest(originalRequest.url)
+    ) {
+      return Promise.reject(error);
+    }
+
+    if (isRefreshing) {
+      return new Promise((resolve, reject) => {
+        pendingRequests.push({ resolve, reject });
+      })
+        .then((token) => {
+          originalRequest.headers = originalRequest.headers || {};
+          originalRequest.headers.Authorization = `Bearer ${token}`;
+          return api(originalRequest);
+        })
+        .catch((queueError) => Promise.reject(queueError));
+    }
+
+    originalRequest._retry = true;
+    isRefreshing = true;
+
+    try {
+      const { accessToken: newToken } = await refreshAccessToken();
+      flushPendingRequests(null, newToken);
+
+      originalRequest.headers = originalRequest.headers || {};
+      originalRequest.headers.Authorization = `Bearer ${newToken}`;
+      return api(originalRequest);
+    } catch (refreshError) {
+      flushPendingRequests(refreshError, null);
+      clearAccessToken();
+      notifyUnauthorized();
+      return Promise.reject(refreshError);
+    } finally {
+      isRefreshing = false;
+    }
   }
 );
 
@@ -627,38 +688,29 @@ export const culturalHeritageApi = {
   },
 
   // ---------------- Admin Routes ----------------
+  // The access token is attached automatically by the request interceptor.
   create: async (heritageData) => {
-    const response = await api.post("/admin/cultural-heritage", heritageData, {
-      headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-    });
+    const response = await api.post("/admin/cultural-heritage", heritageData);
     return response.data;
   },
 
   update: async (id, heritageData) => {
-    const response = await api.put(`/admin/cultural-heritage/${id}`, heritageData, {
-      headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-    });
+    const response = await api.put(`/admin/cultural-heritage/${id}`, heritageData);
     return response.data;
   },
 
   delete: async (id) => {
-    const response = await api.delete(`/admin/cultural-heritage/${id}`, {
-      headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-    });
+    const response = await api.delete(`/admin/cultural-heritage/${id}`);
     return response.data;
   },
 
   togglePublish: async (id) => {
-    const response = await api.patch(`/admin/cultural-heritage/${id}/publish`, null, {
-      headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-    });
+    const response = await api.patch(`/admin/cultural-heritage/${id}/publish`);
     return response.data;
   },
 
   toggleFeatured: async (id) => {
-    const response = await api.patch(`/admin/cultural-heritage/${id}/feature`, null, {
-      headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-    });
+    const response = await api.patch(`/admin/cultural-heritage/${id}/feature`);
     return response.data;
   },
 
@@ -667,19 +719,14 @@ export const culturalHeritageApi = {
     images.forEach((image) => formData.append("images", image));
 
     const response = await api.post(`/admin/cultural-heritage/${id}/images`, formData, {
-      headers: {
-        "Content-Type": "multipart/form-data",
-        Authorization: `Bearer ${localStorage.getItem("token")}`,
-      },
+      headers: { "Content-Type": "multipart/form-data" },
     });
 
     return response.data;
   },
 
   deleteImage: async (id, imageId) => {
-    const response = await api.delete(`/admin/cultural-heritage/${id}/images/${imageId}`, {
-      headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-    });
+    const response = await api.delete(`/admin/cultural-heritage/${id}/images/${imageId}`);
     return response.data;
   },
 };

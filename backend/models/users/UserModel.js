@@ -12,7 +12,7 @@ const userSchema = new mongoose.Schema({
   firstName: { type: String, required: true, trim: true, maxlength: 50 },
   lastName: { type: String, required: true, trim: true, maxlength: 50 },
   email: { type: String, required: true, unique: true, lowercase: true, match: [/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/, "Please enter a valid email"] },
-  password: { type: String, required: true, minlength: 6, select: false },
+  password: { type: String, required: true, minlength: 8, select: false },
   phone: { type: String, trim: true },
   dateOfBirth: { type: Date },
   nationality: { type: String, trim: true },
@@ -29,8 +29,15 @@ const userSchema = new mongoose.Schema({
   verificationCode: {type: String},
   emailVerified: { type: Boolean, default: false },
   lastLogin: { type: Date },
-  resetPasswordToken: String,
-  resetPasswordExpires: Date,
+  // Stores a hash of the password reset token, never the raw value.
+  resetPasswordTokenHash: { type: String, select: false },
+  resetPasswordExpires: { type: Date, select: false },
+  passwordChangedAt: { type: Date },
+  // Brute force protection: a sliding failed attempt counter and a temporary lock window.
+  failedLoginAttempts: { type: Number, default: 0 },
+  lockUntil: { type: Date, default: null },
+  // Bumped to invalidate every previously issued access token for this account.
+  tokenVersion: { type: Number, default: 0 },
   roleDetails: {
     type: mongoose.Schema.Types.Mixed,
     default: {},
@@ -58,10 +65,13 @@ userSchema.virtual("fullName").get(function() {
   return `${this.firstName} ${this.lastName}`;
 });
 
-// Method that strips the password before the user is sent to a client.
+// Method that strips secrets before the user is sent to a client.
 userSchema.methods.toJSON = function() {
   const user = this.toObject();
   delete user.password;
+  delete user.verificationCode;
+  delete user.resetPasswordTokenHash;
+  delete user.resetPasswordExpires;
   return user;
 };
 

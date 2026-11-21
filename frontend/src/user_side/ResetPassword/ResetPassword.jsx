@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useParams } from "react-router-dom";
-import axios from "axios";
+import api from "../../shared/api/api";
 import { Eye, EyeOff } from "lucide-react";
 
 // Reset password page. Reads the token from the route and submits a new password to the reset endpoint.
@@ -14,13 +14,10 @@ export default function ResetPassword() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const res = await axios.post(
-        `${import.meta.env.VITE_ASSET_BASE_URL}/api/auth/reset-password/${token}`,
-        { password }
-      );
-      setMessage(res.data.msg);
+      const res = await api.post(`/auth/reset-password/${token}`, { password });
+      setMessage(res.data.message);
     } catch (err) {
-      setMessage(err.response?.data?.msg || "Something went wrong");
+      setMessage(err.response?.data?.message || "Something went wrong");
     }
   };
 

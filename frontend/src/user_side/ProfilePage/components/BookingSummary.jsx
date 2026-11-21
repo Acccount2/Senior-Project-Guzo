@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { bookingsApi } from "../../../shared/api/api";
+import { getAccessToken } from "../../../shared/api/tokenStore";
 import { Card, CardContent, CardHeader, CardTitle } from "../../../shared/ui/vendor/paymentUi/ui/card.jsx";
 import { Separator } from "../../../shared/ui/vendor/paymentUi/ui/separator.jsx";
 import { Badge } from "../../../shared/ui/vendor/paymentUi/ui/badge.jsx";
@@ -76,7 +77,7 @@ export const BookingSummary = () => {
     try {
       const base = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001/api';
       const res = await fetch(`${base}/bookings/${b._id}/receipt`, {
-        headers: { Authorization: `Bearer ${localStorage.getItem('token') || ''}` }
+        headers: { Authorization: `Bearer ${getAccessToken() || ''}` }
       });
 
       const contentType = res.headers.get('content-type') || '';
@@ -126,7 +127,7 @@ export const BookingSummary = () => {
       const base = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001/api';
       const res = await fetch(`${base}/bookings/${b._id}/refund`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('token') || ''}` },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${getAccessToken() || ''}` },
       });
       const data = await res.json();
       if (data?.success) {

@@ -26,7 +26,13 @@ export default function setupPassport() {
               email,
               password: randomPassword,
               isActive: true,
+              // Google has already verified ownership of the email address.
+              emailVerified: true,
             });
+          } else if (!user.emailVerified) {
+            // An existing account signing in through Google is now verified too.
+            user.emailVerified = true;
+            await user.save();
           }
 
           return done(null, user);

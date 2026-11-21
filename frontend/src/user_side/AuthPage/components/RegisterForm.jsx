@@ -3,9 +3,8 @@ import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import { Eye, EyeOff, Mail, Lock, User, Phone, Globe, MapPin } from "lucide-react";
-import { useAuth } from "../../../shared/context/AuthContext"; 
-import axios from "axios";
-import api from "../../../shared/api/api";
+import { useAuth } from "../../../shared/context/AuthContext";
+import { useNavigate } from "react-router-dom";
 
 // Small static list of nationalities used to populate the nationality dropdown.
 const NATIONALITIES = [
@@ -299,12 +298,13 @@ export const RegisterForm = ({ onSwitchToLogin }) => {
 
   // State for the two step flow where a temp user id is confirmed with an emailed code.
   const [verificationStep, setVerificationStep] = useState(false);
-  const [userId, setUserId] = useState(null);
   const [code, setCode] = useState("");
   const [verificationError, setVerificationError] = useState("");
   const [tempUserId, setTempUserId] = useState(null);
+  const [submitError, setSubmitError] = useState("");
 
-  const { register: registerUser } = useAuth();
+  const { register: registerAccount, verifyCode } = useAuth();
+  const navigate = useNavigate();
 
   const {
     register,
@@ -345,26 +345,27 @@ export const RegisterForm = ({ onSwitchToLogin }) => {
   // Sends the account details to the temp registration endpoint and moves to the verification step.
   const onSubmit = async (data) => {
     setIsLoading(true);
+    setSubmitError("");
     try {
       const { confirmPassword, terms, ...userData } = data;
-      const res = await api.post("/auth/register-temp", userData);
-      setTempUserId(res.data.tempUserId);
+      const { tempUserId: newTempUserId } = await registerAccount(userData);
+      setTempUserId(newTempUserId);
       setVerificationStep(true);
     } catch (error) {
-      alert(error.response?.data?.message || "Signup failed");
+      setSubmitError(error.response?.data?.message || "Signup failed. Please try again.");
     } finally {
       setIsLoading(false);
     }
   };
-  
-  // Confirms the emailed code against the temp user id and closes the verification step on success.
+
+  // Confirms the emailed code against the temp user id, which signs the user in.
   const handleVerifyCode = async () => {
     setIsLoading(true);
+    setVerificationError("");
     try {
-      await axios.post(`${import.meta.env.VITE_ASSET_BASE_URL}/api/auth/verify-code`, { tempUserId, code });
-      alert("Verification successful! You can now login.");
-      setVerificationStep(false);
-    } catch (error) { 
+      const { redirectTo } = await verifyCode({ tempUserId, code });
+      navigate(redirectTo || "/profile");
+    } catch (error) {
       setVerificationError(error.response?.data?.message || "Wrong verification code");
     } finally {
       setIsLoading(false);
@@ -624,6 +625,10 @@ export const RegisterForm = ({ onSwitchToLogin }) => {
                 <p className="mt-1 text-sm text-danger-600">{errors.terms.message}</p>
               )}
 
+              {submitError && (
+                <p className="text-sm text-danger-600 text-center">{submitError}</p>
+              )}
+
               <button
                 type="submit"
                 disabled={isLoading}
@@ -663,9 +668,14 @@ export const RegisterForm = ({ onSwitchToLogin }) => {
               {verificationError && <p className="text-danger-600 mt-1 text-sm">{verificationError}</p>}
               <button
                 onClick={handleVerifyCode}
-                className="mt-2 w-full bg-primary-500 text-white py-3 rounded-xl"
+                disabled={isLoading}
+                className="mt-2 w-full bg-primary-500 text-white py-3 rounded-xl disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                Verify
+                {isLoading ? (
+                  <span className="inline-block w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                ) : (
+                  "Verify"
+                )}
               </button>
             </div>
           )}

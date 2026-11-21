@@ -5,6 +5,7 @@ import express from "express";
 import mongoose from "mongoose";
 import dotenv from "dotenv";
 import cors from "cors";
+import cookieParser from "cookie-parser";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 import morgan from "morgan";
@@ -67,6 +68,10 @@ const app = express();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+// Trust the first proxy so secure cookies and client IPs are detected correctly
+// when the app runs behind a load balancer or reverse proxy such as Render.
+app.set('trust proxy', 1);
+
 // Middleware configuration
 // CORS is configured first so browsers receive the correct access headers.
 app.use(
@@ -118,6 +123,9 @@ app.use("/api/payments/stripe/webhook", express.json({
 // General body parsers that read JSON and form encoded request payloads.
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
+
+// Parse cookies so the httpOnly refresh token is available on auth requests.
+app.use(cookieParser());
 
 // Passport is initialized after the body parsers have run.
 setupPassport();
@@ -191,10 +199,11 @@ app.get("/", (req, res) => {
   res.send("Guzo Backend Running");
 });
 
+// Global error handler that converts thrown errors into a JSON response. It is
+// registered before the listen call so it is mounted on the middleware stack.
+app.use(errorHandler);
+
 const PORT = process.env.PORT || 3001;
 app.listen(PORT, () => {
   console.log(`✅ Server running on port ${PORT}`);
 });
-
-// Global error handler that converts thrown errors into a JSON response.
-app.use(errorHandler);

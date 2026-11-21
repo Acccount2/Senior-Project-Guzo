@@ -241,9 +241,8 @@ const Dashboard = () => {
       try {
         setLoading(true);
 
-        // Stops early and warns the user when no auth token is present.
-        const token = localStorage.getItem('token');
-        if (!token) {
+        // Stops early and warns the user when there is no active session.
+        if (!user) {
           toast.error('Please log in to access the dashboard');
           return;
         }

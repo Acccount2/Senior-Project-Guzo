@@ -1,96 +1,103 @@
-import React, { createContext, useContext, useState, useEffect } from "react";
-import api from "../api/api"; // Import the configured axios instance
+// Authentication context.
+//
+// The session model is a short lived access token kept in memory (see
+// shared/api/tokenStore.js) combined with a rotating refresh token stored in an
+// httpOnly cookie by the backend. Nothing is written to localStorage, so an
+// injected script cannot read the credential. On start the provider asks the
+// backend to exchange the refresh cookie for a new access token, which keeps
+// the user signed in across reloads.
+
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from "react";
+import api from "../api/api";
+import {
+  setAccessToken,
+  clearAccessToken,
+  subscribeToUnauthorized,
+} from "../api/tokenStore";
+import { refreshAccessToken } from "../api/session";
 import toast from "react-hot-toast";
 
 const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
-  const [token, setToken] = useState(localStorage.getItem("token"));
+  const [token, setTokenState] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
+  const hasRestoredRef = useRef(false);
 
-  // Set axios authorization header
-  useEffect(() => {
-    if (token) {
-      api.defaults.headers.common["Authorization"] = `Bearer ${token}`;
-    } else {
-      delete api.defaults.headers.common["Authorization"];
+  // Applies an issued access token together with the matching user, and keeps
+  // both the token store and component state in sync.
+  const applySession = useCallback((accessToken, nextUser = null) => {
+    setAccessToken(accessToken);
+    setTokenState(accessToken || null);
+    if (nextUser !== null) setUser(nextUser);
+  }, []);
+
+  // Forgets the session on the client without calling the backend.
+  const clearSession = useCallback(() => {
+    clearAccessToken();
+    setTokenState(null);
+    setUser(null);
+  }, []);
+
+  // Exchanges the refresh cookie for a fresh access token. Used on start up and
+  // after an OAuth redirect.
+  const restoreSession = useCallback(async () => {
+    try {
+      const { accessToken, user: userData } = await refreshAccessToken();
+      applySession(accessToken, userData);
+      return userData;
+    } catch {
+      clearSession();
+      return null;
     }
-  }, [token]);
+  }, [applySession, clearSession]);
 
-  // Load user on app start (be tolerant to transient errors)
+  // Rehydrate the session once when the app boots so a reload keeps the user in.
   useEffect(() => {
-    const loadUser = async () => {
-      if (token) {
-        try {
-          const response = await api.get("/auth/profile");
-          setUser(response.data.data);
-        } catch (error) {
-          const status = error?.response?.status;
-          if (status === 401) {
-            // Only clear token on actual unauthorized
-            localStorage.removeItem("token");
-            setToken(null);
-            setUser(null);
-          } else {
-            // Keep token on network/server/CORS hiccups and log for diagnostics
-            console.error("Profile load failed (keeping token):", error?.response?.data || error?.message);
-          }
-        }
-      }
+    if (hasRestoredRef.current) return;
+    hasRestoredRef.current = true;
+
+    (async () => {
+      await restoreSession();
       setIsLoading(false);
-    };
+    })();
+  }, [restoreSession]);
 
-    loadUser();
-  }, [token]);
+  // Sign the user out of the UI when the refresh token can no longer be renewed
+  // (expired, revoked, or reused). The interceptor already cleared the token.
+  useEffect(
+    () =>
+      subscribeToUnauthorized(() => {
+        clearSession();
+        toast.error("Your session expired. Please sign in again.");
+      }),
+    [clearSession]
+  );
 
-  // In your AuthContext
+  // Authenticate with email and password and start a session.
+  const login = async (email, password, rememberMe = false) => {
+    try {
+      const response = await api.post("/auth/login", { email, password, rememberMe });
+      const { user: userData, accessToken, redirectTo } = response.data.data;
 
-  // In AuthContext.jsx - update the login function
-const login = async (email, password, preFetchedData = null) => {
-  try {
-    let responseData;
-    if (preFetchedData) {
-      // This path is used for post-registration login
-      responseData = { success: true, data: preFetchedData };
-    } else {
-      // This is the standard login path
-      const response = await api.post("/auth/login", { email, password });
-      responseData = response.data;
+      applySession(accessToken, userData);
+      toast.success("Welcome back!");
+
+      return { user: userData, token: accessToken, redirectTo };
+    } catch (error) {
+      const message = error.response?.data?.message || "Login failed";
+      toast.error(message);
+      throw error;
     }
-    const { user: userData, token: userToken } = responseData.data;
+  };
 
-    // Immediately update state
-    setUser(userData);
-    setToken(userToken);
-    localStorage.setItem('token', userToken);
-
-    toast.success("Welcome back!");
-    
-    // Return the user data directly so LoginForm can use it immediately
-    return {
-      user: userData,
-      token: userToken,
-      redirectTo: responseData.data.redirectTo,
-      fullResponse: responseData
-    };
-  } catch (error) {
-    const message = error.response?.data?.message || "Login failed";
-    toast.error(message);
-    throw error;
-  }
-};
-
+  // Starts registration by storing the details against a temporary account and
+  // requesting a verification code.
   const register = async (userData) => {
     try {
-      const response = await api.post("/auth/register", userData);
-      const { user: newUser, token: userToken } = response.data.data;
-
-      setUser(newUser);
-      setToken(userToken);
-      localStorage.setItem("token", userToken);
-
-      toast.success("Welcome to Guzo!");
+      const response = await api.post("/auth/register-temp", userData);
+      return { tempUserId: response.data.tempUserId };
     } catch (error) {
       const message = error.response?.data?.message || "Registration failed";
       toast.error(message);
@@ -98,10 +105,31 @@ const login = async (email, password, preFetchedData = null) => {
     }
   };
 
-  const logout = () => {
-    setUser(null);
-    setToken(null);
-    localStorage.removeItem("token");
+  // Completes registration by checking the emailed code, which signs the user in.
+  const verifyCode = async (payload) => {
+    try {
+      const response = await api.post("/auth/verify-code", payload);
+      const { user: userData, accessToken, redirectTo } = response.data.data;
+
+      applySession(accessToken, userData);
+      toast.success("Welcome to Guzo!");
+
+      return { user: userData, redirectTo };
+    } catch (error) {
+      const message = error.response?.data?.message || "Verification failed";
+      toast.error(message);
+      throw error;
+    }
+  };
+
+  // Ends the session on the server and clears it locally.
+  const logout = async () => {
+    try {
+      await api.post("/auth/logout");
+    } catch {
+      // Logout is best effort; the client session is cleared regardless.
+    }
+    clearSession();
     toast.success("Logged out successfully");
   };
 
@@ -128,14 +156,14 @@ const login = async (email, password, preFetchedData = null) => {
     }
   };
 
-  // Refresh user profile data
+  // Reload the profile of the signed in user.
   const refreshUser = async () => {
-    if (!token) return;
     try {
       const response = await api.get("/auth/profile");
       setUser(response.data.data);
-    } catch (error) {
-      console.error('Error refreshing user profile:', error);
+    } catch {
+      // A failed refresh leaves the current user in place; the interceptor
+      // handles invalid sessions.
     }
   };
 
@@ -158,7 +186,7 @@ const login = async (email, password, preFetchedData = null) => {
         };
       });
       await api.post("/auth/favorites", { destinationId });
-      await refreshUser(); // Refresh user data to update favorites
+      await refreshUser();
       toast.success("Added to favorites");
     } catch (error) {
       const message = error.response?.data?.message || "Failed to add to favorites";
@@ -181,7 +209,7 @@ const login = async (email, password, preFetchedData = null) => {
         };
       });
       await api.delete(`/auth/favorites/${destinationId}`);
-      await refreshUser(); 
+      await refreshUser();
       toast.success("Removed from favorites");
     } catch (error) {
       const message = error.response?.data?.message || "Failed to remove from favorites";
@@ -232,7 +260,7 @@ const login = async (email, password, preFetchedData = null) => {
         };
       });
       await api.delete(`/auth/favorites/tours/${tourId}`);
-      await refreshUser(); 
+      await refreshUser();
       toast.success("Tour removed from favorites");
     } catch (error) {
       const message = error.response?.data?.message || "Failed to remove tour from favorites";
@@ -244,8 +272,10 @@ const login = async (email, password, preFetchedData = null) => {
   const value = {
     user,
     token,
+    isLoading,
     login,
     register,
+    verifyCode,
     logout,
     updateProfile,
     changePassword,
@@ -254,21 +284,8 @@ const login = async (email, password, preFetchedData = null) => {
     removeFromFavorites,
     addTourToFavorites,
     removeTourFromFavorites,
-    isLoading,
-    // Accept an OAuth token (e.g., from Google) and update auth state immediately
-    authenticateWithToken: async (newToken) => {
-      if (!newToken) return;
-      localStorage.setItem('token', newToken);
-      setToken(newToken);
-      // Optionally prefetch user to avoid flicker
-      try {
-        const response = await api.get('/auth/profile');
-        setUser(response.data.data);
-      } catch (e) {
-        // If this fails, AuthProvider will still retry on token change
-        console.error('Failed to prefetch user after OAuth token set', e);
-      }
-    },
+    restoreSession,
+    clearSession,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

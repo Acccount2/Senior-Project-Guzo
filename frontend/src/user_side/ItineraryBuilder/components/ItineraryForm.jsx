@@ -21,6 +21,7 @@ import {
   Landmark,
   TrendingUp
 } from 'lucide-react';
+import { getAccessToken } from '../../../shared/api/tokenStore';
 
 // Rounded card wrapper used by every section of the form
 const Card = ({ children, className = '', hover = false, ...props }) => (
@@ -186,7 +187,7 @@ const ItineraryForm = ({ itineraryId: propItineraryId, onUpdate }) => {
   const fetchItineraryData = async (id) => {
     try {
       setLoading(true);
-      const token = localStorage.getItem('token');
+      const token = getAccessToken();
       const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/itineraries/${id}`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -224,7 +225,7 @@ const ItineraryForm = ({ itineraryId: propItineraryId, onUpdate }) => {
   // Loads the destination options that the selector offers
   const fetchAllDestinations = async () => {
     try {
-      const token = localStorage.getItem('token');
+      const token = getAccessToken();
       const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/destinations?limit=200`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -262,7 +263,7 @@ const ItineraryForm = ({ itineraryId: propItineraryId, onUpdate }) => {
     };
     
     try {
-      const token = localStorage.getItem('token');
+      const token = getAccessToken();
       const url = itineraryId 
         ? `${import.meta.env.VITE_API_BASE_URL}/itineraries/${itineraryId}`
         : `${import.meta.env.VITE_API_BASE_URL}/itineraries`;

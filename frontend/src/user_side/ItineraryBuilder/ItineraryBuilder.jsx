@@ -1004,7 +1004,6 @@ const ItineraryBuilder = () => {
     setItinerary(itineraryData);
     
     if (itineraryData.destinations) {
-      const token = localStorage.getItem('token');
       const activityPromises = itineraryData.destinations.filter(dest => dest && dest._id).map(async (dest) => {
         try {
           const activitiesResponse = await itineraryApi.getSuggestedActivities(dest._id);
@@ -1085,7 +1084,6 @@ const ItineraryBuilder = () => {
 
   const addActivityToDay = async (dayNumber, activity, customActivity = null) => {
     try {
-      const token = localStorage.getItem('token');
       const activityData = customActivity ? customActivity : { activityId: activity._id };
       const response = await itineraryApi.addActivity(id, dayNumber, activityData);
       await processItineraryData(response.data);
