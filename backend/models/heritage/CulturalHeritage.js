@@ -150,23 +150,9 @@ const culturalHeritageSchema = new mongoose.Schema({
     type: Number,
     default: 0
   },
-  tags: [String],
-
-  // Timestamps
-  createdAt: {
-    type: Date,
-    default: Date.now
-  },
-  updatedAt: {
-    type: Date,
-    default: Date.now
-  }
-});
-
-// Hook that refreshes the updatedAt value before the document is saved.
-culturalHeritageSchema.pre('save', function(next) {
-  this.updatedAt = Date.now();
-  next();
+  tags: [String]
+}, {
+  timestamps: true
 });
 
 export default mongoose.model('CulturalHeritage', culturalHeritageSchema);

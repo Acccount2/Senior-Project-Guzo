@@ -1,0 +1,105 @@
+// AI chat service for the user side.
+// Relays chat messages to Gemini and keeps the conversation history sent to the
+// model valid.
+import { GoogleGenerativeAI } from '@google/generative-ai';
+import fetch from 'node-fetch';
+import AppError from '../../../utils/AppError.js';
+
+if (!globalThis.fetch) globalThis.fetch = fetch;
+
+const SYSTEM_INSTRUCTION = `You are the Guzo AI assistant for a travel website focused on Ethiopia. Your purpose is to help users with:
+- Ethiopia-related travel questions (destinations, cities, culture, history).
+- Sites and attractions in Ethiopia.
+- Tours, packages, itineraries, departures, activities, providers, pricing and booking info found on this site.
+- Cultural heritage content available on this site.
+If a question is not related to Ethiopia or this website’s travel offerings, politely refuse in one short sentence and suggest asking about Ethiopia travel or our tours/packages.`;
+
+// Keep only the latest turns so the history does not grow without bound.
+const MAX_TURNS = 10; // Each turn holds about two messages
+
+// Lazy Gemini client holders. The client and model are created on first use so
+// that a missing API key does not crash the server during startup.
+let _genAI = null;
+let _model = null;
+
+// Build and cache the Gemini model, or return null when no API key is set.
+const getModel = () => {
+  if (_model) return _model;
+  const key = process.env.GEMINI_API_KEY;
+  if (!key) {
+    return null;
+  }
+  _genAI = new GoogleGenerativeAI(key);
+  _model = _genAI.getGenerativeModel({ model: 'gemini-flash-latest', systemInstruction: SYSTEM_INSTRUCTION });
+  return _model;
+};
+
+// Clean the incoming chat history so roles alternate between user and model,
+// starting from the most recent valid message.
+const sanitizeHistory = (history) => {
+  if (!Array.isArray(history) || history.length === 0) {
+    return [];
+  }
+
+  const sanitized = [];
+  // Walk backwards to find the last message that has a valid role.
+  let lastValidIndex = -1;
+  for (let i = history.length - 1; i >= 0; i--) {
+    const role = history[i]?.role;
+    if (role === 'user' || role === 'model') {
+      lastValidIndex = i;
+      break;
+    }
+  }
+
+  if (lastValidIndex === -1) return [];
+
+  let expectedRole = history[lastValidIndex].role === 'user' ? 'model' : 'user';
+  // Normalize every message so it carries a role and a single text part.
+  const normalize = (msg) => {
+    const text = Array.isArray(msg.parts) && msg.parts[0]?.text ? msg.parts[0].text : (msg.text ?? '');
+    return { role: msg.role, parts: [{ text: String(text) }] };
+  };
+  sanitized.unshift(normalize(history[lastValidIndex]));
+
+  for (let i = lastValidIndex - 1; i >= 0; i--) {
+    if (history[i]?.role === expectedRole) {
+      sanitized.unshift(normalize(history[i]));
+      expectedRole = expectedRole === 'user' ? 'model' : 'user';
+    }
+  }
+  // Trim the history to the most recent turns.
+  const trimmed = sanitized.slice(-MAX_TURNS * 2);
+  // Drop leading model turns because Gemini expects the history to start with a user turn.
+  while (trimmed.length && trimmed[0].role !== 'user') {
+    trimmed.shift();
+  }
+  return trimmed;
+};
+
+// Send a message with the prior history to Gemini and return the reply text.
+export const generateChatReply = async (message, history) => {
+  const model = getModel();
+  if (!model) {
+    throw new AppError('AI service is not configured on the server.', 503);
+  }
+
+  const cleanHistory = sanitizeHistory(history);
+
+  // Open a chat session seeded with the cleaned history.
+  const chat = model.startChat({
+    history: cleanHistory,
+    generationConfig: {
+      maxOutputTokens: 512,
+    },
+  });
+
+  const result = await chat.sendMessage(message);
+  const response = await result.response;
+  let text = response.text();
+  if (!text || !text.trim()) {
+    text = "I can only help with Ethiopia travel and our site's destinations, tours, packages, and cultural heritage. Please ask something in that scope.";
+  }
+
+  return text;
+};
