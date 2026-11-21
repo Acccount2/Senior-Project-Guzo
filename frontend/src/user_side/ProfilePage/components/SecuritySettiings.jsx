@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
-import { Lock, Eye, EyeOff, Shield, Key, AlertTriangle } from 'lucide-react';
+import { Lock, Eye, EyeOff, Shield, Key, AlertTriangle, CheckCircle } from 'lucide-react';
 import { useAuth } from '../../../shared/context/AuthContext';
 
 const schema = yup.object({
@@ -18,6 +18,7 @@ export const SecuritySettings = () => {
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [statusMessage, setStatusMessage] = useState(null);
   const { user, changePassword } = useAuth();
 
   const {
@@ -29,13 +30,19 @@ export const SecuritySettings = () => {
     resolver: yupResolver(schema)
   });
 
+  // Submits the password change and shows an inline success or error message.
   const onSubmit = async (data) => {
     setIsLoading(true);
+    setStatusMessage(null);
     try {
       await changePassword(data.currentPassword, data.newPassword);
       reset();
+      setStatusMessage({ type: 'success', text: 'Your password has been updated successfully.' });
     } catch (error) {
-      // Error handled in context
+      setStatusMessage({
+        type: 'error',
+        text: error.response?.data?.message || 'We could not update your password. Please check your current password and try again.',
+      });
     } finally {
       setIsLoading(false);
     }
@@ -179,6 +186,23 @@ export const SecuritySettings = () => {
               <p className="mt-1 text-sm text-danger-600">{errors.confirmPassword.message}</p>
             )}
           </div>
+
+          {statusMessage && (
+            <div
+              className={`flex items-start gap-2 rounded-xl p-3 text-sm ${
+                statusMessage.type === 'success'
+                  ? 'bg-success-50 text-success-700'
+                  : 'bg-danger-50 text-danger-700'
+              }`}
+            >
+              {statusMessage.type === 'success' ? (
+                <CheckCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+              ) : (
+                <AlertTriangle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+              )}
+              <span>{statusMessage.text}</span>
+            </div>
+          )}
 
           <button
             type="submit"

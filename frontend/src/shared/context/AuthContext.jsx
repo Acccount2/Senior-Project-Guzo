@@ -145,15 +145,11 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  // Updates the password. Callers surface the outcome inline, so this only
+  // reports failures by throwing.
   const changePassword = async (currentPassword, newPassword) => {
-    try {
-      await api.put("/auth/change-password", { currentPassword, newPassword });
-      toast.success("Password changed successfully");
-    } catch (error) {
-      const message = error.response?.data?.message || "Password change failed";
-      toast.error(message);
-      throw error;
-    }
+    const response = await api.put("/auth/change-password", { currentPassword, newPassword });
+    return response.data;
   };
 
   // Reload the profile of the signed in user.
