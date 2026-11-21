@@ -189,7 +189,7 @@ mongoose.connect(process.env.MONGO_URI)
     console.log("MongoDB Connected");
 
     // Create the default admin account when none exists yet.
-    console.log("\n🔧 Checking for admin user...");
+    console.log("\n Checking for admin user...");
     await createDefaultAdmin(false);
   })
   .catch(err => console.error(err));
