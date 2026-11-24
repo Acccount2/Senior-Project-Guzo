@@ -869,9 +869,12 @@ export const providerSideApi = {
     getAll: (params = {}) => api.get('/provider/bookings', { params }).then((r) => r.data),
     getBookedPackages: (params = {}) => api.get('/provider/bookings/packages', { params }).then((r) => r.data),
   },
-  stats: {
-    get: () => api.get('/provider/stats').then((r) => r.data),
+  dashboard: {
+    getStats: () => api.get('/provider/dashboard/stats').then((r) => r.data),
     profile: () => api.get('/provider/profile').then((r) => r.data),
+  },
+  analytics: {
+    getDashboard: (params = {}) => api.get('/provider/analytics/dashboard', { params }).then((r) => r.data),
   },
 };
 

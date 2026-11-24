@@ -60,7 +60,8 @@ import providerDestinationRoutes from './routes/provider_side/catalog/destinatio
 import providerTourRoutes from './routes/provider_side/catalog/tours.js';
 import providerPackageRoutes from './routes/provider_side/catalog/packages.js';
 import providerBookingRoutes from './routes/provider_side/bookings/bookings.js';
-import providerStatsRoutes from './routes/provider_side/statistics/stats.js';
+import providerDashboardRoutes from './routes/provider_side/statistics/dashboardRoutes.js';
+import providerAnalyticsRoutes from './routes/provider_side/statistics/analytics.js';
 import providerProfileRoutes from './routes/provider_side/profile.js';
 
 const app = express();
@@ -175,7 +176,8 @@ app.use('/api/provider/destinations', providerDestinationRoutes);
 app.use('/api/provider/tours', providerTourRoutes);
 app.use('/api/provider/packages', providerPackageRoutes);
 app.use('/api/provider/bookings', providerBookingRoutes);
-app.use('/api/provider/stats', providerStatsRoutes);
+app.use('/api/provider/dashboard', providerDashboardRoutes);
+app.use('/api/provider/analytics', providerAnalyticsRoutes);
 app.use('/api/provider/profile', providerProfileRoutes);
 
 // Simple health check endpoint used to confirm the API is reachable.

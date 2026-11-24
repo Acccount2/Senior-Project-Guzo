@@ -11,6 +11,7 @@ import ProtectedProviderRoute from './components/ProtectedProviderRoute.jsx';
 
 // Page components
 import Dashboard from './pages/Dashboard/Dashboard.jsx';
+import AnalyticsDashboard from './pages/Analytics/AnalyticsDashboard.jsx';
 import DestinationManagement from './pages/Destinations/DestinationManagement.jsx';
 import DestinationForm from './pages/Destinations/components/DestinationForm.jsx';
 import CategoryManagement from './pages/Categories/CategoryManagement.jsx';
@@ -37,6 +38,14 @@ const ProviderRouter = () => {
         <ProtectedProviderRoute>
           <ProviderLayout>
             <Dashboard />
+          </ProviderLayout>
+        </ProtectedProviderRoute>
+      } />
+
+      <Route path="/analytics" element={
+        <ProtectedProviderRoute>
+          <ProviderLayout>
+            <AnalyticsDashboard />
           </ProviderLayout>
         </ProtectedProviderRoute>
       } />

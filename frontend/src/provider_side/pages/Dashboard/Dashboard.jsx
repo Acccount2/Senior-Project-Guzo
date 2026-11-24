@@ -34,8 +34,8 @@ const Dashboard = () => {
         setLoading(true);
 
         const [statsRes, profileRes] = await Promise.all([
-          providerSideApi.stats.get(),
-          providerSideApi.stats.profile(),
+          providerSideApi.dashboard.getStats(),
+          providerSideApi.dashboard.profile(),
         ]);
 
         // The business name is exposed on the profile as companyName.

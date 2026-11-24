@@ -1,4 +1,4 @@
-// Provider side statistics service.
+// Provider side dashboard service.
 // Builds a small dashboard summary of counts for a single provider.
 // Every count is filtered by the provider id so a provider only sees their own totals.
 
@@ -12,7 +12,7 @@ import Booking from '../../../models/bookings/Booking.js';
 
 // Collect the main catalog counts for the provider, then count the bookings that
 // flow through the provider owned packages. Returns an object holding the totals.
-export const getProviderStats = async (providerId) => {
+export const getDashboardStats = async (providerId) => {
   const [destinations, tours, packages, categories, locations, providerPackages] = await Promise.all([
     Destination.countDocuments({ provider: providerId }),
     Tour.countDocuments({ provider: providerId }),
