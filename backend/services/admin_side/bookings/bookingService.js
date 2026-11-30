@@ -5,6 +5,7 @@ import mongoose from 'mongoose';
 import Booking from '../../../models/bookings/Booking.js';
 import TourDeparture from '../../../models/catalog/TourDeparture.js';
 import AppError from '../../../utils/AppError.js';
+import { applyRefundDecision } from '../../shared/bookings/refundService.js';
 
 // Return every booking sorted by newest first with the departure, package and tour relations populated.
 export const getAllBookings = async () => {
@@ -66,6 +67,21 @@ export const updateBookingStatus = async (id, status) => {
   if (status === "paid" && !booking.paidAt) {
     booking.paidAt = new Date();
   }
+  await booking.save();
+
+  return booking;
+};
+
+// Approve or reject the pending refund request on a booking.
+// Approving moves the booking to refunded, rejecting returns it to paid.
+// Throws an AppError when the booking is missing or has no pending refund request.
+export const decideRefund = async (id, action) => {
+  const booking = await Booking.findById(id);
+  if (!booking) {
+    throw new AppError("Booking not found", 404);
+  }
+
+  applyRefundDecision(booking, action);
   await booking.save();
 
   return booking;

@@ -148,6 +148,7 @@ export const BookingSummary = () => {
         return 'default';
       case 'pending':
       case 'processing':
+      case 'refund_requested':
         return 'secondary';
       case 'failed':
       case 'cancelled':
@@ -338,7 +339,7 @@ export const BookingSummary = () => {
                 {" "}•{" "}
                 <span className="text-neutral-600">{b.departure?.package?.tour?.destination?.name || 'Destination'}</span>
               </CardTitle>
-              <Badge variant={statusVariant(b.status)} className="capitalize">{b.status}</Badge>
+              <Badge variant={statusVariant(b.status)} className="capitalize">{String(b.status || '').replace(/_/g, ' ')}</Badge>
             </CardHeader>
             <CardContent className="pt-0">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-1 text-sm">

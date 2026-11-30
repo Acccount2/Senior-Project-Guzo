@@ -868,6 +868,7 @@ export const providerSideApi = {
   bookings: {
     getAll: (params = {}) => api.get('/provider/bookings', { params }).then((r) => r.data),
     getBookedPackages: (params = {}) => api.get('/provider/bookings/packages', { params }).then((r) => r.data),
+    decideRefund: (id, action) => api.patch(`/provider/bookings/${id}/refund`, { action }).then((r) => r.data),
   },
   dashboard: {
     getStats: () => api.get('/provider/dashboard/stats').then((r) => r.data),

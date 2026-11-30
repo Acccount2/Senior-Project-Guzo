@@ -7,6 +7,8 @@ import mongoose from 'mongoose';
 import Booking from '../../../models/bookings/Booking.js';
 import Package from '../../../models/catalog/Package.js';
 import TourDeparture from '../../../models/catalog/TourDeparture.js';
+import AppError from '../../../utils/AppError.js';
+import { applyRefundDecision } from '../../shared/bookings/refundService.js';
 
 // Collect the departure ids owned by the provider.
 // Package holds the provider link, so packages are fetched first and their departures next.
@@ -78,4 +80,21 @@ export const getOwnBookedPackages = async (providerId) => {
   ]);
 
   return summary;
+};
+
+// Approve or reject the pending refund request on one of the provider's bookings.
+// Ownership is enforced by only matching bookings whose departure belongs to the provider.
+// Throws an AppError when the booking is not found or has no pending refund request.
+export const decideOwnRefund = async (providerId, id, action) => {
+  const departureIds = await getProviderDepartureIds(providerId);
+
+  const booking = await Booking.findOne({ _id: id, departure: { $in: departureIds } });
+  if (!booking) {
+    throw new AppError("Booking not found", 404);
+  }
+
+  applyRefundDecision(booking, action);
+  await booking.save();
+
+  return booking;
 };

@@ -7,7 +7,8 @@ import { protect, restrictTo } from '../../../middleware/auth.js';
 import { loadProvider } from '../../../middleware/providerAuth.js';
 import {
   getOwnBookings,
-  getOwnBookedPackages
+  getOwnBookedPackages,
+  decideOwnBookingRefund
 } from '../../../controllers/provider_side/bookings/bookingController.js';
 
 const router = express.Router();
@@ -19,5 +20,8 @@ router.get('/', getOwnBookings);
 
 // Get the packages that were booked from the authenticated provider.
 router.get('/packages', getOwnBookedPackages);
+
+// Approve or reject a pending refund request on one of the provider's bookings.
+router.patch('/:id/refund', decideOwnBookingRefund);
 
 export default router;

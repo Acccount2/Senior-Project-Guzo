@@ -153,7 +153,8 @@ export const createBooking = async (bookingData, userId) => {
 };
 
 // Requests a refund for a paid booking that is still inside the three day window.
-// The booking is moved to the refunded status so revenue analytics no longer count it.
+// The booking is moved to the refund_requested status so an admin or the owning
+// provider can later approve or reject it.
 // Throws an AppError when the booking is missing, not paid or past the window.
 export const requestBookingRefund = async (id, userId) => {
   const booking = await Booking.findOne({ _id: id, user: userId });
@@ -171,8 +172,8 @@ export const requestBookingRefund = async (id, userId) => {
     throw new AppError('Refund window expired', 403);
   }
 
-  // Move the booking to refunded and record when the request was made
-  booking.status = 'refunded';
+  // Mark the booking as awaiting an admin or provider decision
+  booking.status = 'refund_requested';
   booking.refundRequestedAt = new Date();
   await booking.save();
 };

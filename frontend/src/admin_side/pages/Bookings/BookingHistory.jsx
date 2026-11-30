@@ -3,7 +3,7 @@ import api from '../../../shared/api/api.js';
 import { Card, CardContent, CardHeader, CardTitle } from '../../../shared/ui/vendor/paymentUi/ui/card.jsx';
 import { Separator } from '../../../shared/ui/vendor/paymentUi/ui/separator.jsx';
 import { Badge } from '../../../shared/ui/vendor/paymentUi/ui/badge.jsx';
-import { Calendar, User, DollarSign, Hash, CheckCircle, Clock, Users, Filter, RefreshCw } from 'lucide-react';
+import { Calendar, User, DollarSign, Hash, CheckCircle, Clock, Users, Filter, RefreshCw, X } from 'lucide-react';
 
 const statusColor = (s) => {
   const v = (s || '').toLowerCase();
@@ -19,7 +19,7 @@ const parseLocalDate = (str) => {
   return new Date(y, m - 1, d, 0, 0, 0, 0);
 };
 
-const BookingRow = ({ b }) => {
+const BookingRow = ({ b, onDecide }) => {
   const dep = b?.departure;
   const pkg = dep?.package;
   const tour = pkg?.tour;
@@ -49,7 +49,7 @@ const BookingRow = ({ b }) => {
           <div className="space-y-2 pl-4">
             <div className="flex items-center gap-2">
               <CheckCircle size={14} className={b.status === 'paid' ? 'text-success-500' : b.status === 'refunded' ? 'text-danger-500' : 'text-yellow-500'} />
-              <span className={`font-medium capitalize ${statusColor(b.status)}`}>{b.status}</span>
+              <span className={`font-medium capitalize ${statusColor(b.status)}`}>{String(b.status || '').replace(/_/g, ' ')}</span>
             </div>
             <div className="flex items-center gap-2 text-neutral-600">
               <DollarSign size={14} />
@@ -68,6 +68,22 @@ const BookingRow = ({ b }) => {
             <div>Package: {pkg?.name || '-'}</div>
           </div>
         )}
+        {b.status === 'refund_requested' && (
+          <div className="mt-4 pt-4 border-t flex flex-wrap gap-2">
+            <button
+              onClick={() => onDecide(b, 'approve')}
+              className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium bg-success-600 text-white hover:bg-success-700"
+            >
+              <CheckCircle size={16} /> Approve refund
+            </button>
+            <button
+              onClick={() => onDecide(b, 'reject')}
+              className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium border border-danger-300 text-danger-600 hover:bg-danger-50"
+            >
+              <X size={16} /> Reject refund
+            </button>
+          </div>
+        )}
       </CardContent>
     </Card>
   );
@@ -81,18 +97,36 @@ const BookingHistory = () => {
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
 
+  const load = async () => {
+    setLoading(true);
+    try {
+      const { data } = await api.get('/bookings');
+      if (data?.success) setBookings(data.data || []);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    const load = async () => {
-      setLoading(true);
-      try {
-        const { data } = await api.get('/bookings');
-        if (data?.success) setBookings(data.data || []);
-      } finally {
-        setLoading(false);
-      }
-    };
     load();
   }, []);
+
+  // Approve or reject a pending refund request and refresh the queue on success.
+  const handleDecision = async (booking, action) => {
+    const verb = action === 'approve' ? 'approve' : 'reject';
+    if (!window.confirm(`Are you sure you want to ${verb} the refund for this booking?`)) return;
+    try {
+      const { data } = await api.patch(`/bookings/${booking._id}/refund`, { action });
+      if (data?.success) {
+        window.alert(action === 'approve' ? 'Refund approved.' : 'Refund rejected.');
+        load();
+      } else {
+        window.alert(data?.message || 'Failed to update refund');
+      }
+    } catch (error) {
+      window.alert(error?.response?.data?.message || 'Failed to update refund');
+    }
+  };
 
   const inRange = (d) => {
     if (!d) return false;
@@ -145,6 +179,7 @@ const BookingHistory = () => {
               <option value="all">All</option>
               <option value="paid">Paid</option>
               <option value="pending">Pending</option>
+              <option value="refund_requested">Refund Requested</option>
               <option value="refunded">Refunded</option>
             </select>
           </div>
@@ -173,7 +208,7 @@ const BookingHistory = () => {
           <CardTitle className="text-base">Summary</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
             <div className="p-3 rounded-lg bg-white border">
               <div className="text-xs text-neutral-500">Total</div>
               <div className="text-xl font-semibold">{filtered.length}</div>
@@ -185,6 +220,10 @@ const BookingHistory = () => {
             <div className="p-3 rounded-lg bg-white border">
               <div className="text-xs text-neutral-500">Pending</div>
               <div className="text-xl font-semibold">{filtered.filter(b=> (b.status||'').toLowerCase()==='pending').length}</div>
+            </div>
+            <div className="p-3 rounded-lg bg-white border">
+              <div className="text-xs text-neutral-500">Refund Requested</div>
+              <div className="text-xl font-semibold">{filtered.filter(b=> (b.status||'').toLowerCase()==='refund_requested').length}</div>
             </div>
             <div className="p-3 rounded-lg bg-white border">
               <div className="text-xs text-neutral-500">Refunded</div>
@@ -199,7 +238,7 @@ const BookingHistory = () => {
       ) : (
         <div className="space-y-3">
           {filtered.map((b) => (
-            <BookingRow key={b._id} b={b} />
+            <BookingRow key={b._id} b={b} onDecide={handleDecision} />
           ))}
           {filtered.length === 0 && (
             <Card className="shadow-sm">

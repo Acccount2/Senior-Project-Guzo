@@ -4,7 +4,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { providerSideApi } from '../../../shared/api/api.js';
 import toast from 'react-hot-toast';
-import { Calendar, User, DollarSign, Hash, CheckCircle, Clock, Users, RefreshCw } from 'lucide-react';
+import { Calendar, User, DollarSign, Hash, CheckCircle, Clock, Users, RefreshCw, X } from 'lucide-react';
 
 // Map a booking status to the color used for its text.
 const statusColor = (s) => {
@@ -31,7 +31,7 @@ const parseLocalDate = (str) => {
 };
 
 // Single booking card that shows traveler, trip, and payment details.
-const BookingRow = ({ b }) => {
+const BookingRow = ({ b, onDecide }) => {
   const dep = b?.departure;
   const pkg = dep?.package;
   const tour = pkg?.tour;
@@ -60,7 +60,7 @@ const BookingRow = ({ b }) => {
         <div className="space-y-2 md:pl-4">
           <div className="flex items-center gap-2">
             <CheckCircle size={14} className={statusDot(b.status)} />
-            <span className={`font-medium capitalize ${statusColor(b.status)}`}>{b.status}</span>
+            <span className={`font-medium capitalize ${statusColor(b.status)}`}>{String(b.status || '').replace(/_/g, ' ')}</span>
           </div>
           <div className="flex items-center gap-2 text-neutral-600">
             <DollarSign size={14} />
@@ -77,6 +77,22 @@ const BookingRow = ({ b }) => {
           <div>Destination: {tour?.destination?.name || '-'}</div>
           <div>Tour: {tour?.title || '-'}</div>
           <div>Package: {pkg?.name || '-'}</div>
+        </div>
+      )}
+      {b.status === 'refund_requested' && (
+        <div className="mt-4 pt-4 border-t border-neutral-100 flex flex-wrap gap-2">
+          <button
+            onClick={() => onDecide(b, 'approve')}
+            className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium bg-success-600 text-white hover:bg-success-700"
+          >
+            <CheckCircle size={16} /> Approve refund
+          </button>
+          <button
+            onClick={() => onDecide(b, 'reject')}
+            className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium border border-danger-300 text-danger-600 hover:bg-danger-50"
+          >
+            <X size={16} /> Reject refund
+          </button>
         </div>
       )}
     </div>
@@ -125,25 +141,40 @@ const BookingManagement = () => {
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
 
-  // Load bookings and booked packages once when the page mounts.
+  // Load bookings and booked packages.
+  const load = async () => {
+    setLoading(true);
+    try {
+      const [bookingsRes, packagesRes] = await Promise.all([
+        providerSideApi.bookings.getAll(),
+        providerSideApi.bookings.getBookedPackages()
+      ]);
+      if (bookingsRes?.success) setBookings(bookingsRes.data || []);
+      if (packagesRes?.success) setBookedPackages(packagesRes.data || []);
+    } catch (error) {
+      toast.error('Failed to fetch bookings');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Load the page data once when the page mounts.
   useEffect(() => {
-    const load = async () => {
-      setLoading(true);
-      try {
-        const [bookingsRes, packagesRes] = await Promise.all([
-          providerSideApi.bookings.getAll(),
-          providerSideApi.bookings.getBookedPackages()
-        ]);
-        if (bookingsRes?.success) setBookings(bookingsRes.data || []);
-        if (packagesRes?.success) setBookedPackages(packagesRes.data || []);
-      } catch (error) {
-        toast.error('Failed to fetch bookings');
-      } finally {
-        setLoading(false);
-      }
-    };
     load();
   }, []);
+
+  // Approve or reject a pending refund request and refresh the list on success.
+  const handleDecision = async (booking, action) => {
+    const verb = action === 'approve' ? 'approve' : 'reject';
+    if (!window.confirm(`Are you sure you want to ${verb} the refund for this booking?`)) return;
+    try {
+      await providerSideApi.bookings.decideRefund(booking._id, action);
+      window.alert(action === 'approve' ? 'Refund approved.' : 'Refund rejected.');
+      load();
+    } catch (error) {
+      window.alert(error?.response?.data?.message || 'Failed to update refund');
+    }
+  };
 
   // Check whether a date falls inside the selected from and to range.
   const inRange = (d) => {
@@ -254,7 +285,7 @@ const BookingManagement = () => {
 
           <div className="bg-white rounded-xl shadow-sm border border-neutral-200 mb-4 p-4">
             <h3 className="text-base font-semibold text-neutral-800 mb-3">Summary</h3>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
               <div className="p-3 rounded-lg bg-neutral-50 border border-neutral-100">
                 <div className="text-xs text-neutral-500">Total</div>
                 <div className="text-xl font-semibold">{filtered.length}</div>
@@ -268,6 +299,10 @@ const BookingManagement = () => {
                 <div className="text-xl font-semibold">{filtered.filter((b) => (b.status || '').toLowerCase() === 'pending').length}</div>
               </div>
               <div className="p-3 rounded-lg bg-neutral-50 border border-neutral-100">
+                <div className="text-xs text-neutral-500">Refund Requested</div>
+                <div className="text-xl font-semibold">{filtered.filter((b) => (b.status || '').toLowerCase() === 'refund_requested').length}</div>
+              </div>
+              <div className="p-3 rounded-lg bg-neutral-50 border border-neutral-100">
                 <div className="text-xs text-neutral-500">Refunded</div>
                 <div className="text-xl font-semibold">{filtered.filter((b) => (b.status || '').toLowerCase() === 'refunded').length}</div>
               </div>
@@ -276,7 +311,7 @@ const BookingManagement = () => {
 
           <div className="space-y-3">
             {filtered.map((b) => (
-              <BookingRow key={b._id} b={b} />
+              <BookingRow key={b._id} b={b} onDecide={handleDecision} />
             ))}
             {filtered.length === 0 && (
               <div className="bg-white rounded-xl shadow-sm border border-neutral-200 py-16 text-center text-neutral-600 text-sm">No bookings found</div>

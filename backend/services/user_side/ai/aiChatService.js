@@ -17,21 +17,28 @@ If a question is not related to Ethiopia or this website’s travel offerings, p
 // Keep only the latest turns so the history does not grow without bound.
 const MAX_TURNS = 10; // Each turn holds about two messages
 
-// Lazy Gemini client holders. The client and model are created on first use so
-// that a missing API key does not crash the server during startup.
-let _genAI = null;
-let _model = null;
+// Candidate Gemini models tried in order. Aliases like gemini-flash-latest can be
+// temporarily overloaded (HTTP 503) or unavailable for the key (HTTP 404), so we
+// keep working fallbacks instead of failing the whole request on the first one.
+const GEMINI_MODELS = [
+  'gemini-3.5-flash',
+  'gemini-flash-lite-latest',
+  'gemini-3-flash-preview',
+];
 
-// Build and cache the Gemini model, or return null when no API key is set.
-const getModel = () => {
-  if (_model) return _model;
+// Lazy Gemini client holder. The client is created on first use so that a missing
+// API key does not crash the server during startup.
+let _genAI = null;
+
+// Build and cache the Gemini client, or return null when no API key is set.
+const getClient = () => {
+  if (_genAI) return _genAI;
   const key = process.env.GEMINI_API_KEY;
   if (!key) {
     return null;
   }
   _genAI = new GoogleGenerativeAI(key);
-  _model = _genAI.getGenerativeModel({ model: 'gemini-flash-latest', systemInstruction: SYSTEM_INSTRUCTION });
-  return _model;
+  return _genAI;
 };
 
 // Clean the incoming chat history so roles alternate between user and model,
@@ -78,28 +85,40 @@ const sanitizeHistory = (history) => {
 };
 
 // Send a message with the prior history to Gemini and return the reply text.
+// Tries each candidate model in order and only fails once all of them are unavailable.
 export const generateChatReply = async (message, history) => {
-  const model = getModel();
-  if (!model) {
+  const client = getClient();
+  if (!client) {
     throw new AppError('AI service is not configured on the server.', 503);
   }
 
   const cleanHistory = sanitizeHistory(history);
 
-  // Open a chat session seeded with the cleaned history.
-  const chat = model.startChat({
-    history: cleanHistory,
-    generationConfig: {
-      maxOutputTokens: 512,
-    },
-  });
+  let lastError = null;
+  for (const modelName of GEMINI_MODELS) {
+    try {
+      const model = client.getGenerativeModel({ model: modelName, systemInstruction: SYSTEM_INSTRUCTION });
 
-  const result = await chat.sendMessage(message);
-  const response = await result.response;
-  let text = response.text();
-  if (!text || !text.trim()) {
-    text = "I can only help with Ethiopia travel and our site's destinations, tours, packages, and cultural heritage. Please ask something in that scope.";
+      // Open a chat session seeded with the cleaned history.
+      const chat = model.startChat({
+        history: cleanHistory,
+        generationConfig: {
+          maxOutputTokens: 512,
+        },
+      });
+
+      const result = await chat.sendMessage(message);
+      const response = await result.response;
+      let text = response.text();
+      if (!text || !text.trim()) {
+        text = "I can only help with Ethiopia travel and our site's destinations, tours, packages, and cultural heritage. Please ask something in that scope.";
+      }
+
+      return text;
+    } catch (error) {
+      lastError = error;
+    }
   }
 
-  return text;
+  throw lastError || new AppError('Failed to get response from AI.', 502);
 };

@@ -6,6 +6,7 @@ import { authenticate } from "../../../middleware/auth.js";
 import {
   getAllBookings,
   updateBookingStatus,
+  decideBookingRefund,
   deleteBooking,
   getBookingById
 } from "../../../controllers/admin_side/bookings/bookingController.js";
@@ -17,6 +18,9 @@ router.get("/", authenticate, getAllBookings);
 
 // Change the status of an existing booking
 router.put("/:id/status", authenticate, updateBookingStatus);
+
+// Approve or reject a pending refund request on a booking
+router.patch("/:id/refund", authenticate, decideBookingRefund);
 
 // Remove a booking by its identifier
 router.delete("/:id", authenticate, deleteBooking);

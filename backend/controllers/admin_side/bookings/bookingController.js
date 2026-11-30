@@ -47,6 +47,23 @@ export const updateBookingStatus = async (req, res) => {
   }
 };
 
+// Approve or reject the pending refund request on a booking.
+// The decision is read from the request body.
+export const decideBookingRefund = async (req, res) => {
+  try {
+    const { action } = req.body;
+
+    const booking = await bookingService.decideRefund(req.params.id, action);
+
+    return res.json({ success: true, data: booking });
+  } catch (error) {
+    if (error instanceof AppError) {
+      return res.status(error.statusCode).json({ success: false, message: error.message });
+    }
+    return res.status(500).json({ success: false, message: "Failed to update refund" });
+  }
+};
+
 // Remove a booking identified by the id in the request parameters.
 export const deleteBooking = async (req, res) => {
   try {
