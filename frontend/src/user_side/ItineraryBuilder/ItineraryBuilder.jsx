@@ -957,7 +957,7 @@ const ItineraryBuilder = () => {
 
   useEffect(() => {
     if (id) {
-      fetchItinerary();
+      fetchItinerary({ isInitialLoad: true });
     } else {
       fetchUserItineraries();
     }
@@ -988,11 +988,19 @@ const ItineraryBuilder = () => {
     }
   };
 
-  const fetchItinerary = async () => {
+  const fetchItinerary = async ({ isInitialLoad = false } = {}) => {
     try {
       setLoading(true);
       const response = await itineraryApi.getItineraryById(id);
       await processItineraryData(response.data);
+
+      // A brand new itinerary opens on Edit Details so the traveller can set
+      // dates and add destinations before building the day-by-day schedule.
+      if (isInitialLoad) {
+        const data = response.data;
+        const isEmpty = !data?.days?.length && !data?.destinations?.length;
+        setActiveTab(isEmpty ? 'edit' : 'schedule');
+      }
     } catch (err) {
       setError(err.message);
     } finally {
@@ -1758,7 +1766,7 @@ const ItineraryBuilder = () => {
 
         {/* Enhanced Navigation Tabs */}
         <div className="flex border-b border-neutral-200 mb-6">
-          {['schedule', 'budget', 'edit'].map(tab => (
+          {['edit', 'schedule', 'budget'].map(tab => (
             <button
               key={tab}
               className={`px-4 py-3 font-medium border-b-2 transition ${
