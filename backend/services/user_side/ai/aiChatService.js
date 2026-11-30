@@ -4,6 +4,7 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import fetch from 'node-fetch';
 import AppError from '../../../utils/AppError.js';
+import { buildCatalogContext } from './aiCatalogService.js';
 
 if (!globalThis.fetch) globalThis.fetch = fetch;
 
@@ -85,6 +86,9 @@ const sanitizeHistory = (history) => {
 };
 
 // Send a message with the prior history to Gemini and return the reply text.
+// The system instruction is grounded with a live snapshot of the site catalog so the
+// assistant answers with real tours, packages, prices and departures. If the catalog
+// cannot be loaded, the assistant still works with its base instruction.
 // Tries each candidate model in order and only fails once all of them are unavailable.
 export const generateChatReply = async (message, history) => {
   const client = getClient();
@@ -94,10 +98,21 @@ export const generateChatReply = async (message, history) => {
 
   const cleanHistory = sanitizeHistory(history);
 
+  let catalogContext = '';
+  try {
+    catalogContext = await buildCatalogContext();
+  } catch {
+    catalogContext = '';
+  }
+
+  const systemInstruction = catalogContext
+    ? `${SYSTEM_INSTRUCTION}\n\nUse the following live catalog data from our website to answer questions. Only reference the destinations, tours, packages, prices and departures listed here. If a detail is not listed, say you do not have that information and suggest browsing the site.\n\n${catalogContext}`
+    : SYSTEM_INSTRUCTION;
+
   let lastError = null;
   for (const modelName of GEMINI_MODELS) {
     try {
-      const model = client.getGenerativeModel({ model: modelName, systemInstruction: SYSTEM_INSTRUCTION });
+      const model = client.getGenerativeModel({ model: modelName, systemInstruction });
 
       // Open a chat session seeded with the cleaned history.
       const chat = model.startChat({
