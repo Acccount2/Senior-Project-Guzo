@@ -14,9 +14,9 @@ export const chat = async (req, res) => {
 
   try {
     const { message, history } = req.body;
-    const reply = await aiChatService.generateChatReply(message, history);
+    const { reply, recommendations } = await aiChatService.generateChatReply(req.user.id, message, history);
 
-    res.json({ reply });
+    res.json({ reply, recommendations });
   } catch (error) {
     if (error instanceof AppError) {
       return res.status(error.statusCode).json({ error: error.message });
