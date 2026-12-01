@@ -18,50 +18,52 @@ import createDefaultAdmin from './scripts/createAdmin.js';
 dotenv.config();
 
 // Public and user facing route imports
-import stripeRoutes from "./routes/user_side/payments/stripeRoutes.js";
-import chapaRoutes from "./routes/user_side/payments/chapaRoutes.js";
-import destinationRoutes from './routes/user_side/catalog/destinations.js';
-import adminDestinationWriteRoutes from './routes/admin_side/catalog/destinations.js';
-import categoryRoutes from './routes/user_side/catalog/categories.js';
-import adminCategoryWriteRoutes from './routes/admin_side/catalog/categories.js';
-import locationRoutes from './routes/user_side/catalog/locations.js';
-import adminLocationWriteRoutes from './routes/admin_side/catalog/locations.js';
-import tourRoutes from './routes/user_side/catalog/tours.js';
-
-// Admin route imports
-import adminDestinationsRoutes from './routes/admin_side/catalog/adminDestinations.js';
-import adminUsersRoutes from './routes/admin_side/users/adminUsers.js';
-import dashboardRoutes from './routes/admin_side/statistics/dashboardRoutes.js';
 import authRoutes from './routes/user_side/users/auth.js';
-import tourProvidersRoutes from './routes/admin_side/providers/tourProviders.js';
-import adminToursRoutes from './routes/admin_side/catalog/adminTours.js';
-import analyticsRoutes from './routes/admin_side/statistics/analytics.js';
-import bookingsRoutes from './routes/user_side/bookings/bookings.js';
-import adminBookingsRoutes from './routes/admin_side/bookings/bookings.js';
-import { errorHandler } from './middleware/errorHandler.js';
 import aiChatRoutes from './routes/user_side/aiChat.js';
-import culturalHeritagePublicRoutes from './routes/user_side/heritage/culturalHeritagePublicRoutes.js';
-import culturalHeritageAdminRoutes from './routes/admin_side/heritage/culturalHeritageAdminRoutes.js';
-import packageRoutes from './routes/user_side/catalog/packages.js';
-import adminPackageRoutes from './routes/admin_side/catalog/packages.js';
-import tourDepartureRoutes from './routes/user_side/catalog/tourDepartures.js';
-import adminTourDepartureRoutes from './routes/admin_side/catalog/tourDepartures.js';
-import providerRoutes from './routes/admin_side/providers/provider.js';
-import itineraryRoutes from './routes/user_side/trip/itineraries.js';
 import activityRoutes from './routes/user_side/trip/activities.js';
+import categoryRoutes from './routes/user_side/catalog/categories.js';
+import locationRoutes from './routes/user_side/catalog/locations.js';
+import destinationRoutes from './routes/user_side/catalog/destinations.js';
+import tourRoutes from './routes/user_side/catalog/tours.js';
+import tourDepartureRoutes from './routes/user_side/catalog/tourDepartures.js';
+import packageRoutes from './routes/user_side/catalog/packages.js';
+import culturalHeritagePublicRoutes from './routes/user_side/heritage/culturalHeritagePublicRoutes.js';
+import itineraryRoutes from './routes/user_side/trip/itineraries.js';
 import reviewRoutes from './routes/user_side/engagement/reviews.js';
 import testimonialRoutes from './routes/user_side/engagement/testimonials.js';
+import bookingsRoutes from './routes/user_side/bookings/bookings.js';
+import stripeRoutes from "./routes/user_side/payments/stripeRoutes.js";
+import chapaRoutes from "./routes/user_side/payments/chapaRoutes.js";
+
+
+// Admin route imports
+import dashboardRoutes from './routes/admin_side/statistics/dashboardRoutes.js';
+import analyticsRoutes from './routes/admin_side/statistics/analytics.js';
+import adminLocationWriteRoutes from './routes/admin_side/catalog/locations.js';
+import adminCategoryWriteRoutes from './routes/admin_side/catalog/categories.js';
+import adminDestinationsRoutes from './routes/admin_side/catalog/adminDestinations.js';
+import adminDestinationWriteRoutes from './routes/admin_side/catalog/destinations.js';
+import adminToursRoutes from './routes/admin_side/catalog/adminTours.js';
+import adminTourDepartureRoutes from './routes/admin_side/catalog/tourDepartures.js';
+import adminPackageRoutes from './routes/admin_side/catalog/packages.js';
+import tourProvidersRoutes from './routes/admin_side/providers/tourProviders.js';
+import providerRoutes from './routes/admin_side/providers/provider.js';
+import culturalHeritageAdminRoutes from './routes/admin_side/heritage/culturalHeritageAdminRoutes.js';
+import adminUsersRoutes from './routes/admin_side/users/adminUsers.js';
+import adminBookingsRoutes from './routes/admin_side/bookings/bookings.js';
 import adminTestimonialRoutes from './routes/admin_side/engagement/testimonials.js';
+import { errorHandler } from './middleware/errorHandler.js';
+
 
 // Provider portal route imports
+import providerDashboardRoutes from './routes/provider_side/statistics/dashboardRoutes.js';
+import providerAnalyticsRoutes from './routes/provider_side/statistics/analytics.js';
 import providerCategoryRoutes from './routes/provider_side/catalog/categories.js';
 import providerLocationRoutes from './routes/provider_side/catalog/locations.js';
 import providerDestinationRoutes from './routes/provider_side/catalog/destinations.js';
 import providerTourRoutes from './routes/provider_side/catalog/tours.js';
 import providerPackageRoutes from './routes/provider_side/catalog/packages.js';
 import providerBookingRoutes from './routes/provider_side/bookings/bookings.js';
-import providerDashboardRoutes from './routes/provider_side/statistics/dashboardRoutes.js';
-import providerAnalyticsRoutes from './routes/provider_side/statistics/analytics.js';
 import providerProfileRoutes from './routes/provider_side/profile.js';
 
 const app = express();
