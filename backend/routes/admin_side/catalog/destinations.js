@@ -2,6 +2,7 @@
 // Mounted at /api/destinations and uses the shared destination controller.
 
 import express from 'express';
+import { protect, restrictTo } from '../../../middleware/auth.js';
 import {
   createDestination,
   updateDestination,
@@ -9,6 +10,9 @@ import {
 } from '../../../controllers/admin_side/catalog/destinationController.js';
 
 const router = express.Router();
+
+// Every write in this file requires an authenticated admin.
+router.use(protect, restrictTo('admin'));
 
 // Write routes for destinations
 router.post('/create', createDestination);

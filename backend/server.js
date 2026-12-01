@@ -53,6 +53,7 @@ import adminUsersRoutes from './routes/admin_side/users/adminUsers.js';
 import adminBookingsRoutes from './routes/admin_side/bookings/bookings.js';
 import adminTestimonialRoutes from './routes/admin_side/engagement/testimonials.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import { guardObjectIdParams } from './middleware/validateObjectId.js';
 
 
 // Provider portal route imports
@@ -139,6 +140,25 @@ app.use("/uploads", express.static(path.join(__dirname, "public", "uploads")));
 
 // API routes
 // Every route group is mounted after the middleware above has been configured.
+
+// Reject malformed ObjectId route parameters on every router before the request
+// reaches a controller, so a bad id returns 400 instead of leaking a Mongoose
+// "Cast to ObjectId" error. The guard is a no-op for routers without id params.
+[
+  authRoutes, activityRoutes,
+  categoryRoutes, adminCategoryWriteRoutes,
+  locationRoutes, adminLocationWriteRoutes,
+  destinationRoutes, adminDestinationWriteRoutes, adminDestinationsRoutes,
+  tourRoutes, tourDepartureRoutes, adminTourDepartureRoutes,
+  packageRoutes, adminPackageRoutes,
+  culturalHeritagePublicRoutes, culturalHeritageAdminRoutes,
+  itineraryRoutes, reviewRoutes, testimonialRoutes, adminTestimonialRoutes,
+  bookingsRoutes, adminBookingsRoutes,
+  adminToursRoutes, tourProvidersRoutes, providerRoutes, adminUsersRoutes,
+  providerCategoryRoutes, providerLocationRoutes, providerDestinationRoutes,
+  providerTourRoutes, providerPackageRoutes, providerBookingRoutes, providerProfileRoutes,
+].forEach(guardObjectIdParams);
+
 app.use("/api/payments/stripe", stripeRoutes);
 app.use("/api/payments/chapa", chapaRoutes);
 app.use('/api/destinations/tours', tourRoutes);

@@ -2,10 +2,23 @@
 // Manages catalog packages and their tour departures for a single provider.
 // Every read and write includes the provider id so a provider can only touch their own data.
 
+import mongoose from 'mongoose';
 import Package from '../../../models/catalog/Package.js';
 import Tour from '../../../models/catalog/Tour.js';
 import TourDeparture from '../../../models/catalog/TourDeparture.js';
 import AppError from '../../../utils/AppError.js';
+
+// Ensure a referenced tour exists and belongs to the given provider.
+// A provider must never attach a package to another provider's tour.
+const assertOwnTour = async (tourId, providerId) => {
+  if (!mongoose.Types.ObjectId.isValid(tourId)) {
+    throw new AppError('Invalid tour id format', 400);
+  }
+  const tour = await Tour.findOne({ _id: tourId, provider: providerId }).select('_id');
+  if (!tour) {
+    throw new AppError('You can only attach your own tours to a package.', 403);
+  }
+};
 
 // Return a paginated list of packages owned by the provider.
 // Applies optional search, tour title and active flag filters, then loads the departures
@@ -85,6 +98,11 @@ export const createOwnPackage = async (providerId, payload = {}) => {
   // Split departures out of the payload before building the package document.
   const { departures, ...packageData } = payload;
 
+  // A package may only reference a tour owned by the same provider.
+  if (packageData.tour) {
+    await assertOwnTour(packageData.tour, providerId);
+  }
+
   // Never trust a provider id coming from the request body.
   const newPackage = new Package({ ...packageData, provider: providerId });
   await newPackage.save();
@@ -123,6 +141,12 @@ export const createOwnPackage = async (providerId, payload = {}) => {
 export const updateOwnPackage = async (id, providerId, payload = {}) => {
   // Split departures out of the payload so only package fields are updated.
   const { departures, ...packageData } = payload;
+
+  // A package may only be re-pointed at a tour owned by the same provider.
+  if (packageData.tour) {
+    await assertOwnTour(packageData.tour, providerId);
+  }
+
   const updatedPackage = await Package.findOneAndUpdate(
     { _id: id, provider: providerId },
     packageData,

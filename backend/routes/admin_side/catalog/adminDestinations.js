@@ -15,8 +15,12 @@ import {
   searchDestinationByName
 } from '../../../controllers/admin_side/catalog/adminDestinationsController.js';
 import upload from '../../../config/uploadCloudinary.js';
+import { protect, restrictTo } from '../../../middleware/auth.js';
 
 const router = express.Router();
+
+// Every route in this admin module requires an authenticated admin.
+router.use(protect, restrictTo('admin'));
 
 // Read routes for destinations. Specific paths are declared before the
 // identifier route so they are not captured by the generic match.

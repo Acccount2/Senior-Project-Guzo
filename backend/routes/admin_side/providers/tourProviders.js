@@ -26,8 +26,8 @@ router.get('/stats', getProviderStats);
 // Export every provider record without any filter
 router.get('/export', exportProviders);
 
-// Mark a single provider as verified
-router.patch('/:id/verify', verifyProvider);
+// Mark a single provider as verified, requires an admin
+router.patch('/:id/verify', authenticate, authorize('admin'), verifyProvider);
 
 // Read a single provider by its identifier
 router.get('/:id', getProviderById);

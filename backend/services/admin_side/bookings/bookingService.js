@@ -6,6 +6,7 @@ import Booking from '../../../models/bookings/Booking.js';
 import TourDeparture from '../../../models/catalog/TourDeparture.js';
 import AppError from '../../../utils/AppError.js';
 import { applyRefundDecision } from '../../shared/bookings/refundService.js';
+import { releaseDepartureSeats } from '../../shared/bookings/seatService.js';
 
 // Return every booking sorted by newest first with the departure, package and tour relations populated.
 export const getAllBookings = async () => {
@@ -83,6 +84,11 @@ export const decideRefund = async (id, action) => {
 
   applyRefundDecision(booking, action);
   await booking.save();
+
+  // An approved refund returns the seats the booking was holding.
+  if (booking.status === 'refunded') {
+    await releaseDepartureSeats(booking.departure, booking.travelers);
+  }
 
   return booking;
 };

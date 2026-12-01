@@ -8,6 +8,7 @@ import TourDeparture from '../../../models/catalog/TourDeparture.js';
 import sendEmail from '../../../utils/emailService.js';
 import { generateBookingReceiptPDF } from '../../../utils/pdfReceipt.js';
 import AppError from '../../../utils/AppError.js';
+import { reserveDepartureSeats, releaseDepartureSeats } from '../../shared/bookings/seatService.js';
 
 const chapaSecretKey = process.env.CHAPA_SECRET_KEY;
 
@@ -102,16 +103,25 @@ export const verifyChapaTransaction = async (tx_ref) => {
   );
 
   const status = resp?.data?.data?.status;
-  // Only move a pending booking so repeated checks stay idempotent.
-  const update = status === 'success' ? { status: 'paid', paidAt: new Date() } : { status: 'failed' };
-  const result = await Booking.updateOne(
-    { tx_ref, status: { $in: ['pending', status === 'success' ? 'failed' : 'paid'] } },
-    { $set: update }
-  );
 
-  // Send the confirmation email only when the booking just became paid.
-  if (status === 'success' && result?.modifiedCount > 0) {
-    await sendConfirmationEmail(tx_ref);
+  const booking = await Booking.findOne({ tx_ref });
+  if (!booking) {
+    throw new AppError('Booking not found', 404);
+  }
+
+  if (status === 'success') {
+    // Move a pending booking to paid exactly once and send the receipt.
+    if (booking.status !== 'paid') {
+      booking.status = 'paid';
+      booking.paidAt = new Date();
+      await booking.save();
+      await sendConfirmationEmail(tx_ref);
+    }
+  } else if (booking.status === 'pending') {
+    // A failed payment gives the seats it was holding back to the departure.
+    booking.status = 'failed';
+    await booking.save();
+    await releaseDepartureSeats(booking.departure, booking.travelers);
   }
 
   return resp.data;
@@ -145,10 +155,6 @@ export const initializeChapaPayment = async (payload, { user, baseServerUrl } = 
     throw new AppError('Tour departure not found.', 500);
   }
 
-  if (departure.status !== 'available' || departure.slots_available < travelers) {
-    throw new AppError('Not enough slots available for this departure.', 500);
-  }
-
   const tx_ref = `CHP-${Date.now()}-${crypto.randomBytes(4).toString('hex')}`;
   const unitPrice = Number(departure?.package?.price);
   if (!Number.isFinite(unitPrice) || unitPrice <= 0) {
@@ -157,12 +163,11 @@ export const initializeChapaPayment = async (payload, { user, baseServerUrl } = 
   const computedTotalAmountCents = Math.round(unitPrice * Number(travelers) * 100);
   const amount = (computedTotalAmountCents / 100).toFixed(2);
 
-  // Reserve the requested number of seats on the departure.
-  departure.slots_available -= travelers;
-  if (departure.slots_available === 0) {
-    departure.status = 'fully_booked';
+  // Reserve the seats with a single atomic update so concurrent checkouts cannot oversell.
+  const reserved = await reserveDepartureSeats(departureId, travelers);
+  if (!reserved) {
+    throw new AppError('Not enough slots available for this departure.', 409);
   }
-  await departure.save();
 
   const booking = new Booking({
     user: userId || null,
@@ -190,17 +195,25 @@ export const initializeChapaPayment = async (payload, { user, baseServerUrl } = 
     return_url: returnUrl || undefined,
   };
 
-  const resp = await axios.post('https://api.chapa.co/v1/transaction/initialize', chapaPayload, {
-    headers: {
-      Authorization: `Bearer ${chapaSecretKey}`,
-      'Content-Type': 'application/json',
-    },
-  });
+  try {
+    const resp = await axios.post('https://api.chapa.co/v1/transaction/initialize', chapaPayload, {
+      headers: {
+        Authorization: `Bearer ${chapaSecretKey}`,
+        'Content-Type': 'application/json',
+      },
+    });
 
-  const checkoutUrl = resp?.data?.data?.checkout_url;
-  if (!checkoutUrl) {
-    throw new AppError('Failed to get Chapa checkout URL.', 500);
+    const checkoutUrl = resp?.data?.data?.checkout_url;
+    if (!checkoutUrl) {
+      throw new AppError('Failed to get Chapa checkout URL.', 500);
+    }
+
+    return { url: checkoutUrl, bookingId: booking._id, tx_ref: booking.tx_ref };
+  } catch (error) {
+    // The checkout never started, so release the seats and fail the booking.
+    booking.status = 'failed';
+    await booking.save();
+    await releaseDepartureSeats(departureId, travelers);
+    throw error;
   }
-
-  return { url: checkoutUrl, bookingId: booking._id, tx_ref: booking.tx_ref };
 };

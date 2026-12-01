@@ -9,6 +9,7 @@ import Package from '../../../models/catalog/Package.js';
 import TourDeparture from '../../../models/catalog/TourDeparture.js';
 import AppError from '../../../utils/AppError.js';
 import { applyRefundDecision } from '../../shared/bookings/refundService.js';
+import { releaseDepartureSeats } from '../../shared/bookings/seatService.js';
 
 // Collect the departure ids owned by the provider.
 // Package holds the provider link, so packages are fetched first and their departures next.
@@ -95,6 +96,11 @@ export const decideOwnRefund = async (providerId, id, action) => {
 
   applyRefundDecision(booking, action);
   await booking.save();
+
+  // An approved refund returns the seats the booking was holding.
+  if (booking.status === 'refunded') {
+    await releaseDepartureSeats(booking.departure, booking.travelers);
+  }
 
   return booking;
 };
