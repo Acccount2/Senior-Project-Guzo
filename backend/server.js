@@ -20,7 +20,6 @@ dotenv.config();
 // Public and user facing route imports
 import authRoutes from './routes/user_side/users/auth.js';
 import aiChatRoutes from './routes/user_side/aiChat.js';
-import recommendationRoutes from './routes/user_side/recommendations.js';
 import activityRoutes from './routes/user_side/trip/activities.js';
 import categoryRoutes from './routes/user_side/catalog/categories.js';
 import locationRoutes from './routes/user_side/catalog/locations.js';
@@ -159,7 +158,6 @@ app.use('/api/bookings', bookingsRoutes);
 app.use('/api/bookings', adminBookingsRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/ai', aiChatRoutes);
-app.use('/api/recommendations', recommendationRoutes);
 app.use("/api/cultural-heritage", culturalHeritagePublicRoutes);
 app.use("/api/admin/cultural-heritage", culturalHeritageAdminRoutes);
 app.use('/api/admin/packages', packageRoutes);

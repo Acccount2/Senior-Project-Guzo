@@ -994,21 +994,10 @@ export const aiApi = {
    * Sends a message to the Gemini AI chat backend.
    * @param {string} message - The user's message.
    * @param {Array<Object>} history - The conversation history.
-   * @returns {Promise<{reply: string, recommendations: Array<Object>}>} The AI's reply and any recommended items.
+   * @returns {Promise<{reply: string}>} The AI's reply.
    */
   sendChatMessage: async (message, history) => {
     const { data } = await api.post('/ai/chat', { message, history });
-    return data;
-  },
-};
-
-export const recommendationsApi = {
-  /**
-   * Loads personalised recommendations for the signed-in user.
-   * @returns {Promise<{success: boolean, data: {recommendations: Array<Object>, basedOn: Array<string>}}>}
-   */
-  getMine: async () => {
-    const { data } = await api.get('/recommendations/me');
     return data;
   },
 };

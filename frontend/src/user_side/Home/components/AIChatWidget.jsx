@@ -8,7 +8,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../../shared/context/AuthContext.jsx';
 import { aiApi } from '../../../shared/api/api.js';
-import RecommendationCard from '../../../shared/ui/RecommendationCard.jsx';
 
 // Renders the chat bubble and panel and handles sending messages to the AI API.
 const AIChatWidget = () => {
@@ -59,11 +58,7 @@ const AIChatWidget = () => {
 
     try {
       const response = await aiApi.sendChatMessage(input, apiHistory);
-      const modelMessage = {
-        role: 'model',
-        parts: [{ text: response.reply }],
-        recommendations: response.recommendations || [],
-      };
+      const modelMessage = { role: 'model', parts: [{ text: response.reply }] };
       setMessages((prev) => [...prev, modelMessage]);
     } catch (error) {
       console.error('AI Chat Error:', error);
@@ -131,25 +126,16 @@ const AIChatWidget = () => {
                         <Bot size={18} className="text-white" />
                       </div>
                     )}
-                    <div className="max-w-xs md:max-w-sm space-y-2">
-                      <div
-                        className={`px-4 py-3 rounded-2xl ${
-                          msg.role === 'user'
-                            ? 'bg-primary-600 text-white rounded-br-none'
-                            : msg.isError
-                            ? 'bg-danger-100 text-danger-800 rounded-bl-none'
-                            : 'bg-white text-neutral-800 rounded-bl-none border border-neutral-200'
-                        }`}
-                      >
-                        <p className="text-sm whitespace-pre-wrap">{msg.parts[0].text}</p>
-                      </div>
-                      {msg.role === 'model' && msg.recommendations?.length > 0 && (
-                        <div className="space-y-2">
-                          {msg.recommendations.map((rec) => (
-                            <RecommendationCard key={`${rec.type}-${rec.id}`} recommendation={rec} />
-                          ))}
-                        </div>
-                      )}
+                    <div
+                      className={`max-w-xs md:max-w-sm px-4 py-3 rounded-2xl ${
+                        msg.role === 'user'
+                          ? 'bg-primary-600 text-white rounded-br-none'
+                          : msg.isError
+                          ? 'bg-danger-100 text-danger-800 rounded-bl-none'
+                          : 'bg-white text-neutral-800 rounded-bl-none border border-neutral-200'
+                      }`}
+                    >
+                      <p className="text-sm whitespace-pre-wrap">{msg.parts[0].text}</p>
                     </div>
                     {msg.role === 'user' && (
                       <div className="w-8 h-8 bg-neutral-300 rounded-full flex items-center justify-center flex-shrink-0">

@@ -1,9 +1,8 @@
 import React from 'react';
-import { User, Heart, Settings, Shield, NotebookIcon, Map, NotebookPen, Sparkles } from 'lucide-react';
+import { User, Heart, Settings, Shield, NotebookIcon, Map, NotebookPen } from 'lucide-react';
 
 const tabs = [
   { id: 'personal', label: 'Personal Info', icon: User },
-  { id: 'recommended', label: 'Recommended for You', icon: Sparkles },
   // { id: 'preferences', label: 'Travel Preferences', icon: Settings },
   { id: 'favorites', label: 'My Wishlist', icon: Heart },
   { id: 'bookings', label: 'My Bookings', icon: NotebookIcon },

@@ -5,7 +5,6 @@ import { GoogleGenerativeAI } from '@google/generative-ai';
 import fetch from 'node-fetch';
 import AppError from '../../../utils/AppError.js';
 import { buildCatalogContext } from './aiCatalogService.js';
-import { recommendForUser, wantsRecommendations } from '../recommendations/recommendationService.js';
 
 if (!globalThis.fetch) globalThis.fetch = fetch;
 
@@ -86,22 +85,12 @@ const sanitizeHistory = (history) => {
   return trimmed;
 };
 
-// Collect the traveller's recent messages so interests can be inferred from the chat.
-const extractRecentUserText = (history) => {
-  if (!Array.isArray(history)) return '';
-  return history
-    .filter((msg) => msg?.role === 'user')
-    .slice(-4)
-    .map((msg) => (Array.isArray(msg.parts) ? msg.parts[0]?.text : msg.text) || '')
-    .join(' ');
-};
-
-// Send a message with the prior history to Gemini and return the reply text plus any
-// recommendations. The system instruction is grounded with a live snapshot of the site
-// catalog and the traveller's interest profile so answers are factual and personalised.
-// Recommendations are attached only when the message asks for ideas or suggestions.
+// Send a message with the prior history to Gemini and return the reply text.
+// The system instruction is grounded with a live snapshot of the site catalog so the
+// assistant answers with real tours, packages, prices and departures. If the catalog
+// cannot be loaded, the assistant still works with its base instruction.
 // Tries each candidate model in order and only fails once all of them are unavailable.
-export const generateChatReply = async (userId, message, history) => {
+export const generateChatReply = async (message, history) => {
   const client = getClient();
   if (!client) {
     throw new AppError('AI service is not configured on the server.', 503);
@@ -116,47 +105,9 @@ export const generateChatReply = async (userId, message, history) => {
     catalogContext = '';
   }
 
-  // Personalise the assistant with the traveller's interests and, when the message
-  // asks for ideas, a short list of matching items the model can talk about.
-  let interestSummary = '';
-  let recommendations = [];
-  if (userId) {
-    try {
-      const extraText = `${message} ${extractRecentUserText(history)}`;
-      const result = await recommendForUser(userId, { extraText, limit: 4 });
-      interestSummary = result.basedOn.join(', ');
-      if (wantsRecommendations(message)) {
-        recommendations = result.recommendations;
-      }
-    } catch {
-      recommendations = [];
-    }
-  }
-
-  const sections = [SYSTEM_INSTRUCTION];
-
-  if (catalogContext) {
-    sections.push(
-      `Use the following live catalog data from our website to answer questions. Only reference the destinations, tours, packages, prices and departures listed here. If a detail is not listed, say you do not have that information and suggest browsing the site.\n\n${catalogContext}`
-    );
-  }
-
-  if (interestSummary) {
-    sections.push(
-      `The traveller's saved interest profile suggests: ${interestSummary}. Favour suggestions that fit this profile when relevant.`
-    );
-  }
-
-  if (recommendations.length) {
-    const list = recommendations
-      .map((item) => `- ${item.title}${item.subtitle ? ` (${item.subtitle})` : ''}`)
-      .join('\n');
-    sections.push(
-      `These items are already shown to the traveller as clickable cards, so recommend them naturally and briefly instead of writing them out as a list:\n${list}`
-    );
-  }
-
-  const systemInstruction = sections.join('\n\n');
+  const systemInstruction = catalogContext
+    ? `${SYSTEM_INSTRUCTION}\n\nUse the following live catalog data from our website to answer questions. Only reference the destinations, tours, packages, prices and departures listed here. If a detail is not listed, say you do not have that information and suggest browsing the site.\n\n${catalogContext}`
+    : SYSTEM_INSTRUCTION;
 
   let lastError = null;
   for (const modelName of GEMINI_MODELS) {
@@ -178,7 +129,7 @@ export const generateChatReply = async (userId, message, history) => {
         text = "I can only help with Ethiopia travel and our site's destinations, tours, packages, and cultural heritage. Please ask something in that scope.";
       }
 
-      return { reply: text, recommendations };
+      return text;
     } catch (error) {
       lastError = error;
     }

@@ -3,7 +3,6 @@ import { ProfileHeader } from "./components/ProfileHeader";
 import { ProfileTabs } from "./components/ProfileTabs";
 import { PersonalInfo } from "./components/PersonalInfo";
 import { FavoriteDestinations } from "./components/FavoriteDestinations";
-import { RecommendedForYou } from "./components/RecommendedForYou";
 import { SecuritySettings } from "./components/SecuritySettiings";
 import {BookingSummary} from "./components/BookingSummary";
 import ItineraryBuilder from '../ItineraryBuilder/ItineraryBuilder';
@@ -18,8 +17,6 @@ export const ProfilePage = () => {
     switch (activeTab) {
       case "personal":
         return <PersonalInfo />;
-      case "recommended":
-        return <RecommendedForYou />;
       case "preferences":
         return <TravelPreferences />;
       case "favorites":
