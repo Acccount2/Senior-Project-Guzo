@@ -1000,6 +1000,16 @@ export const aiApi = {
     const { data } = await api.post('/ai/chat', { message, history });
     return data;
   },
+  /**
+   * Requests interest based recommendations from the AI backend.
+   * @param {string} interests - Free text describing what the traveller enjoys.
+   * @param {string[]} tags - Selected interest themes.
+   * @returns {Promise<{data: {destinations: Array, tours: Array, packages: Array}}>}
+   */
+  getRecommendations: async (interests, tags) => {
+    const { data } = await api.post('/ai/recommendations', { interests, tags });
+    return data;
+  },
 };
 
 

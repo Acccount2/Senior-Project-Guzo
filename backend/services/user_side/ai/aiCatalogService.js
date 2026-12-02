@@ -5,13 +5,13 @@
 
 import Package from '../../../models/catalog/Package.js';
 import Destination from '../../../models/catalog/Destination.js';
+import Tour from '../../../models/catalog/Tour.js';
 import TourDeparture from '../../../models/catalog/TourDeparture.js';
-// Register the Tour model so the nested populate below always resolves.
-import '../../../models/catalog/Tour.js';
 
 // Upper bounds so the injected context stays small and predictable.
 const MAX_PACKAGES = 30;
 const MAX_DESTINATIONS = 25;
+const MAX_TOURS = 30;
 const MAX_DEPARTURES_PER_PACKAGE = 3;
 const MAX_HIGHLIGHTS_PER_PACKAGE = 3;
 
@@ -98,4 +98,35 @@ export const buildCatalogContext = async () => {
   }
 
   return lines.join('\n').trim();
+};
+
+// Load the live catalog as structured documents used to build interest based
+// recommendations. Each item keeps its real _id so the AI can only pick from
+// items that actually exist, and the caller can re-attach full details.
+export const buildRecommendationCatalog = async () => {
+  const [destinations, tours, packages] = await Promise.all([
+    Destination.find({ isActive: true })
+      .select('name region shortDescription tags features highlights images')
+      .sort({ isFeatured: -1, ratingAvg: -1, name: 1 })
+      .limit(MAX_DESTINATIONS)
+      .lean(),
+    Tour.find({ isActive: true })
+      .select('title description images destination category rating isFeatured')
+      .populate({ path: 'destination', select: 'name region' })
+      .sort({ isFeatured: -1, rating: -1, title: 1 })
+      .limit(MAX_TOURS)
+      .lean(),
+    Package.find({ isActive: true })
+      .select('name price duration difficulty highlights tour images isFeatured isPopular')
+      .populate({
+        path: 'tour',
+        select: 'title images destination',
+        populate: { path: 'destination', select: 'name' },
+      })
+      .sort({ isFeatured: -1, isPopular: -1, name: 1 })
+      .limit(MAX_PACKAGES)
+      .lean(),
+  ]);
+
+  return { destinations, tours, packages };
 };

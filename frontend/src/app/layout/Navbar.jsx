@@ -15,12 +15,13 @@ const Navbar = () => {
   const navItems = [
     { label: "Destinations", to: "/destinations" },
     { label: "Explore Tours", to: "/destinations/tours" },
+    { label: "Recommendations", to: "/recommendations" },
     { label: "About", to: "/about" }
   ];
 
   // Check if current page has a dark background
   const hasDarkBackground = () => {
-    const darkPages = ['/', '/destinations', '/about', '/destinations/tours']; // Add your dark background pages
+    const darkPages = ['/', '/destinations', '/recommendations', '/about', '/destinations/tours']; // Add your dark background pages
     if (darkPages.includes(location.pathname)) return true;
      if (location.pathname.startsWith('/destinations/locations/')) return false;
      if (location.pathname.startsWith('/destinations/tours/')) return false;

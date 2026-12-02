@@ -16,6 +16,7 @@ import "slick-carousel/slick/slick-theme.css";
 import AuthSuccess from "../user_side/AuthSuccess/AuthSuccess";
 import ItineraryBuilder from "../user_side/ItineraryBuilder/ItineraryBuilder";
 import PublicItineraryPage from '../user_side/PublicItineraryPage/PublicItineraryPage';
+import Recommendations from "../user_side/Recommendations/Recommendations";
 
 // Router imports for the admin and provider areas
 import AdminRouter from "../admin_side/AdminRouter";
@@ -68,6 +69,7 @@ function App() {
                 <Route path="/" element={<Home />} />
                 <Route path="/auth" element={<AuthPage />} />
                 <Route path="/about" element={<About />} />
+                <Route path="/recommendations" element={<Recommendations />} />
                 <Route path="/help" element={<Help />} />
                 <Route path="/privacy" element={<Privacy />} />
                 <Route path="/terms" element={<Terms />} />
